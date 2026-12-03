@@ -22,7 +22,9 @@ empty; blank lines are dropped and the window says how many beforehand.
 ## Configuration Manager tabs
 
 Opened via **Edit Configuration**. The pages are listed on the left, each
-with its file name in brackets, **Settings (config.yml)** first; there is no
+with its file name in brackets, **Settings (config.yml)** first and **Neighbourhoods** second (the
+`feasibility.neighborhoods` list on a page of its own, saved with config.yml
+by Save All); there is no
 tab strip, because nineteen tabs did not fit across the window. The Settings
 page has a **Go to section** box and scrolls with the mouse wheel. Each page
 edits one editorial file with validation. The tabs and their files are listed in

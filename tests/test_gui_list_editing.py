@@ -125,7 +125,8 @@ def settings_tab(root, tmp_path, monkeypatch):
 @needs_tk
 def test_gl3_config_tab_uses_list_editor(settings_tab):
     widgets = settings_tab.section_widgets
-    assert widgets["feasibility"]["neighborhoods"][1] == "strlist"
+    assert widgets["client"]["preferred_intents"][1] == "strlist"
+    assert "neighborhoods" not in widgets["feasibility"]       # own page
     assert widgets["known_brands"][ctm.SECTION_VALUE][1] == "strlist"
     assert widgets["audit_targets"]["omit_from_audit"][1] == "strlist"   # empty list
     assert widgets["gsc"]["position_bands"][1] == "list"                 # pairs stay YAML
@@ -134,7 +135,9 @@ def test_gl3_config_tab_uses_list_editor(settings_tab):
 
 @needs_tk
 def test_gl4_reorder_saves_and_keeps_comments(settings_tab, tmp_path):
-    editor = settings_tab.section_widgets["feasibility"]["neighborhoods"][0]
+    page = config_manager.NeighbourhoodsPage(settings_tab.master, settings_tab)
+    editor = page.editor
+    assert settings_tab.section_widgets["feasibility"]["neighborhoods"][0] is editor
     before = editor.get()
     _select(editor, len(before) - 1)
     editor.move(-1)
@@ -295,7 +298,8 @@ def test_neighbourhoods_reachable_from_the_window(root, tmp_path, monkeypatch):
     try:
         assert win.page_titles[0] == "Settings (config.yml)"
         assert win.page_list.get(0) == "Settings (config.yml)"
-        assert len(win.page_titles) == len(win.tabs)
+        assert win.page_titles[1] == "Neighbourhoods (config.yml)"
+        assert len(win.page_titles) == len(win.pages) == len(win.tabs) + 1
         settings = win.tabs[0]
         assert settings.section_widgets["feasibility"]["neighborhoods"][1] == "strlist"
         win.window.geometry("1000x700")
@@ -306,3 +310,23 @@ def test_neighbourhoods_reachable_from_the_window(root, tmp_path, monkeypatch):
         assert win.page_list.curselection() == (3,)
     finally:
         win.window.destroy()
+
+
+@needs_tk
+def test_neighbourhoods_page(settings_tab, tmp_path):
+    """Own page, saved by the Settings tab; Discard puts the file's order back."""
+    page = config_manager.NeighbourhoodsPage(settings_tab.master, settings_tab)
+    before = page.editor.get()
+    _select(page.editor, 1)
+    page.editor.move(-1)
+    assert settings_tab.has_unsaved_changes()
+    settings_tab.revert_to_disk()
+    assert page.editor.get() == before
+    assert settings_tab.section_widgets["feasibility"]["neighborhoods"][0] is page.editor
+    assert not settings_tab.has_unsaved_changes()
+
+
+def test_neighbourhoods_page_is_listed_second():
+    src = open(os.path.join(REPO, "config_manager.py"), encoding="utf-8").read()
+    assert "self.pages = [self.tabs[0], neighbourhoods] + self.tabs[1:]" in src
+    assert config_manager.SEPARATE_PAGE_FIELDS[("feasibility", "neighborhoods")] == "Neighbourhoods"

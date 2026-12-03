@@ -402,6 +402,11 @@ class ListEditor(ttk.Frame):
                        command=lambda a=action: self._run(a)).pack(side="left", padx=(4, 0))
         self._redraw()
 
+    def set_items(self, items, tags=None):
+        """Replace every entry (used when the file is reloaded)."""
+        self._entries = list(zip(items, tags if tags is not None else [None] * len(items)))
+        self._redraw()
+
     # --- reading ---------------------------------------------------------
     def get(self):
         """The entries' text, in the shown order."""
@@ -1890,6 +1895,11 @@ class ConfigSettingsTab(BaseConfigTab):
 
     def __init__(self, parent):
         self.section_widgets = {}  # Maps section_name -> dict of field_name -> widget
+        # (section, field) -> ListEditor on a page of its own (Neighbourhoods).
+        # Registered back into section_widgets on every render, so this tab
+        # saves it with the rest of config.yml: two tabs writing one file
+        # would each overwrite the other's edits.
+        self.page_editors = {}
         self.section_var = None
         self._canvas = self._scroll_frame = None
         self.section_frames = {}  # Maps section_name -> LabelFrame for collapsing
@@ -1969,6 +1979,16 @@ class ConfigSettingsTab(BaseConfigTab):
         if isinstance(self.current_data, dict):
             for section_name, section_data in self.current_data.items():
                 self._render_section(scrollable_frame, section_name, section_data)
+        self._register_page_editors()
+
+    def _register_page_editors(self):
+        """Put the separate pages' editors back in section_widgets, showing
+        the values just loaded (a Discard reloads them)."""
+        for (section, field), editor in self.page_editors.items():
+            value = (self.current_data or {}).get(section, {}).get(field)
+            if section in self.section_widgets and _is_text_list(value):
+                editor.set_items(value)
+                self.section_widgets[section][field] = (editor, "strlist")
 
     def show_section(self, section_name):
         """Scroll the page so the named section is at the top."""
@@ -1993,6 +2013,12 @@ class ConfigSettingsTab(BaseConfigTab):
 
         if isinstance(section_data, dict) and section_data:
             for key, value in section_data.items():
+                if (section_name, key) in SEPARATE_PAGE_FIELDS:
+                    ttk.Label(section_frame, foreground="gray",
+                              text=f"{key}: edited on the "
+                                   f"{SEPARATE_PAGE_FIELDS[(section_name, key)]} page"
+                              ).pack(anchor="w", pady=5)
+                    continue
                 self._render_field(section_frame, section_name, key, value)
         else:
             # A top-level value that is not a mapping of fields — a list, a
@@ -2980,6 +3006,42 @@ class ClientProfileTab(BaseConfigTab):
         return upsert_client_block(self.current_data, self.selected_slug, block)
 
 
+#: config.yml fields that have a page of their own -> that page's name.
+SEPARATE_PAGE_FIELDS = {("feasibility", "neighborhoods"): "Neighbourhoods"}
+
+
+class NeighbourhoodsPage(ttk.Frame):
+    """feasibility.neighborhoods on a page of its own (2026-12-03).
+
+    Purpose: let the user find and reorder the neighbourhood list without
+             searching the Settings page.
+    Spec:    gui_list_editing_spec_v1.md (follow-up)
+    Tests:   tests/test_gui_list_editing.py::test_neighbourhoods_page
+    The list is saved by the Settings tab, with the rest of config.yml.
+    """
+
+    def __init__(self, parent, settings_tab):
+        self.settings_tab = settings_tab
+        super().__init__(parent)
+        frame = ttk.Frame(self)
+        frame.pack(fill="both", expand=True, padx=10, pady=10)
+        ttk.Label(frame, text="Neighbourhoods",
+                  font=("Helvetica", 12, "bold")).pack(anchor="w")
+        ttk.Label(frame, wraplength=640, justify="left", foreground="gray", text=(
+            "The areas you serve (config.yml feasibility.neighborhoods). When a "
+            "keyword is too competitive, the report suggests the same keyword "
+            "with a neighbourhood added. It suggests the FIRST area in this list "
+            "that is not your own city, so put the area you most want to be "
+            "found in at the top. Your city (from the search location) is never "
+            "suggested. Click Save All to save.")).pack(anchor="w", pady=(5, 10))
+        current = (settings_tab.current_data or {}).get("feasibility", {}).get(
+            "neighborhoods") or []
+        self.editor = ListEditor(frame, list(current), height=12)
+        self.editor.pack(fill="both", expand=True)
+        settings_tab.page_editors[("feasibility", "neighborhoods")] = self.editor
+        settings_tab._register_page_editors()
+
+
 #: The name each form page shows in the Configuration Manager's page list.
 #: The file name is added in brackets, so either can be looked for.
 PAGE_TITLES = {
@@ -3071,10 +3133,16 @@ class ConfigManagerWindow:
         titles.update({file_name: title
                        for file_name, _type, title, _check
                        in EDITORIAL_SOURCE_FILES})
+        # Pages shown in the list; self.tabs stays the files that are saved.
+        neighbourhoods = NeighbourhoodsPage(container, self.tabs[0])
+        self.pages = [self.tabs[0], neighbourhoods] + self.tabs[1:]
         self.page_titles = []
-        for tab in self.tabs:
-            tab.grid(row=0, column=0, sticky="nsew")
-            title = f"{titles.get(tab.file_name, tab.file_name)} ({tab.file_name})"
+        for page in self.pages:
+            page.grid(row=0, column=0, sticky="nsew")
+            if page is neighbourhoods:
+                title = "Neighbourhoods (config.yml)"
+            else:
+                title = f"{titles.get(page.file_name, page.file_name)} ({page.file_name})"
             self.page_titles.append(title)
             self.page_list.insert(tk.END, title)
         self.page_list.bind("<<ListboxSelect>>", lambda _e: self.show_page(
@@ -3113,7 +3181,7 @@ class ConfigManagerWindow:
 
     def show_page(self, index):
         """Show one page (a former tab) and mark it in the list."""
-        self.tabs[index].tkraise()
+        self.pages[index].tkraise()
         self.page_list.selection_clear(0, tk.END)
         self.page_list.selection_set(index)
 
