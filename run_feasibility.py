@@ -682,17 +682,8 @@ def run_feasibility_analysis(
 
 
 def _local_pack_phrase(pack: object) -> str:
-    """Render the local-pack signal honestly (B.2).
-
-    ``None`` = the validation fetch failed (could not measure) — never shown as
-    a real "not in local pack". ``0`` = measured and genuinely absent. Truthy =
-    measured and present.
-    """
-    if pack is None:
-        return " — local pack not measured (validation fetch failed)"
-    if pack:
-        return " ✓ in local pack"
-    return " ✗ not in local pack"
+    """Render the local-pack signal honestly (B.2). See feasibility.local_pack_phrase."""
+    return feasibility_module.local_pack_phrase(pack)
 
 
 def generate_feasibility_report(
@@ -798,21 +789,7 @@ def generate_feasibility_report(
         play_obj = (keyword_profiles.get(kw) or {}).get("recommended_play")
         play_cell = format_play_cell(play_obj)
 
-        pivot_cell = "*(stay the course)*"
-        if feasibility_module.is_no_pivot(row.get("pivot_status")):
-            # SEAM (chip C): the extraction-play recommendation renders here.
-            refused = str(row["pivot_status"]).split("— ", 1)[-1]
-            pivot_cell = f"*({refused} — extraction play)*"
-        elif row.get("pivot_status") == "Pivoting to Hyper-Local":
-            suggested = row.get("suggested_keyword", "")
-            pivot_result = pivot_map.get(kw)
-            if pivot_result:
-                pack_str = _local_pack_phrase(pivot_result.get("Client_In_Local_Pack"))
-                p_icon = feasibility_module.status_label(
-                    pivot_result.get("feasibility_status", ""))
-                pivot_cell = f"**{suggested}** — {p_icon}{pack_str}"
-            else:
-                pivot_cell = f"**{suggested}**"
+        pivot_cell = feasibility_module.pivot_cell(row, pivot_map.get(kw))
 
         lines.append(f"| {kw} | {client_da_str} | {avg_da_str} | {coverage_str} "
                      f"| {gap_str} | {status} | {play_cell} | {pivot_cell} |")

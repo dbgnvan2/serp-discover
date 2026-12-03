@@ -41,3 +41,33 @@ class TestRF1RF2DisplayPhrases:
                                    "display_phrase_exclusions:\n  - no\n", 1))
         with pytest.raises(ValueError, match="display_phrase_exclusions"):
             pattern_matching.load_serp_vocab(str(bad))
+
+
+class TestRF3RefusedPivotCell:
+    """F2: the Pivot cell named "extraction play" beside a Rank play row."""
+
+    def test_rf3_refused_pivot_names_no_play(self):
+        import feasibility
+        row = {"pivot_status": feasibility.NO_PIVOT_PREFIX + "informational"}
+        cell = feasibility.pivot_cell(row, None)
+        assert "informational" in cell
+        assert "play" not in cell.lower()
+
+    def test_rf3_both_reports_use_the_helper(self):
+        """One renderer: neither report builds the cell itself any more."""
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        for name in ("generate_insight_report.py", "run_feasibility.py"):
+            src = open(os.path.join(root, name), encoding="utf-8").read()
+            assert "extraction play)*" not in src, name
+            assert "pivot_cell(" in src, name
+
+    def test_rf3_pivot_with_local_pack_result(self):
+        import feasibility
+        row = {"pivot_status": "Pivoting to Hyper-Local",
+               "suggested_keyword": "couples therapy Lonsdale"}
+        cell = feasibility.pivot_cell(
+            row, {"Client_In_Local_Pack": 0, "feasibility_status": "Moderate Feasibility"})
+        assert cell.startswith("**couples therapy Lonsdale**")
+        assert "not in local pack" in cell
+        assert "not measured" in feasibility.pivot_cell(
+            row, {"Client_In_Local_Pack": None, "feasibility_status": ""})

@@ -1065,6 +1065,43 @@ def is_no_pivot(pivot_status) -> bool:
     return str(pivot_status or "").startswith(NO_PIVOT_PREFIX)
 
 
+def local_pack_phrase(pack) -> str:
+    """Whether the client sat in the pivot keyword's local pack, honestly (B.2).
+
+    ``None`` means the validation fetch failed, so nothing was measured; it is
+    never shown as "not in local pack". ``0`` is measured and absent.
+    """
+    words = (load_messages().get("pivot_cell") or {}).get("local_pack") or {}
+    if pack is None:
+        return words.get("not_measured") or " — local pack not measured (validation fetch failed)"
+    if pack:
+        return words.get("present") or " ✓ in local pack"
+    return words.get("absent") or " ✗ not in local pack"
+
+
+def pivot_cell(row: dict, pivot_result: dict | None) -> str:
+    """The §5c "Recommended Pivot" cell for one feasibility row.
+
+    Spec: report_faults_fix_spec_v1.md RF.3. One renderer for the market report
+    and run_feasibility.py, which carried two copies of this. A refused pivot
+    names only its reason; the Play column names the play.
+    """
+    words = load_messages().get("pivot_cell") or {}
+    status = row.get("pivot_status")
+    if is_no_pivot(status):
+        reason = str(status).split("— ", 1)[-1]
+        return _render(words.get("no_pivot"), f"*(no pivot: {reason} search)*",
+                       reason=reason)
+    if status == "Pivoting to Hyper-Local":
+        keyword = row.get("suggested_keyword", "")
+        cell = _render(words.get("suggested"), f"**{keyword}**", keyword=keyword)
+        if pivot_result:
+            cell += (" — " + status_label(pivot_result.get("feasibility_status", ""))
+                     + local_pack_phrase(pivot_result.get("Client_In_Local_Pack")))
+        return cell
+    return words.get("stay") or "*(no pivot needed)*"
+
+
 def _refused_intent_phrase(serp_intent: dict | None, gate_source: str) -> str:
     """Name the intent that blocked the pivot, in words a reader can check.
 

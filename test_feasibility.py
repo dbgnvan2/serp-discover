@@ -363,7 +363,7 @@ class TestRecommendedPlayColumn(unittest.TestCase):
         self.assertIn("answer-first", row_line)
         self.assertNotIn("Pivoting to Hyper-Local", row_line)
         # No fabricated pivot suggestion for this non-service keyword.
-        self.assertIn("*(stay the course)*", row_line)
+        self.assertIn("*(no pivot needed)*", row_line)
 
     def test_rpc1_recommended_play_honest_when_data_missing(self):
         from run_feasibility import generate_feasibility_report

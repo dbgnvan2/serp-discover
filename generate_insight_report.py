@@ -2061,14 +2061,6 @@ def generate_report(data, db_path=None, run_ts=None):
         # Labels are editorial and live in feasibility_messages.yml; this was
         # the fourth Python copy of the same map (review chunk D2a).
 
-        def _local_pack_phrase(pack):
-            # Honest rendering (B.2, same class as run_feasibility): None = the
-            # validation fetch failed (could not measure) — never a false
-            # "✗ not in local pack". 0 = measured-absent. Truthy = present.
-            if pack is None:
-                return " — local pack not measured (validation fetch failed)"
-            return " ✓ in local pack" if pack else " ✗ not in local pack"
-
         # RP-C.2 — Recommended Play column joins on the pre-computed verdict.
         feas_kw_profiles = data.get("keyword_profiles", {}) or {}
 
@@ -2093,22 +2085,7 @@ def generate_report(data, db_path=None, run_ts=None):
 
             play_cell = format_play_cell((feas_kw_profiles.get(kw) or {}).get("recommended_play"))
 
-            pivot_cell = "*(stay the course)*"
-            if feasibility.is_no_pivot(row.get("pivot_status")):
-                # SEAM (chip C): the extraction-play recommendation renders here.
-                refused = str(row["pivot_status"]).split("— ", 1)[-1]
-                pivot_cell = f"*({refused} — extraction play)*"
-            elif row.get("pivot_status") == "Pivoting to Hyper-Local":
-                suggested = row.get("suggested_keyword", "")
-                # Check if we have a pivot result with local pack data
-                pivot_result = pivot_rows.get(kw)
-                if pivot_result:
-                    pack_str = _local_pack_phrase(pivot_result.get("Client_In_Local_Pack"))
-                    pivot_feas = pivot_result.get("feasibility_status", "")
-                    p_icon = feasibility.status_label(pivot_feas)
-                    pivot_cell = f"**{suggested}** — {p_icon}{pack_str}"
-                else:
-                    pivot_cell = f"**{suggested}**"
+            pivot_cell = feasibility.pivot_cell(row, pivot_rows.get(kw))
 
             weakest_str = feasibility.minima_cell(row)
             report.append(f"| {kw} | {client_da_str} | {avg_da_str} | {weakest_str} "

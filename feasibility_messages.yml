@@ -209,3 +209,23 @@ no_data_section:
     Credentials alone do not produce this section: DA is fetched by
     `run_feasibility.py`, which `run_pipeline.py` does not run. Run it against
     this run's `market_analysis_*.json` to fill the section in.
+
+# The §5c "Recommended Pivot" table cell (feasibility.pivot_cell), used by both
+# the market report and run_feasibility.py's report.
+#
+# `no_pivot` names only WHY no neighbourhood pivot applies. It used to append
+# "extraction play" whatever the keyword's play was, so the cell read
+# "(informational — extraction play)" beside a row whose Play column said
+# "Rank play" (report_faults_fix_spec_v1.md RF.3). The Play column is the one
+# place a play is named.
+#
+# Keep these SHORT — they sit in a Markdown table — and never use a "|".
+# Placeholders: {reason} in no_pivot; {keyword} in suggested.
+pivot_cell:
+  stay: "*(no pivot needed)*"
+  no_pivot: "*(no pivot: {reason} search)*"
+  suggested: "**{keyword}**"
+  local_pack:
+    present: " ✓ in local pack"
+    absent: " ✗ not in local pack"
+    not_measured: " — local pack not measured (validation fetch failed)"
