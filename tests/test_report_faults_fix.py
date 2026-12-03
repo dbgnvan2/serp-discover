@@ -1,0 +1,43 @@
+"""Tests for report_faults_fix_spec_v1.md (RF.1-RF.6).
+
+Each fault was seen in the 2026-12-02 couples-counselling report.
+"""
+import os
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+import pattern_matching
+
+
+class TestRF1RF2DisplayPhrases:
+    """F1: "Terms to work in" listed phone numbers, ratings and off-topic searches."""
+
+    def test_rf1_numeric_tokens_dropped(self):
+        spans = pattern_matching.get_display_ngrams(
+            "Call 1 604 555 today. Rated 5 0 by clients. Couples Therapy Season 5.", 2)
+        spans += pattern_matching.get_display_ngrams(
+            "Call 1 604 555 today. Rated 5 0 by clients. Couples Therapy Season 5.", 3)
+        assert not [s for s in spans if any(tok.isdigit() for tok in s.split())], spans
+
+    def test_rf2_exclusion_list_applied(self):
+        excluded = set(pattern_matching.SERP_VOCAB["display_phrase_exclusions"])
+        assert {"rating", "bcbs", "netflix", "protocol"} <= excluded
+        text = ("marriage counseling bcbs coverage. near protocol price. "
+                "couples counselling vancouver reddit thread.")
+        spans = pattern_matching.get_display_ngrams(text, 2) + \
+            pattern_matching.get_display_ngrams(text, 3)
+        assert not [s for s in spans if set(s.split()) & excluded], spans
+        # A real phrase in the same text still survives.
+        assert "couples counselling" in spans
+
+    def test_rf2_list_must_be_strings(self, tmp_path):
+        """A bare YAML boolean would silently disable an entry."""
+        src = open(pattern_matching._SERP_VOCAB_PATH, encoding="utf-8").read()
+        bad = tmp_path / "serp_vocab.yml"
+        bad.write_text(src.replace("display_phrase_exclusions:\n",
+                                   "display_phrase_exclusions:\n  - no\n", 1))
+        with pytest.raises(ValueError, match="display_phrase_exclusions"):
+            pattern_matching.load_serp_vocab(str(bad))

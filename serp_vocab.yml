@@ -244,6 +244,34 @@ ai_alternative_templates:
     - "what are the best options for {base}?"
     - "how much does {base} cost in {city}?"
 
+# Words that disqualify a phrase from the report's "Terms to work in" and
+# section 3 competitor-vocabulary lists. A phrase containing any of these words
+# anywhere is dropped. Spans containing a bare number ("1 604", "5 0 rating",
+# "season 5") are dropped in code, not here.
+#
+# These are review widgets, booking buttons, prices and searches about other
+# things that share the keyword's words (the TV show "Couples Therapy", the
+# NEAR blockchain protocol, BCBS insurance in the US, Vancouver WA). Found in
+# the 2026-12-02 couples-counselling run (report_faults_fix_spec_v1.md RF.2).
+# Quote YAML 1.1 booleans ("on", "no", "yes").
+display_phrase_exclusions:
+  - rating
+  - ratings
+  - rated
+  - reviews
+  - review
+  - call
+  - book
+  - booking
+  - cad
+  - season
+  - protocol
+  - bcbs
+  - wa
+  - reddit
+  - netflix
+
+
 # display_stop_words — generic English function words ONLY.
 #
 # Spec: report_content_direction_spec.md#CD.3 (added by the CD.11 fix)

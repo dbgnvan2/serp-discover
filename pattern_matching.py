@@ -23,6 +23,7 @@ _VOCAB_REQUIRED_KEYS = {
     "eeat_signals",
     "situational_templates",
     "display_stop_words",
+    "display_phrase_exclusions",
 }
 
 
@@ -54,7 +55,7 @@ def load_serp_vocab(path=_SERP_VOCAB_PATH):
     # disables that word's rule with no error anywhere. Caught in review after it
     # shipped into display_stop_words — while the fix (quoting) was already three
     # lines above in the same file for stop_words.
-    for key in ("stop_words", "display_stop_words"):
+    for key in ("stop_words", "display_stop_words", "display_phrase_exclusions"):
         bad = [v for v in (data.get(key) or []) if not isinstance(v, str)]
         if bad:
             raise ValueError(
@@ -74,6 +75,11 @@ STOP_WORDS = set(SERP_VOCAB["stop_words"])
 # made the competitor-vocabulary section unable to show "family counselling" or
 # "couples therapy". See serp_vocab.yml for the full rationale.
 DISPLAY_STOP_WORDS = set(SERP_VOCAB["display_stop_words"])
+
+# Words that disqualify a whole display phrase wherever they sit in it: review
+# widgets, booking buttons, prices, and other topics that share the keyword's
+# words. Editorial; see serp_vocab.yml (report_faults_fix_spec_v1.md RF.2).
+DISPLAY_PHRASE_EXCLUSIONS = set(SERP_VOCAB["display_phrase_exclusions"])
 
 _STRATEGIC_PATTERNS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "strategic_patterns.yml")
 
@@ -144,6 +150,11 @@ def get_display_ngrams(text, n):
         # which deleted every phrase ending in a short but meaningful token
         # ("counselling bc"). Junk still needs a real word to ride in on.
         if not any(len(w) > 2 for w in content):
+            continue
+        # A bare number is a phone fragment, a rating or a price, never a term
+        # to write with (RF.1). Excluded words drop the span wherever they sit
+        # (RF.2).
+        if any(w.isdigit() or w in DISPLAY_PHRASE_EXCLUSIONS for w in span):
             continue
         spans.append(" ".join(span))
     return spans
