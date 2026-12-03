@@ -116,3 +116,34 @@ class TestRF6LocalPageType:
                            mixed=["local", "informational"]) is True
         assert self._local("marriage counsellor near me") is True
         assert self._local("couples counselling vancouver") is True
+
+
+class TestRF4PivotNeighbourhood:
+    """F3: the pivot named West Vancouver and claimed physical presence there."""
+
+    def _pivot(self, neighborhoods, location="North Vancouver"):
+        import feasibility
+        return feasibility.generate_hyper_local_pivot(
+            "couples therapy", location,
+            {"status": "Low Feasibility", "avg_competitor_da": 53},
+            neighborhoods, is_service_like=True,
+            serp_intent={"primary_intent": "local"})
+
+    def test_rf4_sentence_claims_no_presence(self):
+        pivot = self._pivot(["Lonsdale", "Lynn Valley"])
+        assert pivot["suggested_keyword"] == "couples therapy Lonsdale"
+        assert "physically" not in pivot["strategy"]
+        assert "an area you serve" in pivot["strategy"]
+
+    def test_rf4_home_city_is_not_a_pivot(self):
+        pivot = self._pivot(["North Vancouver", "Lonsdale"])
+        assert pivot["suggested_keyword"] == "couples therapy Lonsdale"
+
+    def test_rf4_empty_list_suggests_nothing(self):
+        import feasibility
+        pivot = self._pivot(["North Vancouver"])
+        assert pivot["suggested_keyword"] is None
+        assert pivot["pivot_status"] == feasibility.NO_NEIGHBOURHOOD
+        assert "feasible" not in pivot["strategy"].lower()
+        assert "neighborhoods" in pivot["strategy"]
+        assert "no neighbourhood" in feasibility.pivot_cell(pivot, None).lower()

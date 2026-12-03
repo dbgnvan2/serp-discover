@@ -1059,6 +1059,10 @@ def _pivot_gate(serp_intent: dict | None,
 #: (D4b cold review, finding 2).
 NO_PIVOT_PREFIX = "No pivot — "
 
+#: A Low Feasibility service keyword for which no neighbourhood other than the
+#: city itself is configured. Not "Stay the course": that read as feasible.
+NO_NEIGHBOURHOOD = "No neighbourhood configured"
+
 
 def is_no_pivot(pivot_status) -> bool:
     """True when a pivot_status says no pivot applies, whatever the intent named."""
@@ -1088,6 +1092,14 @@ def strength_phrase(against: str, gap: float | None, status: str | None,
     return _render(words.get(key), fallback, against=against)
 
 
+def pivot_why_line() -> str:
+    """The "Why this works" quote above a Pivot Strategy section (RF.4)."""
+    return _render((load_messages().get("pivot_strategy") or {}).get("why"),
+                   "> **Why this works:** A practice close to the searcher can "
+                   "outrank a national directory for someone searching in that "
+                   "area.") + "\n"
+
+
 def local_pack_phrase(pack) -> str:
     """Whether the client sat in the pivot keyword's local pack, honestly (B.2).
 
@@ -1115,6 +1127,8 @@ def pivot_cell(row: dict, pivot_result: dict | None) -> str:
         reason = str(status).split("— ", 1)[-1]
         return _render(words.get("no_pivot"), f"*(no pivot: {reason} search)*",
                        reason=reason)
+    if status == NO_NEIGHBOURHOOD:
+        return words.get("no_neighbourhood") or "*(no neighbourhood configured)*"
     if status == "Pivoting to Hyper-Local":
         keyword = row.get("suggested_keyword", "")
         cell = _render(words.get("suggested"), f"**{keyword}**", keyword=keyword)
@@ -1356,7 +1370,31 @@ def generate_hyper_local_pivot(
             "recommended_play": None,
         }
 
-    if status != "Low Feasibility" or not neighborhoods:
+    # The city itself is not a neighbourhood pivot: "couples therapy North
+    # Vancouver" is the same search the client already loses (RF.4).
+    home = str(non_profit_location or "").strip().lower()
+    candidates = [nb for nb in (neighborhoods or [])
+                  if str(nb).strip().lower() != home]
+
+    if status == "Low Feasibility" and not candidates:
+        return {
+            "original_keyword": primary_keyword,
+            "pivot_status": NO_NEIGHBOURHOOD,
+            "gate_source": gate_source,
+            "suggested_keyword": None,
+            "all_variants": all_variants,
+            "pivot_base_keyword": pivot_base,
+            "stripped_local_marker": stripped_marker,
+            "strategy": _render(
+                (load_messages().get("pivot_strategy") or {}).get("no_neighbourhood"),
+                "Low feasibility, and no neighbourhood pivot can be suggested: "
+                "config.yml feasibility.neighborhoods lists no area other than "
+                "the city itself."),
+            "avg_competitor_da": avg_da,
+            "recommended_play": None,
+        }
+
+    if status != "Low Feasibility":
         return {
             "original_keyword": primary_keyword,
             "pivot_status": "Stay the course",
@@ -1374,23 +1412,23 @@ def generate_hyper_local_pivot(
 
     # Pick neighbourhood
     if strategy == "random":
-        chosen = _random.choice(neighborhoods)
+        chosen = _random.choice(candidates)
     else:
         # "first" and "all" both default to the first entry
-        chosen = neighborhoods[0]
+        chosen = candidates[0]
 
     suggested = f"{pivot_base} {chosen}"
 
     da_display = f"{avg_da:.0f}" if avg_da is not None else "unknown"
-    explanation = (
-        f"The city-wide market for '{non_profit_location}' "
-        f"{_market_composition_clause(entity_distribution)} "
-        f"(Avg DA: {da_display}). "
-        f"We recommend pivoting to '{chosen}' where you can compete on geographic "
-        f"relevance rather than domain strength. "
-        f"Google's neighbourhood-intent signals favour a practitioner physically "
-        f"present in {chosen} over a national directory for a user searching in that area."
-    )
+    composition = _market_composition_clause(entity_distribution)
+    explanation = _render(
+        (load_messages().get("pivot_strategy") or {}).get("explanation"),
+        f"The city-wide market for '{non_profit_location}' {composition} "
+        f"(Avg DA: {da_display}). We recommend pivoting to '{chosen}', an area "
+        f"you serve, where a nearby practice can compete on location rather "
+        f"than domain strength.",
+        location=non_profit_location, composition=composition,
+        avg_da=da_display, neighbourhood=chosen)
 
     return {
         "original_keyword": primary_keyword,

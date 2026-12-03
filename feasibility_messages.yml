@@ -225,6 +225,7 @@ pivot_cell:
   stay: "*(no pivot needed)*"
   no_pivot: "*(no pivot: {reason} search)*"
   suggested: "**{keyword}**"
+  no_neighbourhood: "*(no neighbourhood configured)*"
   local_pack:
     present: " ✓ in local pack"
     absent: " ✗ not in local pack"
@@ -244,3 +245,33 @@ strength:
   client_stronger: "{against}, so you are the stronger site here"
   slightly_stronger_high: "{against}, so they are slightly stronger, within the range rated High"
   competitors_stronger: "{against}, so they are stronger than you"
+
+# The neighbourhood-pivot sentences (feasibility.generate_hyper_local_pivot),
+# printed in report section 5c's Pivot Strategy.
+#
+# The sentence used to say Google favours "a practitioner physically present
+# in {neighbourhood}", and the first entry of feasibility.neighborhoods was
+# West Vancouver, while the practice is in North Vancouver. The list is the
+# areas the client serves (docs/CONFIGURATION_GUIDE.md), so the sentence says
+# that and no more (report_faults_fix_spec_v1.md RF.4).
+#
+# Placeholders in `explanation`: {location}, {composition}, {avg_da},
+# {neighbourhood}. `no_neighbourhood` has none.
+pivot_strategy:
+  # The quote above the section, in both reports. It said "a practitioner
+  # physically located in a neighbourhood", which reads as a claim about this
+  # client.
+  why: >-
+    > **Why this works:** Nearness is the equalizer for non-profits. A practice
+    close to the searcher can outrank a national directory for someone
+    searching in that area, whatever its domain authority.
+  explanation: >-
+    The city-wide market for '{location}' {composition} (Avg DA: {avg_da}).
+    We recommend pivoting to '{neighbourhood}', an area you serve, where a
+    nearby practice can compete on location rather than domain strength.
+    Google weighs nearness for a searcher in that area, which a national
+    directory cannot match.
+  no_neighbourhood: >-
+    Low feasibility, and no neighbourhood pivot can be suggested:
+    config.yml feasibility.neighborhoods lists no area other than the city
+    itself. Add the neighbourhoods the practice serves to get one.

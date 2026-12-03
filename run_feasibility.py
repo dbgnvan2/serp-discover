@@ -820,11 +820,7 @@ def generate_feasibility_report(
     # Pivot strategy detail
     if pivoting:
         lines.append("## Pivot Strategy\n")
-        lines.append(
-            "> **Why this works:** Geographic relevance is the equalizer for non-profits. "
-            "A practitioner physically located in a neighbourhood can outrank a national "
-            "directory for a user searching in that specific area, regardless of domain authority.\n"
-        )
+        lines.append(feasibility_module.pivot_why_line())
         for row in pivoting:
             strategy = row.get("strategy", "")
             if strategy and strategy != "Current keyword is feasible. No pivot required.":

@@ -248,11 +248,14 @@ class TestGenerateHyperLocalPivot(unittest.TestCase):
 
     # --- Edge cases ---
 
-    def test_empty_neighbourhoods_returns_stay_the_course(self):
+    def test_empty_neighbourhoods_says_none_configured(self):
+        # Was "Stay the course" with "Current keyword is feasible" on a Low
+        # Feasibility keyword (report_faults_fix_spec_v1.md RF.4).
+        import feasibility
         result = generate_hyper_local_pivot(
             "Therapy", "North Vancouver", self._low_feas(), []
         )
-        self.assertEqual(result["pivot_status"], "Stay the course")
+        self.assertEqual(result["pivot_status"], feasibility.NO_NEIGHBOURHOOD)
         self.assertEqual(result["all_variants"], [])
 
     def test_original_keyword_echoed_in_result(self):

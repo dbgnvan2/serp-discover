@@ -2132,11 +2132,7 @@ def generate_report(data, db_path=None, run_ts=None):
         low_feas = [r for r in primary_rows if r.get("feasibility_status") == "Low Feasibility"]
         if low_feas:
             report.append("### Pivot Strategy\n")
-            report.append(
-                "> **Why this works:** Geographic relevance is the equalizer for non-profits. "
-                "A practitioner physically located in a neighbourhood can outrank a national "
-                "directory for a user searching in that specific area, regardless of domain authority.\n"
-            )
+            report.append(feasibility.pivot_why_line())
             for row in low_feas:
                 strategy = row.get("strategy", "")
                 if strategy and strategy != "Current keyword is feasible. No pivot required.":
