@@ -187,3 +187,35 @@ def test_gl8_edit_button_state(root, tmp_path, monkeypatch):
     assert (tmp_path / "keywords_topic.csv").read_text() == "alpha,info\nbeta,local\ngamma,\n"
     assert app.keyword_file_var.get().startswith("keywords_topic.csv (3 keywords)")
     assert state() == "normal"
+
+
+# --- cold-review fixes (no tkinter) ----------------------------------------------
+
+def test_review_short_row_moved_to_top_still_loads(tmp_path):
+    """A one-column row (as apply_keyword_plan appends) moved first broke pandas."""
+    import keyword_input
+    path = tmp_path / "k.csv"
+    path.write_text("a,,\nb,,\nc\n")
+    header, rows, _ = krp.read_keyword_rows(str(path))
+    edited = [("c", 2), ("a", 0), ("b", 1)]
+    krp.write_keyword_rows(str(path), header, krp.rebuild_keyword_rows(rows, edited, header))
+    assert keyword_input.load_keywords(str(path)) == ["c", "a", "b"]
+
+
+def test_review_bom_header_is_kept_as_header(tmp_path):
+    path = tmp_path / "k.csv"
+    path.write_bytes(b"\xef\xbb\xbfkeyword\nx\ny\n")
+    header, rows, _ = krp.read_keyword_rows(str(path))
+    assert header == ["keyword"] and [r[0] for r in rows] == ["x", "y"]
+    krp.write_keyword_rows(str(path), header, rows)
+    assert path.read_bytes() == b"\xef\xbb\xbfkeyword\nx\ny\n"
+
+
+def test_review_save_refuses_during_run_or_after_file_changed():
+    """Source check: the window, not only its button, guards the write."""
+    src = open(os.path.join(REPO, "serp-me.py"), encoding="utf-8").read()
+    save = src[src.index("        def save():"):src.index("        def cancel():")]
+    assert "self.run_control.running or self._external_runs()" in save
+    assert "changed = f.read() != read_bytes" in save
+    assert "open_window.winfo_exists()" in src
+    assert "and not self.external_runs" in src

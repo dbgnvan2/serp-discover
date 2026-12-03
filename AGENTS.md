@@ -29,7 +29,9 @@ keyword feasibility via Domain Authority gap analysis.
   not by grepping the summary line — `2 failed, 1227 passed` contains the word
   "passed" (P24). Note: the skipped tests need gitignored fixture files
   in `output/` that only exist after a real run. tkinter works in the venv, so
-  the GUI tests run locally.
+  the GUI tests run locally. Each GUI test window takes keyboard focus on
+  macOS, so while the user is at the machine run with `SERP_NO_GUI_TESTS=1`
+  (GUI tests skip) and run the GUI tests only when the user says so.
 - **Never `git add .`** — the repo accumulates output and draft files that
   must stay local. Only commit files intentionally changed for the current
   chunk.

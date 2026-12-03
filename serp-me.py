@@ -556,7 +556,8 @@ class SerpLauncherApp:
 
     def _refresh_edit_keywords_button(self):
         """GL.8: Edit Keywords needs a real file and no run in progress."""
-        can_edit = bool(self._selected_keyword_path()) and not self.run_control.running
+        can_edit = (bool(self._selected_keyword_path()) and not self.run_control.running
+                    and not self.external_runs)
         self.edit_keywords_btn.config(state="normal" if can_edit else "disabled")
 
     def _keyword_header_tokens(self):
@@ -572,7 +573,15 @@ class SerpLauncherApp:
         path = self._selected_keyword_path()
         if not path or self.run_control.running:
             return
+        open_window = getattr(self, "keyword_editor_window", None)
+        if open_window is not None and open_window.winfo_exists():
+            # One editor at a time: two windows would each save the rows
+            # they read, and the second save would undo the first.
+            open_window.lift()
+            return
         try:
+            with open(path, "rb") as f:
+                read_bytes = f.read()
             header, rows, blank_lines = keyword_run_plan.read_keyword_rows(
                 path, self._keyword_header_tokens())
         except (OSError, UnicodeDecodeError, csv.Error) as exc:
@@ -602,7 +611,24 @@ class SerpLauncherApp:
                 messagebox.showwarning("Edit Keywords", "A keyword file needs at least one keyword.",
                                        parent=window)
                 return
-            new_rows = keyword_run_plan.rebuild_keyword_rows(rows, entries)
+            if self.run_control.running or self._external_runs():
+                messagebox.showwarning(
+                    "Edit Keywords", "A run is in progress and reads this file. "
+                    "Save after it finishes.", parent=window)
+                return
+            try:
+                with open(path, "rb") as f:
+                    changed = f.read() != read_bytes
+            except OSError:
+                changed = True
+            if changed:
+                # A run that added keywords, or another program, wrote the
+                # file after this window read it. Saving would drop that.
+                messagebox.showwarning(
+                    "Edit Keywords", f"{name} changed after this window opened it. "
+                    "Close this window and open the editor again.", parent=window)
+                return
+            new_rows = keyword_run_plan.rebuild_keyword_rows(rows, entries, header)
             try:
                 keyword_run_plan.write_keyword_rows(path, header, new_rows)
             except OSError as exc:

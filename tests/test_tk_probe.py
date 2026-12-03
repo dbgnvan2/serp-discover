@@ -43,12 +43,24 @@ class TestTkProbe(unittest.TestCase):
             self.assertFalse(tkinter_usable())
 
     def test_reports_true_when_a_window_can_be_built(self):
+        import os
+        import tk_probe
+        if os.environ.get(tk_probe.NO_GUI_ENV):
+            self.skipTest("GUI tests switched off; this test opens a window")
         import tkinter
         try:
             tkinter.Tk().destroy()
         except Exception:
             self.skipTest("no usable display here — covered by the CI run")
         self.assertTrue(tkinter_usable())
+
+    def test_the_switch_skips_without_opening_a_window(self):
+        """SERP_NO_GUI_TESTS: on macOS each test window takes focus from the user."""
+        import tk_probe
+        import tkinter
+        with patch.dict("os.environ", {tk_probe.NO_GUI_ENV: "1"}), \
+                patch.object(tkinter, "Tk", side_effect=AssertionError("opened a window")):
+            self.assertFalse(tkinter_usable())
 
     def test_the_result_is_cached(self):
         """Callers use it as a module-level skip condition, and each probe

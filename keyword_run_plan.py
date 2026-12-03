@@ -111,7 +111,10 @@ def read_keyword_rows(path, header_tokens=None):
     say they will be dropped on save.
     """
     tokens = tuple(t.lower() for t in (header_tokens or DEFAULT_HEADER_TOKENS))
-    with open(path, "r", encoding="utf-8", newline="") as f:
+    # utf-8-sig: an Excel "CSV UTF-8" export starts with a BOM, which pandas
+    # strips; read as plain utf-8 the header cell would be "\ufeffkeyword",
+    # fail the header test, and be edited as a keyword.
+    with open(path, "r", encoding="utf-8-sig", newline="") as f:
         raw = list(csv.reader(f))
     rows = [r for r in raw if any(cell.strip() for cell in r)]
     blank_lines = len(raw) - len(rows)
@@ -121,7 +124,7 @@ def read_keyword_rows(path, header_tokens=None):
     return header, rows, blank_lines
 
 
-def rebuild_keyword_rows(rows, edited):
+def rebuild_keyword_rows(rows, edited, header=None):
     """The rows a keyword edit produces.
 
     Purpose: apply renames, removals, additions and reordering to keyword rows.
@@ -134,11 +137,14 @@ def rebuild_keyword_rows(rows, edited):
     one gets empty cells up to the file's widest row; a row no entry points
     at is removed.
     """
-    width = max((len(r) for r in rows), default=1)
+    width = max([len(r) for r in rows] + [len(header or []), 1])
     out = []
     for keyword, source in edited:
-        rest = list(rows[source][1:]) if source is not None else [""] * (width - 1)
-        out.append([keyword.strip()] + rest)
+        row = [keyword.strip()] + (list(rows[source][1:]) if source is not None else [])
+        # Every row padded to the widest: pandas (header=None) takes the
+        # column count from the first line and refuses the file when a later
+        # line is wider, so moving a short row to the top broke every run.
+        out.append(row + [""] * (width - len(row)))
     return out
 
 
@@ -150,8 +156,15 @@ def write_keyword_rows(path, header, rows):
     Tests:   tests/test_gui_list_editing.py::test_gl7_keyword_write_atomic
     """
     tmp = path + ".tmp"
+    encoding = "utf-8"
     try:
-        with open(tmp, "w", encoding="utf-8", newline="") as f:
+        with open(path, "rb") as f:
+            if f.read(3) == b"\xef\xbb\xbf":
+                encoding = "utf-8-sig"      # keep the BOM the file had
+    except OSError:
+        pass
+    try:
+        with open(tmp, "w", encoding=encoding, newline="") as f:
             writer = csv.writer(f, lineterminator="\n")
             if header is not None:
                 writer.writerow(header)
