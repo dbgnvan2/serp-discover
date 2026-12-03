@@ -10,6 +10,15 @@
 | 6. Domain Overrides | — | Review/approve entity type overrides |
 | 7. Feasibility Analysis | `run_feasibility.py` | DA scoring from existing JSON (cached — free to re-run) |
 
+## Edit Keywords
+
+**Edit Keywords…**, beside the Keyword File box, opens the selected keyword
+file one keyword per row (Add / Replace / Remove / Move up / Move down). It is
+disabled for `<New / none>` and while a run is going. Save rewrites the file in
+one step (`keyword_run_plan.write_keyword_rows`). A header row stays first; a
+file's other columns stay with their keyword, and a new keyword gets them
+empty; blank lines are dropped and the window says how many beforehand.
+
 ## Configuration Manager tabs
 
 Opened via **Edit Configuration**. Each tab edits one editorial file with

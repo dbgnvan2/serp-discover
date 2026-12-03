@@ -376,7 +376,7 @@ The Configuration Manager edits every editorial file in the repo without opening
 | Strategic Patterns | `strategic_patterns.yml` | View/edit/add/delete pattern definitions (name, triggers, reframes, content angles). |
 | Brief Pattern Routing | `brief_pattern_routing.yml` | View/edit/add/delete pattern routing (PAA themes, categories, keyword hints per pattern). |
 | Intent Classifier Triggers | `intent_classifier_triggers.yml` | View/edit/add/delete medical and systemic trigger lists for intent classification. |
-| Config Settings | `config.yml` | Edit operational settings (file paths, thresholds, client preferences). API keys live in `.env`, not here. |
+| Config Settings | `config.yml` | Edit operational settings (file paths, thresholds, client preferences). A list of text (`feasibility.neighborhoods`, `known_brands`, `client.preferred_intents`...) is edited one entry per row with Add / Replace / Remove / Move up / Move down; blank and duplicate entries are refused. A list of other values (`gsc.position_bands`) and lists inside a nested section stay YAML boxes. API keys live in `.env`, not here. |
 | Domain Overrides | `domain_overrides.yml` | View/edit/add/delete domain → entity-type manual overrides. |
 | Classification Rules | `classification_rules.json` | View/edit entity-type list and entity-type descriptions. Double-click descriptions to edit. |
 | URL Pattern Rules | `url_pattern_rules.yml` | View/edit/add/delete URL fallback patterns (regex → content type). |

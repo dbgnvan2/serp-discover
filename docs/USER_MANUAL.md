@@ -173,7 +173,7 @@ quietly treated as a bad keyword, and not treated as a good one either:
   domain" stops being true as soon as the provider crawls it, so the tool
   asks again sooner rather than reporting "Not measured" for a month after
   the figure became available
-- The neighbourhood comes from `feasibility.neighborhoods` in `config.yml`, the areas you serve, in your order: the first one that is not your city itself is suggested. If the list has nothing but your city, the report says "no neighbourhood configured" rather than suggesting one.
+- The neighbourhood comes from `feasibility.neighborhoods` in `config.yml`, the areas you serve, in your order: the first one that is not your city itself is suggested. If the list has nothing but your city, the report says "no neighbourhood configured" rather than suggesting one. To change the order: **Edit Configuration** → `config.yml` tab → `feasibility` section → `neighborhoods`; select an area and use **Move up** / **Move down**, then Save.
 - For low-feasibility **service** keywords, suggests neighbourhood pivots (e.g., "Couples Counselling" → "Couples Counselling Lonsdale")
 - A keyword that says where it wants the service — "near me", "nearby", "in my area" — always gets the neighbourhood pivot, whatever the result page was classified as, and the recommended play for it becomes the local pivot rather than the extraction play. The neighbourhood replaces those words rather than sitting after them, so the suggestion reads "family of origin therapist West Vancouver", not "family of origin therapist near me West Vancouver". Those words are what the searcher asked for; the classification describes what Google chose to serve. The phrases are editorial and live in `serp_vocab.yml` under `local_intent.markers`, so you can add the ones your clients type. Before 2026-11-21 the tool read the classification alone, so "family of origin therapist near me" was told a neighbourhood pivot "does not apply".
 - Informational keywords (e.g. "how does birth order affect personality") get **no** neighbourhood pivot — a geographic variant is meaningless for a question nobody searches with a neighbourhood. They are listed separately for the content extraction play instead.
@@ -2306,6 +2306,15 @@ shortlist you mean to use. Both caps are 25 while the tool is being tested.
   a run that is stopped or fails during the audit leaves it pointing at the last good run.
   (A run that fails in a later pipeline step, such as the xlsx/JSON check, has already
   recorded the new paths.)
+- **Editing a keyword file.** Select the file in Keyword File and click **Edit Keywords…**.
+  Each keyword is one row. Type in the box and click **Add** to add one; select a row to
+  **Replace** its text (fix a typo), **Remove** it, or **Move up / Move down** to change the
+  order. **Save** writes the file; **Cancel** asks before throwing changes away. Why it
+  matters: a typo in a keyword (`life transisitionn therapy`) is a paid search for something
+  nobody types, and until now the only way to fix it was a text editor. Some keyword files
+  have more columns than the keyword (`keyword,intent,why_it_matters`); those cells stay with
+  their keyword when you rename or move it. The button is off while a run is going, because
+  the run reads the file.
 - **A keyword file is never replaced.** New keywords with no file selected are saved as
   `keywords_<first keyword>.csv`. If that file already exists with different keywords, the
   launcher asks "Add the new keywords to it?" and says how many keywords the run will then

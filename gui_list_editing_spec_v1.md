@@ -1,6 +1,6 @@
 # GUI list and keyword editing — spec and plan v1
 
-Drafted 2026-12-03. Not yet approved.
+Drafted 2026-12-03. Approved 2026-12-03.
 
 ## Problem
 
