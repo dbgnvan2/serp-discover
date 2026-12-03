@@ -173,6 +173,7 @@ quietly treated as a bad keyword, and not treated as a good one either:
   domain" stops being true as soon as the provider crawls it, so the tool
   asks again sooner rather than reporting "Not measured" for a month after
   the figure became available
+- The neighbourhood comes from `feasibility.neighborhoods` in `config.yml`, the areas you serve, in your order: the first one that is not your city itself is suggested. If the list has nothing but your city, the report says "no neighbourhood configured" rather than suggesting one.
 - For low-feasibility **service** keywords, suggests neighbourhood pivots (e.g., "Couples Counselling" → "Couples Counselling Lonsdale")
 - A keyword that says where it wants the service — "near me", "nearby", "in my area" — always gets the neighbourhood pivot, whatever the result page was classified as, and the recommended play for it becomes the local pivot rather than the extraction play. The neighbourhood replaces those words rather than sitting after them, so the suggestion reads "family of origin therapist West Vancouver", not "family of origin therapist near me West Vancouver". Those words are what the searcher asked for; the classification describes what Google chose to serve. The phrases are editorial and live in `serp_vocab.yml` under `local_intent.markers`, so you can add the ones your clients type. Before 2026-11-21 the tool read the classification alone, so "family of origin therapist near me" was told a neighbourhood pivot "does not apply".
 - Informational keywords (e.g. "how does birth order affect personality") get **no** neighbourhood pivot — a geographic variant is meaningless for a question nobody searches with a neighbourhood. They are listed separately for the content extraction play instead.
@@ -1379,7 +1380,12 @@ the top of the report — the two can never disagree.
 Each option answers seven questions:
 
 - **Page type** — a guide, a local service page, a rewrite, or nothing at all.
-  Derived from the recommended play plus whether the search shows local intent.
+  Derived from the recommended play plus whether the search is local: Google
+  reads it as local, or the keyword says "near me" or names your city. A map
+  pack on its own does not count, because nearly every counselling search shows
+  one; before 2026-12-03 it made every page a "local service page", including
+  for searches like "couples counselling for trust issues" that Google treats
+  as a question.
 - **Why this one** — the Domain Authority comparison in plain terms, plus
   whether an AI Overview appears and whether it cites you.
 - **Target search** — the keyword to write for.
@@ -1396,6 +1402,9 @@ Each option answers seven questions:
 - **Questions to use as headings** — real People Also Ask questions for *that*
   keyword. Use them word-for-word.
 - **Terms to work in** — vocabulary from that keyword's own results page.
+  Phrases with a bare number (phone numbers, star ratings) or a word from
+  `serp_vocab.yml` `display_phrase_exclusions` (rating, reviews, book, Netflix,
+  BCBS...) are left out. Add a word there when an unrelated phrase shows up.
 - **Success looks like** — organic rank, or AI Overview citation. These are
   different goals and they are written differently.
 

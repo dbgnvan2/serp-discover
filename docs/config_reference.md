@@ -129,7 +129,9 @@ or malformed file drops the glossary and warns; it never aborts the report.
 - `page_types` — page-type labels for the §1 content plan, keyed by play id
   (`rank_play`, `extraction_play`, `reformat_play`, `local_pivot_play`,
   `deprioritize`, `unknown`). Each has a `default` label and an optional `local`
-  variant used when the search shows a map pack or local intent.
+  variant used when the search is local: a `local` SERP intent (primary or
+  mixed), a `local_intent.markers` phrase, or the configured city in the keyword.
+  A map pack alone does not make a search local.
 
 A missing or malformed file renders the report without directives rather than
 raising.

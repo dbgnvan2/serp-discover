@@ -339,6 +339,13 @@ bare `on`/`off`/`yes`/`no` as a boolean and would silently drop that word. `get_
 that is a contiguous sub-span of an analysed keyword, which is a fact about the
 query rather than about competitors.
 
+A span is also dropped when any of its words is a bare number (phone fragments,
+star ratings, "season 5") or appears in `serp_vocab.yml
+display_phrase_exclusions` (review widgets, booking buttons, prices, and other
+topics that share the keyword's words, such as the TV show "Couples Therapy" or
+BCBS insurance). The 2026-12-02 run listed `1 604`, `5 0 rating` and
+`counseling bcbs` as terms to write with (report_faults_fix_spec_v1.md RF.1-2).
+
 Both passes read the same text via `pattern_matching.collect_snippet_texts()`,
 which `serp_audit.py` and `generate_insight_report.py` share so the producer and
 consumer cannot drift on which fields hold competitor text. Snippet sources:
@@ -615,6 +622,30 @@ on a question still routes to extraction.
 `feasibility.py` scores each keyword by the Domain Authority gap (avg competitor DA − client DA) into High / Moderate / Low Feasibility (thresholds in `docs/feasibility.md`). For **Low Feasibility** keywords `generate_hyper_local_pivot` may suggest a neighbourhood variant — but only when the keyword is **service-intent**. Whether a keyword is service-like is decided by the shared `query_variants.is_service_like` predicate, which matches the editorial `service_like_tokens` list in `serp_vocab.yml` against the de-localised keyword. Informational keywords (e.g. "how does birth order affect personality") get **no** pivot and **no** neighbourhood variants: a geographic variant is meaningless for them, and their play is content extractability, not proximity (the report flags them for the extraction play instead).
 
 D-M-19 / D4.10 changed which signal decides that. `is_service_like` is a token guess from the keyword *string*; by the time the pivot runs the SERP itself has been classified, so `generate_hyper_local_pivot` takes `serp_intent` and gates on the measured verdict (`feasibility.PIVOTABLE_INTENTS` — `local` or `transactional`, or a mixed SERP with one of them among its components). The token guess is the fallback for a keyword with no verdict, and the returned `gate_source` says which basis decided. Both branches of `run_feasibility` use the same gate; the unmeasured branch used to build neighbourhood variants from the guess alone.
+
+The neighbourhood is the first entry of `feasibility.neighborhoods` (the areas
+the client serves) that is not the city itself (`non_profit_location`): "couples
+therapy North Vancouver" is the search the client already loses. When no other
+entry exists, a Low Feasibility service keyword gets the status `No
+neighbourhood configured` and says so; it used to get "Stay the course" with
+"Current keyword is feasible". The pivot sentence and the "Why this works" line
+come from `feasibility_messages.yml` `pivot_strategy` and say "an area you
+serve"; they used to claim a practitioner "physically present" in the chosen
+neighbourhood. The §5c Pivot cell (`feasibility.pivot_cell`, one renderer for
+both reports) names only why no pivot applies; it used to append "extraction
+play" beside rows whose Play column said Rank play (report_faults_fix_spec_v1.md
+RF.3-4).
+
+In the §1 content plan, a positive gap at or under `report.da_gap_noise_floor`
+reads "effectively level". A larger positive gap under a High status reads
+"slightly stronger, within the range rated High", because the High band reaches
+past the noise floor and "they are stronger than you" beside "High Feasibility"
+read as a contradiction (RF.5). The page type uses its `local` variant only when
+the SERP intent is `local` (primary, or a mixed component), the keyword carries a
+`local_intent.markers` phrase, or it names the configured city
+(`query_variants.names_place`). A map pack alone does not count: nearly every
+counselling search shows one, and it made every rank play a local service page
+(RF.6).
 
 Review chunk Y6 made the pipeline decide on those same measured signals. `serp_audit.py` decided each keyword's pivot inside the SERP fetch loop, where `keyword_profiles` does not exist yet, so it called `generate_hyper_local_pivot` with neither `serp_intent` nor `entity_distribution` while `run_feasibility.py` passed both: the same SERP produced `No pivot — non-service (no SERP intent verdict — judged from the keyword text)` in the pipeline and `Pivoting to Hyper-Local` standalone, and the pipeline's strategy paragraph could not name the composition the run had measured. The decision now runs in `pivot_pass.py`, between the fetch loop and the pivot SERP fetch that consumes its output: `build_pivot_profiles` builds the profiles through the shared `brief_data_extraction.build_keyword_profiles` (one definition of what a SERP is, not a second), and `decide_pivots` passes the measured verdict and distribution. A build failure is logged, every pivot that run is decided on the keyword text, and the run continues; the printed `[Pivot gate] N of M keyword(s) decided on a measured SERP intent` says which happened, so a run whose profiles failed does not read like one whose profiles built (P2). That count reads the `gate_source` the pivot function returned, not the presence of a `serp_intent` block: `compute_serp_intent` always returns a block, with `primary_intent: None` when fewer than five of the ten URLs classified, so counting the block reported N of N in exactly the degraded case. `generate_hyper_local_pivot` reports `gate_source` from every branch for the same reason. A malformed `play_routing.yml` stays a HARD error through this pass rather than degrading to "no profiles".
 

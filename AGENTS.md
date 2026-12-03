@@ -168,7 +168,18 @@ Editorial content currently lives in:
   `no_data_section`, what report section 5c says when no DA was measured at
   all — it names no Moz plan figure, and it names `run_feasibility.py`,
   because `run_pipeline.py` does not run feasibility and credentials alone
-  therefore do not fill the section in (added 2026-11-18 from a live run)
+  therefore do not fill the section in (added 2026-11-18 from a live run).
+  Also `pivot_cell` (the §5c Pivot cell for both reports, via
+  `feasibility.pivot_cell`; it names why no pivot applies, never a play),
+  `strength` (which side of the DA comparison §1 says the client is on), and
+  `pivot_strategy` (the pivot sentence and "Why this works" line, which say
+  "an area you serve" — they claimed a practitioner "physically present" in a
+  neighbourhood the client is not in) (added 2026-12-03, RF.3-5)
+- `serp_vocab.yml` `display_phrase_exclusions` — words that drop a phrase from
+  "Terms to work in" and §3 wherever they sit in it (rating, reviews, book,
+  netflix, bcbs...). Bare numbers are dropped in code. The 2026-12-02 run
+  listed `1 604` and `counseling bcbs` as terms to write with (added
+  2026-12-03, RF.1-2)
 - `serp_vocab.yml` `local_intent` — `markers`, the phrases that state local
   intent in a keyword's own words, and `near_me_phrase`, the same word used to
   generate a "near me" question variant. The markers permit a neighbourhood
