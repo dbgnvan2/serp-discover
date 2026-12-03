@@ -95,3 +95,24 @@ class TestRF5StrengthWording:
 
     def test_rf5_moderate_status_keeps_plain_wording(self):
         assert "so they are stronger than you" in self._why("Moderate Feasibility", 8.0)
+
+
+class TestRF6LocalPageType:
+    """F5: every keyword with a map pack got "Local service page"."""
+
+    def _local(self, keyword, intent="informational", mixed=None):
+        import generate_insight_report as gir
+        profile = {"has_local_pack": True,
+                   "serp_intent": {"primary_intent": intent,
+                                   "mixed_components": mixed or []}}
+        return gir._keyword_is_local(keyword, profile, city="North Vancouver")
+
+    def test_rf6_map_pack_alone_is_not_local(self):
+        assert self._local("couples counselling for trust issues") is False
+
+    def test_rf6_local_intent_or_words_make_it_local(self):
+        assert self._local("couples therapy", intent="local") is True
+        assert self._local("couples therapy", intent="mixed",
+                           mixed=["local", "informational"]) is True
+        assert self._local("marriage counsellor near me") is True
+        assert self._local("couples counselling vancouver") is True

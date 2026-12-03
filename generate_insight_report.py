@@ -44,6 +44,7 @@ import yaml
 
 from _version import __version__
 import pattern_matching
+import query_variants
 import db_connect
 import process_config
 from play_rendering import format_play_cell, format_play_line, load_play_vocab
@@ -931,6 +932,32 @@ def _why_this_keyword(feas_record: dict, profile: dict) -> str:
     return " ".join(bits)
 
 
+def _report_city() -> str:
+    """The configured city, as the audit derives it from serpapi.location."""
+    location = str(((_load_config().get("serpapi") or {}).get("location")) or "")
+    return location.split(",")[0].strip()
+
+
+def _keyword_is_local(keyword: str, profile: dict, city: str | None = None) -> bool:
+    """Whether the content plan should name a local page type (RF.6).
+
+    Spec: report_faults_fix_spec_v1.md RF.6. Local when Google reads the
+    search as local (primary intent, or a mixed component), or the keyword
+    itself says so: a local_intent marker ("near me") or the configured
+    place. A map pack alone does not count: nearly every counselling search
+    shows one, and it made every rank play a "Local service page", including
+    searches Google treats as information searches.
+    """
+    serp_intent = profile.get("serp_intent") or {}
+    if (serp_intent.get("primary_intent") == "local"
+            or "local" in (serp_intent.get("mixed_components") or [])):
+        return True
+    markers = feasibility.resolve_local_intent_markers(pattern_matching.SERP_VOCAB)
+    if feasibility.keyword_local_marker(keyword, markers):
+        return True
+    return query_variants.names_place(keyword, _report_city() if city is None else city)
+
+
 def _render_content_plan(data: dict, order: list) -> list:
     """Render §1, the ranked list of pages to write.
 
@@ -964,11 +991,7 @@ def _render_content_plan(data: dict, order: list) -> list:
         play_obj = profile.get("recommended_play") or {}
         play_id = play_obj.get("play")
 
-        is_local = bool(
-            profile.get("has_local_pack")
-            or serp_intent.get("primary_intent") == "local"
-            or "local" in (serp_intent.get("mixed_components") or [])
-        )
+        is_local = _keyword_is_local(keyword, profile)
 
         out.append(f"### Option {position} — {keyword}")
         out.append("")
