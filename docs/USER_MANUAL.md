@@ -1402,7 +1402,7 @@ Each option answers seven questions:
 - **Questions to use as headings** — real People Also Ask questions for *that*
   keyword. Use them word-for-word.
 - **Terms to work in** — vocabulary from that keyword's own results page.
-  Phrases with a bare number (phone numbers, star ratings) or a word from
+  Phrases with a number in them (phone numbers, star ratings, street addresses) or a word from
   `serp_vocab.yml` `display_phrase_exclusions` (rating, reviews, book, Netflix,
   BCBS...) are left out. Add a word there when an unrelated phrase shows up.
 - **Success looks like** — organic rank, or AI Overview citation. These are

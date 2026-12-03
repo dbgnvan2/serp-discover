@@ -339,8 +339,8 @@ bare `on`/`off`/`yes`/`no` as a boolean and would silently drop that word. `get_
 that is a contiguous sub-span of an analysed keyword, which is a fact about the
 query rather than about competitors.
 
-A span is also dropped when any of its words is a bare number (phone fragments,
-star ratings, "season 5") or appears in `serp_vocab.yml
+A span is also dropped when any of its words contains a digit (phone fragments,
+star ratings, "season 5", "15th st") or appears in `serp_vocab.yml
 display_phrase_exclusions` (review widgets, booking buttons, prices, and other
 topics that share the keyword's words, such as the TV show "Couples Therapy" or
 BCBS insurance). The 2026-12-02 run listed `1 604`, `5 0 rating` and

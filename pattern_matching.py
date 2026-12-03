@@ -151,10 +151,11 @@ def get_display_ngrams(text, n):
         # ("counselling bc"). Junk still needs a real word to ride in on.
         if not any(len(w) > 2 for w in content):
             continue
-        # A bare number is a phone fragment, a rating or a price, never a term
-        # to write with (RF.1). Excluded words drop the span wherever they sit
-        # (RF.2).
-        if any(w.isdigit() or w in DISPLAY_PHRASE_EXCLUSIONS for w in span):
+        # A word with a digit in it is a phone fragment, a rating, a price or a
+        # street address ("15th"), never a term to write with (RF.1). Excluded
+        # words drop the span wherever they sit (RF.2).
+        if any(any(c.isdigit() for c in w) or w in DISPLAY_PHRASE_EXCLUSIONS
+               for w in span):
             continue
         spans.append(" ".join(span))
     return spans

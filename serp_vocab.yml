@@ -246,8 +246,8 @@ ai_alternative_templates:
 
 # Words that disqualify a phrase from the report's "Terms to work in" and
 # section 3 competitor-vocabulary lists. A phrase containing any of these words
-# anywhere is dropped. Spans containing a bare number ("1 604", "5 0 rating",
-# "season 5") are dropped in code, not here.
+# anywhere is dropped. Spans containing a word with a digit ("1 604",
+# "5 0 rating", "15th st") are dropped in code, not here.
 #
 # These are review widgets, booking buttons, prices and searches about other
 # things that share the keyword's words (the TV show "Couples Therapy", the
@@ -270,6 +270,7 @@ display_phrase_exclusions:
   - wa
   - reddit
   - netflix
+  - show
 
 
 # display_stop_words — generic English function words ONLY.

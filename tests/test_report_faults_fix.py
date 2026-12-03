@@ -21,6 +21,8 @@ class TestRF1RF2DisplayPhrases:
         spans += pattern_matching.get_display_ngrams(
             "Call 1 604 555 today. Rated 5 0 by clients. Couples Therapy Season 5.", 3)
         assert not [s for s in spans if any(tok.isdigit() for tok in s.split())], spans
+        assert not [s for s in pattern_matching.get_display_ngrams(
+            "Visit us at 15th st Lonsdale", 2) if "15th" in s]
 
     def test_rf2_exclusion_list_applied(self):
         excluded = set(pattern_matching.SERP_VOCAB["display_phrase_exclusions"])
