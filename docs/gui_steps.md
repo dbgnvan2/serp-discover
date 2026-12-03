@@ -21,8 +21,11 @@ empty; blank lines are dropped and the window says how many beforehand.
 
 ## Configuration Manager tabs
 
-Opened via **Edit Configuration**. Each tab edits one editorial file with
-validation. The tabs and their files are listed in
+Opened via **Edit Configuration**. The pages are listed on the left, each
+with its file name in brackets, **Settings (config.yml)** first; there is no
+tab strip, because nineteen tabs did not fit across the window. The Settings
+page has a **Go to section** box and scrolls with the mouse wheel. Each page
+edits one editorial file with validation. The tabs and their files are listed in
 `docs/config_reference.md` ("Configuration Manager GUI"), which splits them
 into the nine that have a **form** and the ten edited as **source** — the ten
 editorial files that had no editor at all until review chunk Y15. A source tab

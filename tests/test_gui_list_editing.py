@@ -269,3 +269,40 @@ def test_button_rows_fit_the_default_window(root, tmp_path, monkeypatch):
                 isinstance(c, ttk.Button) for c in frame.winfo_children()):
             assert frame.winfo_reqwidth() <= 800 - 40, [
                 c.cget("text") for c in frame.winfo_children() if hasattr(c, "cget")]
+
+
+# --- the config editor could not be found (2026-12-03) --------------------------
+
+def test_settings_page_is_first_and_named():
+    src = open(os.path.join(REPO, "config_manager.py"), encoding="utf-8").read()
+    window = src[src.index("class ConfigManagerWindow:"):]
+    assert window.index("ConfigSettingsTab(container)") < window.index("ClientProfileTab(container)")
+    assert "ttk.Notebook" not in window              # no tab strip to overflow
+    assert config_manager.PAGE_TITLES["config.yml"] == "Settings"
+    assert 'footer_frame.pack(side="bottom"' in window
+
+
+@needs_tk
+def test_neighbourhoods_reachable_from_the_window(root, tmp_path, monkeypatch):
+    for name in ("config.yml", "client_profiles.yml", "domain_overrides.yml",
+                 "classification_rules.json", "intent_mapping.yml", "strategic_patterns.yml",
+                 "brief_pattern_routing.yml", "intent_classifier_triggers.yml",
+                 "url_pattern_rules.yml") + tuple(f for f, *_ in ctm.EDITORIAL_SOURCE_FILES):
+        shutil.copy(os.path.join(REPO, name), tmp_path / name)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(ctm, "EDITORIAL_DIR", str(tmp_path))
+    win = config_manager.ConfigManagerWindow(root)
+    try:
+        assert win.page_titles[0] == "Settings (config.yml)"
+        assert win.page_list.get(0) == "Settings (config.yml)"
+        assert len(win.page_titles) == len(win.tabs)
+        settings = win.tabs[0]
+        assert settings.section_widgets["feasibility"]["neighborhoods"][1] == "strlist"
+        win.window.geometry("1000x700")
+        win.window.update_idletasks()
+        settings.show_section("feasibility")
+        assert settings._canvas.yview()[0] > 0
+        win.show_page(3)
+        assert win.page_list.curselection() == (3,)
+    finally:
+        win.window.destroy()

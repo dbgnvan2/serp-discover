@@ -1890,6 +1890,8 @@ class ConfigSettingsTab(BaseConfigTab):
 
     def __init__(self, parent):
         self.section_widgets = {}  # Maps section_name -> dict of field_name -> widget
+        self.section_var = None
+        self._canvas = self._scroll_frame = None
         self.section_frames = {}  # Maps section_name -> LabelFrame for collapsing
         self._parse_errors = []   # fields whose text did not parse on the last read
         super().__init__(parent, "config.yml", "yaml")
@@ -1920,6 +1922,19 @@ class ConfigSettingsTab(BaseConfigTab):
             foreground="gray"
         ).pack(anchor="w", pady=(5, 15))
 
+        # Go to a section: config.yml has ~30 sections and the one wanted
+        # (feasibility, with the neighbourhood list) was far down the page.
+        goto_frame = ttk.Frame(main_frame)
+        goto_frame.pack(fill="x", pady=(0, 8))
+        ttk.Label(goto_frame, text="Go to section:").pack(side="left", padx=(0, 6))
+        self.section_var = tk.StringVar(value="")
+        sections = list(self.current_data) if isinstance(self.current_data, dict) else []
+        goto = ttk.Combobox(goto_frame, textvariable=self.section_var,
+                            values=sections, state="readonly", width=30)
+        goto.pack(side="left")
+        goto.bind("<<ComboboxSelected>>",
+                  lambda _e: self.show_section(self.section_var.get()))
+
         # Create scrolled canvas for sections
         canvas_frame = ttk.Frame(main_frame)
         canvas_frame.pack(fill="both", expand=True)
@@ -1938,11 +1953,31 @@ class ConfigSettingsTab(BaseConfigTab):
 
         canvas.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
+        self._canvas, self._scroll_frame = canvas, scrollable_frame
+
+        # The mouse wheel scrolls the page while the pointer is over it. Bound
+        # on enter and released on leave, so other pages and the lists inside
+        # this one keep their own wheel.
+        def _wheel(event):
+            if event.delta:
+                step = -1 if event.delta > 0 else 1
+                canvas.yview_scroll(step * max(1, abs(event.delta) // 120), "units")
+        canvas.bind("<Enter>", lambda _e: canvas.bind_all("<MouseWheel>", _wheel))
+        canvas.bind("<Leave>", lambda _e: canvas.unbind_all("<MouseWheel>"))
 
         # Render sections
         if isinstance(self.current_data, dict):
             for section_name, section_data in self.current_data.items():
                 self._render_section(scrollable_frame, section_name, section_data)
+
+    def show_section(self, section_name):
+        """Scroll the page so the named section is at the top."""
+        frame = self.section_frames.get(section_name)
+        if frame is None:
+            return
+        self.update_idletasks()
+        height = self._scroll_frame.winfo_height() or 1
+        self._canvas.yview_moveto(frame.winfo_y() / height)
 
     def _render_section(self, parent, section_name, section_data):
         """Render a top-level section with type-aware widgets."""
@@ -2945,6 +2980,21 @@ class ClientProfileTab(BaseConfigTab):
         return upsert_client_block(self.current_data, self.selected_slug, block)
 
 
+#: The name each form page shows in the Configuration Manager's page list.
+#: The file name is added in brackets, so either can be looked for.
+PAGE_TITLES = {
+    "config.yml": "Settings",
+    CLIENT_PROFILES_FILE: "Client Profile & Queries",
+    "domain_overrides.yml": "Domain Overrides",
+    "classification_rules.json": "Classification Rules",
+    "intent_mapping.yml": "Intent Mapping",
+    "strategic_patterns.yml": "Strategic Patterns",
+    "brief_pattern_routing.yml": "Brief Pattern Routing",
+    "intent_classifier_triggers.yml": "Intent Classifier Triggers",
+    "url_pattern_rules.yml": "URL Pattern Rules",
+}
+
+
 class ConfigManagerWindow:
     """Main Configuration Manager window with tabbed interface."""
 
@@ -2979,43 +3029,57 @@ class ConfigManagerWindow:
             foreground="gray"
         ).pack(anchor="w")
 
-        # Tabbed interface
-        notebook = ttk.Notebook(self.window)
-        notebook.pack(fill="both", expand=True, padx=15, pady=(0, 15))
+        # Footer first, packed to the bottom, so Save All stays visible
+        # however tall a page is.
+        footer_frame = ttk.Frame(self.window)
+        footer_frame.pack(side="bottom", fill="x", padx=15, pady=(0, 15))
+
+        # A list of pages on the left, not a notebook tab strip. Nineteen tabs
+        # did not fit across the window, and Settings (config.yml), the 7th,
+        # was cut off: "I CAN NOT FIND THIS IN THE CONFIG editor" (2026-12-03).
+        body = ttk.Frame(self.window)
+        body.pack(fill="both", expand=True, padx=15, pady=(0, 10))
+        self.page_list = tk.Listbox(body, width=30, exportselection=False)
+        self.page_list.pack(side="left", fill="y", padx=(0, 10))
+        container = ttk.Frame(body)
+        container.pack(side="left", fill="both", expand=True)
+        container.rowconfigure(0, weight=1)
+        container.columnconfigure(0, weight=1)
 
         self.tabs = [
-            DomainOverridesTab(notebook),
-            ClassificationRulesTab(notebook),
-            IntentMappingTab(notebook),
-            StrategicPatternsTab(notebook),
-            BriefPatternRoutingTab(notebook),
-            IntentClassifierTriggersTab(notebook),
-            ConfigSettingsTab(notebook),
-            UrlPatternRulesTab(notebook),
-            ClientProfileTab(notebook),
+            ConfigSettingsTab(container),
+            ClientProfileTab(container),
+            DomainOverridesTab(container),
+            ClassificationRulesTab(container),
+            IntentMappingTab(container),
+            StrategicPatternsTab(container),
+            BriefPatternRoutingTab(container),
+            IntentClassifierTriggersTab(container),
+            UrlPatternRulesTab(container),
         ]
 
-        # Review chunk Y15 — one tab per editorial file that has no bespoke
+        # Review chunk Y15 — one page per editorial file that has no bespoke
         # form, declared in `config_tab_models.EDITORIAL_SOURCE_FILES`. A new
         # editorial file is a row in that table, and a standing guard fails
         # the build when one is added with no editor at all.
         self.tabs.extend(
-            EditorialSourceTab(notebook, file_name, file_type, title)
+            EditorialSourceTab(container, file_name, file_type, title)
             for file_name, file_type, title, _check in EDITORIAL_SOURCE_FILES
         )
 
-        # Add tabs to notebook. The client-profile tab shows a friendly title
-        # since it edits the selected client's block, not just a raw file.
-        _tab_titles = {CLIENT_PROFILES_FILE: "Client Profile & Queries"}
-        _tab_titles.update({file_name: title
-                            for file_name, _type, title, _check
-                            in EDITORIAL_SOURCE_FILES})
+        titles = dict(PAGE_TITLES)
+        titles.update({file_name: title
+                       for file_name, _type, title, _check
+                       in EDITORIAL_SOURCE_FILES})
+        self.page_titles = []
         for tab in self.tabs:
-            notebook.add(tab, text=_tab_titles.get(tab.file_name, tab.file_name))
-
-        # Footer buttons
-        footer_frame = ttk.Frame(self.window)
-        footer_frame.pack(fill="x", padx=15, pady=(0, 15))
+            tab.grid(row=0, column=0, sticky="nsew")
+            title = f"{titles.get(tab.file_name, tab.file_name)} ({tab.file_name})"
+            self.page_titles.append(title)
+            self.page_list.insert(tk.END, title)
+        self.page_list.bind("<<ListboxSelect>>", lambda _e: self.show_page(
+            self.page_list.curselection()[0] if self.page_list.curselection() else 0))
+        self.show_page(0)
 
         ttk.Button(
             footer_frame,
@@ -3046,6 +3110,12 @@ class ConfigManagerWindow:
             if tab.load_error:
                 self.log(f"[Config Manager] {tab.file_name} could not be read "
                          f"({tab.load_error}); it will not be saved\n")
+
+    def show_page(self, index):
+        """Show one page (a former tab) and mark it in the list."""
+        self.tabs[index].tkraise()
+        self.page_list.selection_clear(0, tk.END)
+        self.page_list.selection_set(index)
 
     def validate_all(self):
         """Validate all tabs."""
