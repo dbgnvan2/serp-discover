@@ -1065,6 +1065,29 @@ def is_no_pivot(pivot_status) -> bool:
     return str(pivot_status or "").startswith(NO_PIVOT_PREFIX)
 
 
+def strength_phrase(against: str, gap: float | None, status: str | None,
+                    noise_floor: float) -> str:
+    """Say which side of the DA comparison the client is on (RF.5).
+
+    A gap at or under ``noise_floor`` is level: DA is a third-party estimate
+    and a point or two is noise. A positive gap under a High status says
+    "slightly stronger" so it does not contradict the status beside it.
+    """
+    words = load_messages().get("strength") or {}
+    if gap is None:
+        return against
+    if abs(gap) <= noise_floor:
+        key, fallback = "level", f"{against} — effectively level"
+    elif gap < 0:
+        key, fallback = "client_stronger", f"{against}, so you are the stronger site here"
+    elif status == "High Feasibility":
+        key, fallback = ("slightly_stronger_high",
+                         f"{against}, so they are slightly stronger, within the range rated High")
+    else:
+        key, fallback = "competitors_stronger", f"{against}, so they are stronger than you"
+    return _render(words.get(key), fallback, against=against)
+
+
 def local_pack_phrase(pack) -> str:
     """Whether the client sat in the pivot keyword's local pack, honestly (B.2).
 

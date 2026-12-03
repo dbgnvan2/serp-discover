@@ -899,14 +899,8 @@ def _why_this_keyword(feas_record: dict, profile: dict) -> str:
         # Domain Authority is a third-party estimate on a 0-100 scale, so a gap of
         # a point or two is noise. Calling a direction on it would contradict the
         # feasibility status for no reason a reader could act on.
-        if gap_value is None:
-            strength = against
-        elif abs(gap_value) < _da_gap_noise_floor():
-            strength = f"{against} — effectively level"
-        elif gap_value < 0:
-            strength = f"{against}, so you are the stronger site here"
-        else:
-            strength = f"{against}, so they are stronger than you"
+        strength = feasibility.strength_phrase(
+            against, gap_value, status, _da_gap_noise_floor())
         bits.append(f"{status} — {strength}.")
         # The mean is the wrong statistic for "can a site my size rank here"
         # (D-M-09): a single directory drags it either way. The minima say

@@ -71,3 +71,27 @@ class TestRF3RefusedPivotCell:
         assert "not in local pack" in cell
         assert "not measured" in feasibility.pivot_cell(
             row, {"Client_In_Local_Pack": None, "feasibility_status": ""})
+
+
+class TestRF5StrengthWording:
+    """F4: "High Feasibility" printed beside "they are stronger than you" at gap +2."""
+
+    def _why(self, status, gap):
+        import generate_insight_report as gir
+        return gir._why_this_keyword(
+            {"feasibility_status": status, "client_da": 32,
+             "avg_serp_da": 32 + gap, "gap": gap, "da_count": 10, "da_missing": 0},
+            {})
+
+    def test_rf5_gap_at_noise_floor_is_level(self):
+        why = self._why("High Feasibility", 2.0)
+        assert "effectively level" in why
+        assert "stronger than you" not in why
+
+    def test_rf5_high_status_wording(self):
+        why = self._why("High Feasibility", 4.0)
+        assert "slightly stronger, within the range rated High" in why
+        assert "so they are stronger than you" not in why
+
+    def test_rf5_moderate_status_keeps_plain_wording(self):
+        assert "so they are stronger than you" in self._why("Moderate Feasibility", 8.0)

@@ -229,3 +229,18 @@ pivot_cell:
     present: " ✓ in local pack"
     absent: " ✗ not in local pack"
     not_measured: " — local pack not measured (validation fetch failed)"
+
+# The sentence in report section 1 ("Why this one") that says which side of
+# the Domain Authority comparison the client is on. {against} is the measured
+# comparison ("your site scores 32 against an average of 34.0 ...").
+#
+# `slightly_stronger_high` exists because the High band reaches past the
+# noise floor: a keyword can be rated High while the ranking sites average a
+# few points more. Printing "they are stronger than you" beside "High
+# Feasibility" read as a contradiction (report_faults_fix_spec_v1.md RF.5).
+# A gap at or under report.da_gap_noise_floor reads as `level`.
+strength:
+  level: "{against} — effectively level"
+  client_stronger: "{against}, so you are the stronger site here"
+  slightly_stronger_high: "{against}, so they are slightly stronger, within the range rated High"
+  competitors_stronger: "{against}, so they are stronger than you"
