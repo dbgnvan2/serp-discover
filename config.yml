@@ -610,13 +610,13 @@ feasibility:
   non_profit_location: North Vancouver
   pivot_serp_fetch: true
   neighborhoods:
-  - West Vancouver
   - North Vancouver
   - Lonsdale
   - Edgemont Village
   - Lynn Valley
   - Deep Cove
   - Canyon Heights
+  - West Vancouver
 audit_targets:
   n: 10
   omit_from_audit: []
