@@ -388,7 +388,9 @@ class SerpLauncherApp:
             keyword_file_frame,
             textvariable=self.keyword_file_var,
             state="readonly",
-            width=50,
+            # Expands to fill the row; 35 is only its minimum. At 50 the row
+            # was wider than the window once Edit Keywords… joined it.
+            width=35,
         )
         self.keyword_file_combo.pack(side="left", fill="x", expand=True)
         ttk.Button(
