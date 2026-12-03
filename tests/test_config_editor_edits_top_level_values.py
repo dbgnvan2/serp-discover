@@ -104,8 +104,12 @@ class TestTheRendererRegistersThem(unittest.TestCase):
 
     def test_the_section_renderer_calls_the_yaml_editor(self):
         source = self._source()
-        self.assertIn("_render_yaml_value(section_frame, section_name, SECTION_VALUE",
-                      source)
+        # A top-level list of text goes to the ListEditor (GL.3); any other
+        # top-level value to the YAML box. Both register under SECTION_VALUE.
+        self.assertIn("self._render_text_list(section_frame, section_name,\n"
+                      "                                       SECTION_VALUE", source)
+        self.assertIn("self._render_yaml_value(section_frame, section_name,\n"
+                      "                                        SECTION_VALUE", source)
 
     def test_the_real_config_known_brands_is_a_top_level_list(self):
         """The anchor for all of the above: if `known_brands` ever became a

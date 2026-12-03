@@ -5,6 +5,7 @@ import sys
 import threading
 import traceback
 import os
+import csv
 import json
 import re
 import time
@@ -23,7 +24,7 @@ from generate_domain_override_candidates import (
     split_candidates,
 )
 from refresh_analysis_outputs import load_config_paths, refresh_analysis_outputs
-from config_manager import ConfigManagerWindow
+from config_manager import ConfigManagerWindow, ListEditor
 from pipeline_status import EXIT_PARTIAL, exit_label
 import keyword_run_plan
 import serp_checkpoint
@@ -395,6 +396,17 @@ class SerpLauncherApp:
             text="Refresh Files",
             command=self.refresh_keyword_file_options,
         ).pack(side="left", padx=(6, 0))
+        # GL.8: edit the selected file's keywords. State set by
+        # _refresh_edit_keywords_button: off for <New / none> and during a run.
+        self.edit_keywords_btn = ttk.Button(
+            keyword_file_frame,
+            text="Edit Keywords…",
+            command=self.open_keyword_editor,
+            state="disabled",
+        )
+        self.edit_keywords_btn.pack(side="left", padx=(6, 0))
+        self.keyword_file_combo.bind(
+            "<<ComboboxSelected>>", lambda _e: self._refresh_edit_keywords_button())
 
         new_keywords_frame = ttk.Frame(root)
         new_keywords_frame.pack(fill="x", padx=20, pady=(0, 8))
@@ -536,6 +548,85 @@ class SerpLauncherApp:
         can_run = self._selection_is_runnable() and not running and not self.external_runs
         self.run_btn.config(state="normal" if can_run else "disabled")
         self.stop_btn.config(state="normal" if running else "disabled")
+        self._refresh_edit_keywords_button()
+
+    def _selected_keyword_path(self):
+        display = self.keyword_file_var.get().strip()
+        return self.keyword_file_options.get(display) if display else None
+
+    def _refresh_edit_keywords_button(self):
+        """GL.8: Edit Keywords needs a real file and no run in progress."""
+        can_edit = bool(self._selected_keyword_path()) and not self.run_control.running
+        self.edit_keywords_btn.config(state="normal" if can_edit else "disabled")
+
+    def _keyword_header_tokens(self):
+        files = (self.load_config() or {}).get("files") or {}
+        return files.get("keyword_csv_header_tokens") or None
+
+    def open_keyword_editor(self):
+        """GL.8: edit the selected keyword file one keyword per row.
+
+        Spec:  gui_list_editing_spec_v1.md#GL.8
+        Tests: tests/test_gui_list_editing.py::test_gl8_edit_button_state
+        """
+        path = self._selected_keyword_path()
+        if not path or self.run_control.running:
+            return
+        try:
+            header, rows, blank_lines = keyword_run_plan.read_keyword_rows(
+                path, self._keyword_header_tokens())
+        except (OSError, UnicodeDecodeError, csv.Error) as exc:
+            messagebox.showerror("Edit Keywords", f"Could not read {os.path.basename(path)}: {exc}")
+            return
+        name = os.path.basename(path)
+        window = tk.Toplevel(self.root)
+        window.title(f"Edit Keywords — {name}")
+        window.geometry("620x460")
+        window.transient(self.root)
+        notes = [f"{len(rows)} keyword(s) in {name}. One keyword per row; "
+                 "select a row to change, remove or move it."]
+        if any(len(r) > 1 for r in rows):
+            notes.append("This file has more columns than the keyword. "
+                         "They are kept with their keyword; a new keyword gets them empty.")
+        if blank_lines:
+            notes.append(f"{blank_lines} blank line(s) will be removed on save.")
+        ttk.Label(window, text="\n".join(notes), wraplength=580,
+                  justify="left").pack(anchor="w", padx=12, pady=(12, 6))
+        editor = ListEditor(window, [r[0] for r in rows], list(range(len(rows))), height=14)
+        editor.pack(fill="both", expand=True, padx=12)
+        original = editor.get_entries()
+
+        def save():
+            entries = editor.get_entries()
+            if not entries:
+                messagebox.showwarning("Edit Keywords", "A keyword file needs at least one keyword.",
+                                       parent=window)
+                return
+            new_rows = keyword_run_plan.rebuild_keyword_rows(rows, entries)
+            try:
+                keyword_run_plan.write_keyword_rows(path, header, new_rows)
+            except OSError as exc:
+                messagebox.showerror("Edit Keywords", f"Could not save {name}: {exc}",
+                                     parent=window)
+                return
+            self.log(f"> Saved {name}: {len(new_rows)} keyword(s)\n")
+            window.destroy()
+            self.refresh_keyword_file_options(keep_path=path)
+
+        def cancel():
+            if editor.get_entries() != original and not messagebox.askyesno(
+                    "Edit Keywords", "Discard your changes to the keywords?", parent=window):
+                return
+            window.destroy()
+
+        buttons = ttk.Frame(window)
+        buttons.pack(fill="x", padx=12, pady=12)
+        ttk.Button(buttons, text="Save", command=save).pack(side="right")
+        ttk.Button(buttons, text="Cancel", command=cancel).pack(side="right", padx=(0, 6))
+        window.protocol("WM_DELETE_WINDOW", cancel)
+        window.keyword_editor = editor       # for tests
+        window.save, window.cancel = save, cancel
+        self.keyword_editor_window = window
 
     def _report_external_runs(self):
         names = "; ".join(f"pid {pid}: {cmd}" for pid, cmd in self.external_runs)
@@ -760,7 +851,9 @@ class SerpLauncherApp:
 
         return topic_slug, latest_json, latest_xlsx, latest_md
 
-    def refresh_keyword_file_options(self):
+    def refresh_keyword_file_options(self, keep_path=None):
+        """Re-list the keyword files. ``keep_path`` reselects that file even
+        though its display text (which carries the keyword count) changed."""
         options = []
         cwd = os.getcwd()
         for name in os.listdir(cwd):
@@ -785,8 +878,13 @@ class SerpLauncherApp:
             self.keyword_file_options[item["display"]] = item["path"]
             values.append(item["display"])
         self.keyword_file_combo["values"] = values
+        if keep_path:
+            for display, item_path in self.keyword_file_options.items():
+                if item_path and os.path.abspath(item_path) == os.path.abspath(keep_path):
+                    self.keyword_file_var.set(display)
         if self.keyword_file_var.get() not in self.keyword_file_options:
             self.keyword_file_var.set(values[0] if values else "")
+        self._refresh_edit_keywords_button()
 
     def prepare_keyword_run_context(self, script_file):
         """Plan the run. Writes nothing (M1): the keyword file is written by

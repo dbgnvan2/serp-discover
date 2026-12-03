@@ -359,6 +359,143 @@ HELP_BY_FIELD = {
 }
 
 
+class ListEditor(ttk.Frame):
+    """A list of text entries edited one row at a time.
+
+    Purpose: let a non-developer add, change, remove and reorder list entries
+             without typing YAML.
+    Spec:    gui_list_editing_spec_v1.md#GL.1, #GL.2
+    Tests:   tests/test_gui_list_editing.py::test_gl1_list_editor_operations,
+             tests/test_gui_list_editing.py::test_gl2_list_editor_refuses_blank_and_duplicate
+
+    Each entry carries a tag the caller supplies (the keyword editor uses the
+    source row index, so a renamed keyword keeps its row's other columns). An
+    added entry's tag is None. The action methods return an error sentence,
+    or None when they changed the list; the buttons show that sentence.
+    """
+
+    def __init__(self, parent, items, tags=None, height=8, on_change=None):
+        # State before super().__init__ (TestTabInitializationOrder).
+        self._entries = list(zip(items, tags if tags is not None else [None] * len(items)))
+        self._on_change = on_change
+        super().__init__(parent)
+        body = ttk.Frame(self)
+        body.pack(fill="both", expand=True)
+        self.listbox = tk.Listbox(body, height=height, exportselection=False)
+        scroll = ttk.Scrollbar(body, orient="vertical", command=self.listbox.yview)
+        self.listbox.configure(yscrollcommand=scroll.set)
+        self.listbox.pack(side="left", fill="both", expand=True)
+        scroll.pack(side="left", fill="y")
+        self.listbox.bind("<<ListboxSelect>>", self._fill_entry)
+
+        controls = ttk.Frame(self)
+        controls.pack(fill="x", pady=(4, 0))
+        self.entry_var = tk.StringVar(value="")
+        entry = ttk.Entry(controls, textvariable=self.entry_var, width=30)
+        entry.pack(side="left", fill="x", expand=True)
+        entry.bind("<Return>", lambda _e: self._run(self.add))
+        for label, action in (("Add", self.add), ("Replace", self.replace),
+                              ("Remove", self.remove),
+                              ("Move up", lambda: self.move(-1)),
+                              ("Move down", lambda: self.move(1))):
+            ttk.Button(controls, text=label,
+                       command=lambda a=action: self._run(a)).pack(side="left", padx=(4, 0))
+        self._redraw()
+
+    # --- reading ---------------------------------------------------------
+    def get(self):
+        """The entries' text, in the shown order."""
+        return [text for text, _tag in self._entries]
+
+    def get_entries(self):
+        """``[(text, tag), ...]`` in the shown order."""
+        return list(self._entries)
+
+    def selected_index(self):
+        sel = self.listbox.curselection()
+        return sel[0] if sel else None
+
+    # --- actions ---------------------------------------------------------
+    def add(self):
+        text = self.entry_var.get().strip()
+        problem = self._check(text, skip=None)
+        if problem:
+            return problem
+        self._entries.append((text, None))
+        self._changed(len(self._entries) - 1)
+        self.entry_var.set("")
+        return None
+
+    def replace(self):
+        index = self.selected_index()
+        if index is None:
+            return "Select an entry to replace first."
+        text = self.entry_var.get().strip()
+        problem = self._check(text, skip=index)
+        if problem:
+            return problem
+        self._entries[index] = (text, self._entries[index][1])
+        self._changed(index)
+        return None
+
+    def remove(self):
+        index = self.selected_index()
+        if index is None:
+            return "Select an entry to remove first."
+        del self._entries[index]
+        self._changed(min(index, len(self._entries) - 1))
+        return None
+
+    def move(self, delta):
+        index = self.selected_index()
+        if index is None:
+            return "Select an entry to move first."
+        target = index + delta
+        if not 0 <= target < len(self._entries):
+            return None
+        entries = self._entries
+        entries[index], entries[target] = entries[target], entries[index]
+        self._changed(target)
+        return None
+
+    # --- internals -------------------------------------------------------
+    def _check(self, text, skip):
+        if not text:
+            return "An entry cannot be blank."
+        for i, (existing, _tag) in enumerate(self._entries):
+            if i != skip and existing.lower() == text.lower():
+                return f"'{text}' is already in the list."
+        return None
+
+    def _run(self, action):
+        problem = action()
+        if problem:
+            messagebox.showwarning("List", problem, parent=self)
+
+    def _fill_entry(self, _event=None):
+        index = self.selected_index()
+        if index is not None:
+            self.entry_var.set(self._entries[index][0])
+
+    def _changed(self, select):
+        self._redraw(select)
+        if self._on_change:
+            self._on_change()
+
+    def _redraw(self, select=None):
+        self.listbox.delete(0, tk.END)
+        for text, _tag in self._entries:
+            self.listbox.insert(tk.END, text)
+        if select is not None and 0 <= select < len(self._entries):
+            self.listbox.selection_set(select)
+            self.listbox.see(select)
+
+
+def _is_text_list(value):
+    """A list the ListEditor can edit: every item is a string (empty counts)."""
+    return isinstance(value, list) and all(isinstance(v, str) for v in value)
+
+
 class BaseConfigTab(TabFileState, ttk.Frame):
     """Abstract base class for all configuration tabs.
 
@@ -1829,8 +1966,21 @@ class ConfigSettingsTab(BaseConfigTab):
             # gazetteer the Y.7 brand pass and Y.8 citation attribution both
             # read) the one editorial list in config.yml that the config
             # editor could not edit.
-            self._render_yaml_value(section_frame, section_name, SECTION_VALUE,
-                                    section_data)
+            if _is_text_list(section_data):
+                # GL.3: `known_brands` and other top-level lists of text.
+                self._render_text_list(section_frame, section_name,
+                                       SECTION_VALUE, section_data)
+            else:
+                self._render_yaml_value(section_frame, section_name,
+                                        SECTION_VALUE, section_data)
+
+    def _render_text_list(self, parent, section_name, field_name, value):
+        """A ListEditor for a list of text (GL.3), registered as "strlist"."""
+        if not TKINTER_AVAILABLE:
+            return
+        editor = ListEditor(parent, value)
+        editor.pack(side="left", fill="both", expand=True)
+        self.section_widgets[section_name][field_name] = (editor, "strlist")
 
     def _render_yaml_value(self, parent, section_name, field_name, value,
                            with_label=True):
@@ -1947,8 +2097,13 @@ class ConfigSettingsTab(BaseConfigTab):
                 entry.pack(side="left", fill="x", expand=True)
                 self.section_widgets[section_name][field_name] = (entry, "str")
 
+        elif _is_text_list(value):
+            # GL.3: one row per entry instead of a three-line YAML box,
+            # which showed three of feasibility.neighborhoods' seven entries.
+            self._render_text_list(field_frame, section_name, field_name, value)
+
         elif isinstance(value, list):
-            # Use Text widget for lists (formatted as YAML)
+            # A list of non-text items (gsc.position_bands): YAML box.
             text = tk.Text(field_frame, height=3, width=40)
             text.insert("1.0", yaml.safe_dump(value, default_flow_style=False).rstrip())
             text.pack(side="left", fill="both", expand=True)
@@ -1982,7 +2137,7 @@ class ConfigSettingsTab(BaseConfigTab):
                 elif field_type in ("int", "float"):
                     # The variable's text, not .get(): .get() raises on a typo.
                     value = widget._tk.globalgetvar(widget._name)
-                elif field_type == "str":
+                elif field_type in ("str", "strlist"):
                     value = widget.get()
                 else:
                     value = widget.get("1.0", tk.END)

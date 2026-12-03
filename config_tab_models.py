@@ -211,6 +211,9 @@ def _parse_field(raw, field_type):
         return bool(raw)
     if field_type == "str":
         return raw
+    if field_type == "strlist":
+        # A ListEditor's entries: already a list of text, nothing to parse.
+        return list(raw)
     if field_type == "int":
         return int(str(raw).strip())
     if field_type == "float":

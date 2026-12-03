@@ -8,8 +8,11 @@ Spec: docs/plan_checkpoint_resume_and_m3_2026-11-14.md (M1, M4, M5)
 Tests: tests/test_keyword_run_plan.py
 """
 
+import csv
 import os
 import re
+
+from keyword_input import DEFAULT_HEADER_TOKENS
 
 INPUT_CSV_ENV = "SERP_INPUT_CSV"
 
@@ -92,3 +95,68 @@ def apply_keyword_plan(plan):
             f.write(f"{keyword}\n")
     os.replace(tmp, path)
     return True
+
+
+def read_keyword_rows(path, header_tokens=None):
+    """A keyword CSV as rows, for the GUI keyword editor.
+
+    Purpose: read every row with all its columns, so an edit can keep them.
+    Spec:    gui_list_editing_spec_v1.md#GL.5
+    Tests:   tests/test_gui_list_editing.py::test_gl5_keyword_rows_round_trip
+
+    Returns `(header, rows, blank_lines)`. `header` is the first row when its
+    first cell is a header token (the test `keyword_input.load_keywords`
+    uses), else None. `rows` are lists of cells; the keyword is cell 0.
+    Blank lines are not rows; `blank_lines` counts them so the caller can
+    say they will be dropped on save.
+    """
+    tokens = tuple(t.lower() for t in (header_tokens or DEFAULT_HEADER_TOKENS))
+    with open(path, "r", encoding="utf-8", newline="") as f:
+        raw = list(csv.reader(f))
+    rows = [r for r in raw if any(cell.strip() for cell in r)]
+    blank_lines = len(raw) - len(rows)
+    header = None
+    if rows and rows[0][0].strip().lower() in tokens:
+        header = rows.pop(0)
+    return header, rows, blank_lines
+
+
+def rebuild_keyword_rows(rows, edited):
+    """The rows a keyword edit produces.
+
+    Purpose: apply renames, removals, additions and reordering to keyword rows.
+    Spec:    gui_list_editing_spec_v1.md#GL.6
+    Tests:   tests/test_gui_list_editing.py::test_gl6_keyword_edit_keeps_columns
+
+    `edited` is `[(keyword, source_index), ...]` in the new order, where
+    `source_index` is the row in `rows` the keyword came from, or None for a
+    new keyword. A kept or renamed keyword keeps its row's other cells; a new
+    one gets empty cells up to the file's widest row; a row no entry points
+    at is removed.
+    """
+    width = max((len(r) for r in rows), default=1)
+    out = []
+    for keyword, source in edited:
+        rest = list(rows[source][1:]) if source is not None else [""] * (width - 1)
+        out.append([keyword.strip()] + rest)
+    return out
+
+
+def write_keyword_rows(path, header, rows):
+    """Write keyword rows atomically: a failed write leaves the old file.
+
+    Purpose: save the GUI keyword editor's result.
+    Spec:    gui_list_editing_spec_v1.md#GL.7
+    Tests:   tests/test_gui_list_editing.py::test_gl7_keyword_write_atomic
+    """
+    tmp = path + ".tmp"
+    try:
+        with open(tmp, "w", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f, lineterminator="\n")
+            if header is not None:
+                writer.writerow(header)
+            writer.writerows(rows)
+        os.replace(tmp, path)
+    finally:
+        if os.path.exists(tmp):
+            os.remove(tmp)

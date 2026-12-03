@@ -1,0 +1,189 @@
+"""Tests for gui_list_editing_spec_v1.md (GL.1-GL.8)."""
+import importlib.util
+import os
+import shutil
+
+import pytest
+import yaml
+
+import config_manager
+import config_tab_models as ctm
+import keyword_run_plan as krp
+import run_control as rc
+from tk_probe import tkinter_usable
+
+REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+needs_tk = pytest.mark.skipif(not tkinter_usable(), reason="no usable Tk display")
+
+
+# --- keyword rows: no tkinter --------------------------------------------------
+
+def test_gl5_keyword_rows_round_trip(tmp_path):
+    for text in ("keyword,intent,why_it_matters\nalpha,info,\"a, b\"\nbeta,,\n",
+                 "couples counselling,,\ncouples therapy,,\n",
+                 "one\ntwo\n"):
+        path = tmp_path / "keywords_x.csv"
+        path.write_text(text)
+        header, rows, blanks = krp.read_keyword_rows(str(path))
+        krp.write_keyword_rows(str(path), header, rows)
+        assert path.read_text() == text and blanks == 0
+    header, rows, _ = krp.read_keyword_rows(str(tmp_path / "keywords_x.csv"))
+    assert header is None and [r[0] for r in rows] == ["one", "two"]
+
+
+def test_gl5_blank_lines_are_counted(tmp_path):
+    path = tmp_path / "k.csv"
+    path.write_text("Keyword\nalpha\n\nbeta\n,,\n")
+    header, rows, blanks = krp.read_keyword_rows(str(path))
+    assert header == ["Keyword"] and [r[0] for r in rows] == ["alpha", "beta"]
+    assert blanks == 2
+
+
+def test_gl6_keyword_edit_keeps_columns():
+    rows = [["alpha", "info", "why a"], ["beta", "local", "why b"], ["gamma", "", ""]]
+    edited = [("beta", 1), ("alpha fixed", 0), ("delta", None)]   # gamma removed
+    assert krp.rebuild_keyword_rows(rows, edited) == [
+        ["beta", "local", "why b"], ["alpha fixed", "info", "why a"], ["delta", "", ""]]
+    assert krp.rebuild_keyword_rows([["a"]], [("b", None)]) == [["b"]]
+
+
+def test_gl7_keyword_write_atomic(tmp_path, monkeypatch):
+    path = tmp_path / "k.csv"
+    path.write_text("alpha\nbeta\n")
+
+    def boom(*a, **k):
+        raise OSError("disk full")
+    monkeypatch.setattr(krp.os, "replace", boom)
+    with pytest.raises(OSError):
+        krp.write_keyword_rows(str(path), None, [["gamma"]])
+    assert path.read_text() == "alpha\nbeta\n"
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+# --- ListEditor and the config.yml tab -------------------------------------------
+
+@pytest.fixture
+def root():
+    import tkinter as tk
+    r = tk.Tk()
+    r.withdraw()
+    try:
+        yield r
+    finally:
+        r.destroy()
+
+
+def _select(editor, index):
+    editor.listbox.selection_clear(0, "end")
+    editor.listbox.selection_set(index)
+
+
+@needs_tk
+def test_gl1_list_editor_operations(root):
+    editor = config_manager.ListEditor(root, ["a", "b", "c"], [0, 1, 2])
+    editor.entry_var.set("d")
+    assert editor.add() is None
+    _select(editor, 0)
+    editor.entry_var.set("A2")
+    assert editor.replace() is None
+    _select(editor, 2)
+    assert editor.remove() is None                   # c gone
+    _select(editor, 2)                               # d
+    assert editor.move(-1) is None
+    assert editor.get() == ["A2", "d", "b"]
+    assert editor.get_entries() == [("A2", 0), ("d", None), ("b", 1)]
+    _select(editor, 0)
+    assert editor.move(-1) is None and editor.get()[0] == "A2"   # top stays put
+
+
+@needs_tk
+def test_gl2_list_editor_refuses_blank_and_duplicate(root):
+    editor = config_manager.ListEditor(root, ["Lonsdale"])
+    editor.entry_var.set("   ")
+    assert "blank" in editor.add()
+    editor.entry_var.set("lonsdale")
+    assert "already" in editor.add()
+    assert "Select" in editor.remove()
+    _select(editor, 0)
+    editor.entry_var.set("LONSDALE")                  # replacing itself is allowed
+    assert editor.replace() is None
+    assert editor.get() == ["LONSDALE"]
+
+
+@pytest.fixture
+def settings_tab(root, tmp_path, monkeypatch):
+    shutil.copy(os.path.join(REPO, "config.yml"), tmp_path / "config.yml")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(ctm, "EDITORIAL_DIR", str(tmp_path))
+    for fn in ("showinfo", "showwarning", "showerror"):
+        monkeypatch.setattr(config_manager.messagebox, fn, lambda *a, **k: None)
+    tab = config_manager.ConfigSettingsTab(root)
+    assert os.path.realpath(tab.file_path).startswith(os.path.realpath(str(tmp_path)))
+    return tab
+
+
+@needs_tk
+def test_gl3_config_tab_uses_list_editor(settings_tab):
+    widgets = settings_tab.section_widgets
+    assert widgets["feasibility"]["neighborhoods"][1] == "strlist"
+    assert widgets["known_brands"][ctm.SECTION_VALUE][1] == "strlist"
+    assert widgets["audit_targets"]["omit_from_audit"][1] == "strlist"   # empty list
+    assert widgets["gsc"]["position_bands"][1] == "list"                 # pairs stay YAML
+    assert not settings_tab.has_unsaved_changes()
+
+
+@needs_tk
+def test_gl4_reorder_saves_and_keeps_comments(settings_tab, tmp_path):
+    editor = settings_tab.section_widgets["feasibility"]["neighborhoods"][0]
+    before = editor.get()
+    _select(editor, len(before) - 1)
+    editor.move(-1)
+    assert settings_tab.has_unsaved_changes()
+    ok, saved, problems = ctm.save_changed_tabs([settings_tab])
+    assert (ok, saved, problems) == (True, ["config.yml"], [])
+    text = (tmp_path / "config.yml").read_text()
+    expected = before[:-2] + [before[-1], before[-2]]
+    assert yaml.safe_load(text)["feasibility"]["neighborhoods"] == expected
+    original = open(os.path.join(REPO, "config.yml")).read()
+    comments = [ln.strip() for ln in original.splitlines() if ln.strip().startswith("#")]
+    assert all(c in text for c in comments)
+
+
+# --- Edit Keywords in the launcher ---------------------------------------------
+
+@needs_tk
+def test_gl8_edit_button_state(root, tmp_path, monkeypatch):
+    (tmp_path / "keywords_topic.csv").write_text("alpha,info\nbeta,local\n")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(rc, "running_pipeline_processes", lambda *a, **k: [])
+    spec = importlib.util.spec_from_file_location("serp_me", os.path.join(REPO, "serp-me.py"))
+    serp_me = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(serp_me)
+    monkeypatch.setattr(serp_me, "get_report_model_options", lambda settings, **k: [])
+    app = serp_me.SerpLauncherApp(root)
+    state = lambda: str(app.edit_keywords_btn.cget("state"))
+
+    app.keyword_file_var.set("<New / none>")
+    app._refresh_edit_keywords_button()
+    assert state() == "disabled"
+
+    [display] = [d for d, p in app.keyword_file_options.items() if p]
+    app.keyword_file_var.set(display)
+    app._refresh_edit_keywords_button()
+    assert state() == "normal"
+
+    assert app.run_control.begin()
+    app._refresh_run_buttons()
+    assert state() == "disabled"
+    app.run_control.finish()
+    app._refresh_run_buttons()
+
+    app.open_keyword_editor()
+    window = app.keyword_editor_window
+    editor = window.keyword_editor
+    editor.entry_var.set("gamma")
+    editor.add()
+    window.save()
+    assert (tmp_path / "keywords_topic.csv").read_text() == "alpha,info\nbeta,local\ngamma,\n"
+    assert app.keyword_file_var.get().startswith("keywords_topic.csv (3 keywords)")
+    assert state() == "normal"
