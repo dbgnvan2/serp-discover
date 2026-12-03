@@ -2,6 +2,12 @@
 
 Deferred and adjacent items surfaced during work, with enough context to act later.
 
+## Report faults fix (RF, 2026-12-03) — review findings not fixed
+
+- The city is worked out three ways: `serp_audit` prefers shared-config `client.location`, `run_feasibility` uses `feasibility.non_profit_location`, the report uses `serpapi.location` before the comma. One shared function would stop them drifting.
+- `run_feasibility.py` lists a `No neighbourhood configured` row in the table cell but not in its Pivot Strategy section (the market report shows both).
+- The "Write first" brief (The Fusion Trap) maps to no keyword in the couples run.
+
 ## Query location fix (2026-11-22) — review findings not fixed
 
 - **A partial rank-delta exclusion is only logged.** When some keywords are

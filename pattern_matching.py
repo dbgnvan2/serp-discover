@@ -95,7 +95,7 @@ def get_ngrams(text, n):
     return [" ".join(words[i:i+n]) for i in range(len(words)-n+1)]
 
 
-def get_display_ngrams(text, n):
+def get_display_ngrams(text, n, dropped=None):
     """Extract n-grams that read as English, for display to a human.
 
     Purpose: Produce readable competitor phrases for the market report's
@@ -156,6 +156,9 @@ def get_display_ngrams(text, n):
         # words drop the span wherever they sit (RF.2).
         if any(any(c.isdigit() for c in w) or w in DISPLAY_PHRASE_EXCLUSIONS
                for w in span):
+            # Counted so an empty list can name this filter as its cause.
+            if dropped is not None:
+                dropped.add(" ".join(span))
             continue
         spans.append(" ".join(span))
     return spans
@@ -291,9 +294,10 @@ def get_display_phrases(texts, keywords=None, min_count=2, limit=10, stats=None)
     from collections import Counter
 
     counter = Counter()
+    dropped = set()
     for text in texts or []:
         for n in (2, 3):
-            counter.update(get_display_ngrams(text, n))
+            counter.update(get_display_ngrams(text, n, dropped))
 
     repeated = {p: c for p, c in counter.items() if c >= min_count}
     kept = [
@@ -307,6 +311,8 @@ def get_display_phrases(texts, keywords=None, min_count=2, limit=10, stats=None)
         stats.update({
             "texts": len(texts or []),
             "candidates": len(counter),
+            # Distinct phrases dropped for a digit or an excluded word (RF.2).
+            "filtered": len(dropped),
             "met_min_count": len(repeated),
             "echo_suppressed": len(repeated) - len(kept),
             # Count what is actually RETURNED. Recording the pre-slice length let

@@ -1100,6 +1100,17 @@ def pivot_why_line() -> str:
                    "area.") + "\n"
 
 
+def pivot_neighbourhoods(neighborhoods, location) -> list:
+    """The configured neighbourhoods that can be a pivot: all but the city.
+
+    Spec: report_faults_fix_spec_v1.md RF.4. ``location`` may arrive as
+    "North Vancouver" or "North Vancouver, BC" (shared config), so the city is
+    the part before the first comma.
+    """
+    home = str(location or "").split(",")[0].strip().lower()
+    return [nb for nb in (neighborhoods or []) if str(nb).strip().lower() != home]
+
+
 def local_pack_phrase(pack) -> str:
     """Whether the client sat in the pivot keyword's local pack, honestly (B.2).
 
@@ -1337,7 +1348,10 @@ def generate_hyper_local_pivot(
     # beside it, so variants are built on the keyword without that phrase.
     pivot_base, stripped_marker = pivot_base_keyword(primary_keyword,
                                                      local_intent_markers)
-    all_variants = [f"{pivot_base} {nb}" for nb in neighborhoods] if neighborhoods else []
+    # The city itself is not a neighbourhood pivot: "couples therapy North
+    # Vancouver" is the search the client already loses (RF.4).
+    candidates = pivot_neighbourhoods(neighborhoods, non_profit_location)
+    all_variants = [f"{pivot_base} {nb}" for nb in candidates]
 
     if status == NOT_MEASURED:
         # No verdict is not a verdict of feasible. This fell into the branch
@@ -1369,12 +1383,6 @@ def generate_hyper_local_pivot(
             "avg_competitor_da": avg_da,
             "recommended_play": None,
         }
-
-    # The city itself is not a neighbourhood pivot: "couples therapy North
-    # Vancouver" is the same search the client already loses (RF.4).
-    home = str(non_profit_location or "").strip().lower()
-    candidates = [nb for nb in (neighborhoods or [])
-                  if str(nb).strip().lower() != home]
 
     if status == "Low Feasibility" and not candidates:
         return {

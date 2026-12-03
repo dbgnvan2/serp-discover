@@ -149,3 +149,26 @@ class TestRF4PivotNeighbourhood:
         assert "feasible" not in pivot["strategy"].lower()
         assert "neighborhoods" in pivot["strategy"]
         assert "no neighbourhood" in feasibility.pivot_cell(pivot, None).lower()
+
+
+class TestReviewFixes:
+    """Cold-review findings on the RF batch."""
+
+    def test_home_city_not_in_variants_and_matched_before_comma(self):
+        import feasibility
+        pivot = feasibility.generate_hyper_local_pivot(
+            "couples therapy", "North Vancouver, BC",
+            {"status": "Low Feasibility", "avg_competitor_da": 53},
+            ["North Vancouver", "Lonsdale"], is_service_like=True,
+            serp_intent={"primary_intent": "local"})
+        assert pivot["suggested_keyword"] == "couples therapy Lonsdale"
+        assert pivot["all_variants"] == ["couples therapy Lonsdale"]
+
+    def test_empty_phrase_list_names_the_filter(self):
+        import generate_insight_report as gir
+        stats = {}
+        phrases = pattern_matching.get_display_phrases(
+            ["Rated 5 0 stars", "Rated 5 0 stars"], stats=stats)
+        assert phrases == []
+        assert stats["filtered"] > 0
+        assert "display_phrase_exclusions" in gir._no_phrases_message(stats)

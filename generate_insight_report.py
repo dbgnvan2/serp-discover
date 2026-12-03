@@ -630,12 +630,20 @@ def _no_phrases_message(stats: dict) -> str:
     repeated = stats.get("met_min_count", 0)
     echoed = stats.get("echo_suppressed", 0)
     minimum = stats.get("min_count", 2)
+    filtered = stats.get("filtered", 0)
+    filtered_note = (f" A further {filtered} phrases were left out because they "
+                     "held a number or a word from serp_vocab.yml "
+                     "display_phrase_exclusions." if filtered else "")
 
     if stats.get("stored"):
         return ("*The run recorded no competitor vocabulary for this keyword "
                 "set.*")
     if not texts:
         return "*No competitor text was captured in this run.*"
+    if not candidates and filtered:
+        return (f"*Every phrase formed from the {texts} pieces of competitor "
+                f"text captured ({filtered}) held a number or a word from "
+                "serp_vocab.yml display_phrase_exclusions, so none is listed.*")
     if not candidates:
         return (f"*No readable phrases could be formed from the {texts} pieces "
                 "of competitor text captured. This usually means the snippets "
@@ -645,7 +653,8 @@ def _no_phrases_message(stats: dict) -> str:
                 f"{texts} pieces of competitor text captured "
                 f"({candidates} distinct phrases were each seen fewer than "
                 f"{minimum} times), so there is no recurring vocabulary to "
-                "report. Analyse more keywords to build a usable list.*")
+                f"report.{filtered_note} Analyse more keywords to build a "
+                "usable list.*")
     if echoed and echoed == repeated:
         return (f"*No distinct competitor vocabulary found. All {echoed} "
                 "phrases repeated often enough to count were restatements of "

@@ -523,7 +523,9 @@ def run_feasibility_analysis(
                 # Built on the keyword without its trailing local marker,
                 # the same base the scored branch uses — the neighbourhood
                 # replaces "near me" rather than sitting beside it.
-                "all_variants": [f"{_pivot_base} {nb}" for nb in neighborhoods]
+                "all_variants": [
+                    f"{_pivot_base} {nb}" for nb in
+                    feasibility_module.pivot_neighbourhoods(neighborhoods, location)]
                                 if kw_pivotable else [],
                 "pivot_base_keyword": _pivot_base,
                 "stripped_local_marker": _stripped_marker,
