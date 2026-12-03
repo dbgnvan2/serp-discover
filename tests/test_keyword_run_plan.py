@@ -68,7 +68,8 @@ def test_added_keywords_are_written_at_apply(tmp_path):
     assert plan["added_keywords"] == ["gamma"] and plan["write"]
     assert selected.read_text() == "keyword\nalpha\n"
     krp.apply_keyword_plan(plan)
-    assert selected.read_text() == "alpha\ngamma\n"
+    # The header row stays (it was dropped while the append rewrote whole lines).
+    assert selected.read_text() == "keyword\nalpha\ngamma\n"
 
     nothing_new = krp.plan_keyword_run(str(selected), ["alpha"], str(tmp_path))
     assert nothing_new["write"] is False and krp.apply_keyword_plan(nothing_new) is False

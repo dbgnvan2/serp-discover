@@ -101,8 +101,3 @@ unreviewed surface, so a cosmetic one buys none of the safety it costs.
   and `MAIN/ADVISORY_DEFAULT_MODEL` are still Python constants (now used only as
   the offline fallback + preferred default). Consider moving them to `config.yml`
   so a non-developer can adjust the fallback set and preferred default.
-
-## GUI list editing (GL, 2026-12-03)
-
-- The launcher's keyword readers (`serp-me.py` `read_keyword_file`, `keyword_run_plan.read_keywords`) read the whole line, so `couples counselling,,` is shown and merged with its commas; the run reads only the first column. Switch them to `read_keyword_rows`.
-- Those two readers are copies of each other.

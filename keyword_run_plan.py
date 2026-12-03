@@ -24,13 +24,17 @@ def keyword_slug(keyword):
     return slug or "custom"
 
 
-def read_keywords(path):
-    """Keywords in a keyword CSV, one per line, without the optional header."""
+def read_keywords(path, header_tokens=None):
+    """The keywords in a keyword CSV: the first column, without a header row.
+
+    The same reading the run makes (`keyword_input.load_keywords`). This used
+    to take the whole line, so `couples counselling,,` was listed and merged
+    with its commas while the run searched `couples counselling`.
+    """
     if not os.path.exists(path):
         return []
-    with open(path, "r", encoding="utf-8") as f:
-        values = [line.strip() for line in f]
-    return [v for v in values if v and v.lower() != "keyword"]
+    _header, rows, _blank = read_keyword_rows(path, header_tokens)
+    return [r[0].strip() for r in rows if r and r[0].strip()]
 
 
 def _merge(existing, new):
@@ -89,11 +93,14 @@ def apply_keyword_plan(plan):
     if not plan["write"]:
         return False
     path = plan["keyword_file"]
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        for keyword in plan["keywords"]:
-            f.write(f"{keyword}\n")
-    os.replace(tmp, path)
+    if os.path.exists(path):
+        # Append rows; the file's other columns and header stay as they were.
+        header, rows, _blank = read_keyword_rows(path)
+        edited = [(r[0], i) for i, r in enumerate(rows)]
+        edited += [(k, None) for k in plan["added_keywords"]]
+        write_keyword_rows(path, header, rebuild_keyword_rows(rows, edited, header))
+    else:
+        write_keyword_rows(path, None, [[k] for k in plan["keywords"]])
     return True
 
 

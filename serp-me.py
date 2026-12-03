@@ -420,20 +420,26 @@ class SerpLauncherApp:
         )
         self.new_keywords_entry.pack(side="left", fill="x", expand=True)
 
+        # The action buttons have a row of their own. They used to share
+        # btn_frame with the four mode checkboxes; in the 800-pixel window the
+        # row was wider than the window, and Edit Configuration, packed last,
+        # was squeezed out of sight (2026-12-03: "there is no config EDIT").
+        action_frame = ttk.Frame(root)
+        action_frame.pack(fill="x", padx=20, pady=(0, 8))
+        ttk.Button(action_frame, text="Edit Configuration",
+                   command=self.open_config_manager).pack(side="left", padx=(0, 5))
+
         self.run_btn = ttk.Button(
-            btn_frame, text="Run Selected Script", command=self.run_script, state="disabled")
+            action_frame, text="Run Selected Script", command=self.run_script, state="disabled")
         self.run_btn.pack(side="right", padx=5)
 
         # S3: enabled only while a run is active (see _refresh_run_buttons).
         self.stop_btn = ttk.Button(
-            btn_frame, text="Stop", command=self.stop_script, state="disabled")
+            action_frame, text="Stop", command=self.stop_script, state="disabled")
         self.stop_btn.pack(side="right", padx=5)
 
-        ttk.Button(btn_frame, text="Clear Log",
+        ttk.Button(action_frame, text="Clear Log",
                    command=self.clear_log).pack(side="right", padx=5)
-
-        ttk.Button(btn_frame, text="Edit Configuration",
-                   command=self.open_config_manager).pack(side="right", padx=5)
 
         # Output Log
         log_frame = ttk.LabelFrame(root, text="Execution Log")
@@ -720,18 +726,12 @@ class SerpLauncherApp:
         save_yaml_preserving_comments(self.config_path(), config)
 
     def read_keyword_file(self, path):
-        if not os.path.exists(path):
+        """First-column keywords, as the run reads them (one reader, not two)."""
+        try:
+            return keyword_run_plan.read_keywords(path, self._keyword_header_tokens())
+        except (OSError, UnicodeDecodeError, csv.Error) as exc:
+            self.log(f"> Could not read {os.path.basename(path)}: {exc}\n")
             return []
-        keywords = []
-        with open(path, "r", encoding="utf-8") as f:
-            for line in f:
-                value = line.strip()
-                if not value:
-                    continue
-                if value.lower() == "keyword":
-                    continue
-                keywords.append(value)
-        return keywords
 
     def parse_new_keywords(self, text):
         return [part.strip() for part in text.split(",") if part.strip()]

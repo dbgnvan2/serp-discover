@@ -219,3 +219,53 @@ def test_review_save_refuses_during_run_or_after_file_changed():
     assert "changed = f.read() != read_bytes" in save
     assert "open_window.winfo_exists()" in src
     assert "and not self.external_runs" in src
+
+
+# --- 2026-12-03 follow-ups ------------------------------------------------------
+
+def test_read_keywords_takes_the_first_column(tmp_path):
+    path = tmp_path / "k.csv"
+    path.write_text("keyword,intent,why\ncouples counselling,,\ncouples therapy,local,x\n")
+    assert krp.read_keywords(str(path)) == ["couples counselling", "couples therapy"]
+
+
+def test_adding_keywords_before_a_run_keeps_other_columns(tmp_path):
+    path = tmp_path / "keywords_topic.csv"
+    path.write_text("keyword,intent\nalpha,info\n")
+    plan = krp.plan_keyword_run(str(path), ["beta", "alpha"], str(tmp_path))
+    assert plan["added_keywords"] == ["beta"]
+    assert krp.apply_keyword_plan(plan) is True
+    assert path.read_text() == "keyword,intent\nalpha,info\nbeta,\n"
+
+
+def test_launcher_has_one_keyword_reader():
+    src = open(os.path.join(REPO, "serp-me.py"), encoding="utf-8").read()
+    reader = src[src.index("    def read_keyword_file(self, path):"):]
+    reader = reader[:reader.index("\n    def ")]
+    assert "keyword_run_plan.read_keywords(" in reader and "open(" not in reader
+
+
+def test_edit_configuration_is_not_in_the_checkbox_row():
+    """The mode checkboxes filled the row and pushed the button out of sight."""
+    src = open(os.path.join(REPO, "serp-me.py"), encoding="utf-8").read()
+    assert 'ttk.Button(action_frame, text="Edit Configuration"' in src
+    assert 'btn_frame, text="Edit Configuration"' not in src
+
+
+@needs_tk
+def test_button_rows_fit_the_default_window(root, tmp_path, monkeypatch):
+    """Every launcher button is visible at the default 800-pixel width."""
+    from tkinter import ttk
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(rc, "running_pipeline_processes", lambda *a, **k: [])
+    spec = importlib.util.spec_from_file_location("serp_me", os.path.join(REPO, "serp-me.py"))
+    serp_me = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(serp_me)
+    monkeypatch.setattr(serp_me, "get_report_model_options", lambda settings, **k: [])
+    serp_me.SerpLauncherApp(root)
+    root.update_idletasks()
+    for frame in root.winfo_children():
+        if isinstance(frame, ttk.Frame) and any(
+                isinstance(c, ttk.Button) for c in frame.winfo_children()):
+            assert frame.winfo_reqwidth() <= 800 - 40, [
+                c.cget("text") for c in frame.winfo_children() if hasattr(c, "cget")]
