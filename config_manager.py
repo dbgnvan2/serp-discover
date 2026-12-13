@@ -2658,6 +2658,16 @@ def validate_client_block(block):
                     f"Persona {label or i + 1}: each intent tier must be a mapping."
                 )
 
+    # PP.3: a seed with a placeholder is dropped by the generator; say so
+    # here, where the user edits it, using the generator's own rule.
+    import profile_questions
+    for label, seed in profile_questions.placeholder_seeds(block):
+        warnings.append(
+            f"Persona {label}: seed question {seed!r} contains a placeholder "
+            "and will not be asked. Seeds are sent word for word; move it "
+            "under templates."
+        )
+
     return (len(errors) == 0, errors, warnings)
 
 

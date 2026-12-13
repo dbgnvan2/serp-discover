@@ -1699,8 +1699,9 @@ queries), the **clinician/trainee**, and the **referrer**.
 Two kinds of questions are generated. `seed_questions` are the client's own
 hand-authored queries, probed **verbatim** — "family of origin issues", "how
 does birth order affect personality" — never reworded or city-suffixed. A
-seed that contains a placeholder such as `{city}` is skipped and the run log
-warns about it; a question that needs a city belongs under `templates`, or the
+seed that contains a placeholder such as `{city}` is skipped; the Client
+Profile tab warns about it when you save, and the run log says how many were
+skipped; a question that needs a city belongs under `templates`, or the
 engines would be asked the literal text "{city}".
 `templates` expand: a booking-intent local tier fans "relationship counselling
 {city}" out across North Vancouver, West Vancouver, and Vancouver, **plus** a

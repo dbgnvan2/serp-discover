@@ -81,5 +81,31 @@ class TestSeedGuard(unittest.TestCase):
         self.assertIn("templates", joined)
 
 
+class TestDropIsReported(unittest.TestCase):
+    """The drop is reported where the profile is edited and where a run is
+    planned, not only logged by the generator."""
+
+    _PROFILE = {
+        "personas": [{
+            "label": "referrer",
+            "seed_questions": ["plain seed", "refer in {city}"],
+            "intents": {"tier": {"seed_questions": ["help with {service}"]}},
+        }],
+    }
+
+    def test_placeholder_seeds_lists_persona_and_tier_seeds(self):
+        self.assertEqual(
+            profile_questions.placeholder_seeds(self._PROFILE),
+            [("referrer", "refer in {city}"),
+             ("referrer", "help with {service}")])
+
+    def test_gui_validator_warns_on_placeholder_seed(self):
+        import config_manager
+        ok, errors, warnings = config_manager.validate_client_block(
+            self._PROFILE)
+        self.assertTrue(ok)
+        self.assertEqual(len([w for w in warnings if "placeholder" in w]), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

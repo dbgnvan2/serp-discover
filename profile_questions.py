@@ -236,6 +236,33 @@ def _persona_questions(persona: dict, cities, service):
     return pairs
 
 
+def placeholder_seeds(profile: dict) -> list[tuple[str, str]]:
+    """Return ``(persona_label, seed)`` for every seed :func:`generate` drops.
+
+    A seed carrying a placeholder is never asked (PP.3). The GUI validator and
+    the probe's run log both read this list, so the drop is reported where the
+    user edits the profile and counted where the run is planned, not only
+    logged. Spec: profile_placeholder_fix_spec_v1.md#PP.3.
+    """
+    found: list[tuple[str, str]] = []
+    if not isinstance(profile, dict):
+        return found
+    for persona in profile.get("personas") or []:
+        if not isinstance(persona, dict):
+            continue
+        label = str(persona.get("label") or "").strip() or "unlabeled"
+        tiers = [persona]
+        intents = persona.get("intents")
+        if isinstance(intents, dict):
+            tiers.extend(t for t in intents.values() if isinstance(t, dict))
+        for tier in tiers:
+            for seed in tier.get("seed_questions") or []:
+                seed = str(seed).strip()
+                if seed and _PLACEHOLDER.search(seed):
+                    found.append((label, seed))
+    return found
+
+
 def _city_tag(question: str, cities) -> str | None:
     """Best-effort city tag: the city name present in the question, else None.
 

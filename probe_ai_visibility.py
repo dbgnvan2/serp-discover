@@ -67,6 +67,7 @@ from pattern_matching import load_serp_vocab
 from profile_questions import generate as generate_profile_questions
 from profile_questions import interleave_by_persona
 from profile_questions import load_client_profiles
+from profile_questions import placeholder_seeds
 import db_connect
 from query_variants import (
     flatten_situational_templates,
@@ -1880,6 +1881,13 @@ def main(argv: list[str] | None = None) -> int:
         logger.info(
             "Client profile '%s' loaded: %d persona-seeded questions.",
             client_slug, len(profile_qs))
+        dropped = placeholder_seeds(profile)
+        if dropped:
+            logger.warning(
+                "%d seed question(s) not asked because they contain a "
+                "placeholder (move them under templates): %s",
+                len(dropped),
+                "; ".join(f"{label}: {seed!r}" for label, seed in dropped))
     else:
         profile_qs = []
         logger.info(
