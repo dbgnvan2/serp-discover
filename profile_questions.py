@@ -14,7 +14,10 @@ shaped by WHO they are (persona) and WHAT they need. This module turns a
 structured client profile into those questions:
 
   * ``seed_questions`` are the client's hand-authored queries, probed VERBATIM
-    (no templating, no city suffixing). A ``{city}`` inside a seed is literal.
+    (no templating, no city suffixing). A seed that still carries a
+    placeholder such as ``{city}`` is dropped with a warning: nobody wants the
+    literal text ``{city}`` sent to an engine, and the fix is to move it under
+    ``templates``.
   * ``templates`` (persona-level or under a named intent TIER) are expanded.
     A tier flagged ``local: true`` (booking-intent) expands its templates
     across ``[primary_city] + secondary_cities`` PLUS a "near me" variant PLUS
@@ -29,6 +32,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 
 import yaml
 
@@ -39,6 +43,10 @@ logger = logging.getLogger(__name__)
 _CLIENT_PROFILES_PATH = os.path.join(
     os.path.dirname(os.path.abspath(__file__)), "client_profiles.yml"
 )
+
+# A format placeholder such as {city} or {service}. Spec:
+# profile_placeholder_fix_spec_v1.md#PP.3.
+_PLACEHOLDER = re.compile(r"\{[^{}]*\}")
 
 # The optional {service} placeholder is filled from the profile's
 # service_description (Y.4 also supports it in situational templates).
@@ -189,7 +197,8 @@ def _persona_questions(persona: dict, cities, service):
     A persona may carry ``seed_questions`` / ``templates`` directly (a single
     implicit tier) and/or an ``intents`` map of named funnel tiers, each with
     its own ``seed_questions`` / ``templates`` and optional ``local`` flag.
-    Seeds are always verbatim; only templates expand.
+    Seeds are always verbatim; only templates expand. A seed carrying a
+    placeholder is dropped and logged.
     """
     pairs: list[tuple[str, str | None]] = []
 
@@ -197,6 +206,12 @@ def _persona_questions(persona: dict, cities, service):
         # seed_questions — verbatim, no templating, no city suffixing.
         for seed in tier_data.get("seed_questions") or []:
             seed = str(seed).strip()
+            if seed and _PLACEHOLDER.search(seed):
+                logger.warning(
+                    "client_profiles.yml seed question has a placeholder and "
+                    "is not asked (seeds are sent verbatim; move it under "
+                    "templates): %r", seed)
+                continue
             if seed:
                 pairs.append((seed, intent_name))
         # templates — expanded.

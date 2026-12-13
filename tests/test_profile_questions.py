@@ -4,7 +4,8 @@ Spec: yoast_geo_upgrade_spec_v1.md#Y.1
 - Y.1.1 loader parses the file / warns + returns {} on missing/malformed.
 - Y.1.2 generate() is deterministic; expected de-duplicated count for a
   synthetic 2-persona / 2-template / 2-city profile.
-- Y.1.2a seed_questions verbatim (a {city} in a seed is literal, not expanded).
+- Y.1.2a seed_questions verbatim; a seed with a {city} placeholder is never
+  sent (profile_placeholder_fix_spec_v1.md#PP.3).
 - Y.1.2b local_transactional templates expand across cities + near-me + a
   de-localised copy; the informational tier is never city-suffixed.
 - Y.1.3 graceful degradation (no templates, empty secondary_cities, missing
@@ -117,13 +118,11 @@ class TestLivingSystemsDefault(unittest.TestCase):
         self.assertEqual(matches[0]["intent"], "informational")
         self.assertIsNone(matches[0]["city"])
 
-    def test_seed_with_city_placeholder_is_literal(self):
-        # A {city} inside a seed_questions entry is NOT expanded.
-        literal = "clinical supervision family systems {city}"
-        self.assertIn(literal, self.questions)
-        # And it is never city-expanded into a concrete city.
-        self.assertNotIn("clinical supervision family systems North Vancouver",
-                         self.questions)
+    def test_no_question_carries_a_literal_city_placeholder(self):
+        # PP.3 replaced "a {city} in a seed is literal": the literal text was
+        # sent to every engine. The guard itself is tested in
+        # tests/test_profile_placeholder_fix.py.
+        self.assertFalse([q for q in self.questions if "{city}" in q])
 
     def test_local_transactional_expands_cities_nearme_delocalised(self):
         for expected in (
