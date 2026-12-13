@@ -1,6 +1,8 @@
 # Profile seed placeholder fix — spec and plan v1
 
-Drafted 2026-12-11. Status: awaiting approval.
+Drafted 2026-12-11. Approved and built 2026-12-12. The cold review added
+`placeholder_seeds`, used by the Client Profile tab's validator and the probe's
+run log, so a dropped seed is reported, not only logged.
 
 ## Background
 
@@ -71,5 +73,4 @@ one cold `learning-qa` pass over the diff.
 ## Adjacent issues found, not fixed
 
 - The test suite writes `output/ai_visibility_export_living_systems_<ts>.json`
-  into the real `output/` folder (two files appeared during the 2026-12-11 run).
-  Backlog line for `FEATURES.md`.
+  into the real `output/` folder on every run. Recorded in `TODO.md`.

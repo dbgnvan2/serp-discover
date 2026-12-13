@@ -2,6 +2,10 @@
 
 Deferred and adjacent items surfaced during work, with enough context to act later.
 
+## Profile placeholder fix (PP, 2026-12-12) — adjacent issue not fixed
+
+- The test suite writes `output/ai_visibility_export_living_systems_<ts>.json` into the real `output/` folder on every run. A test that calls the export should write to a temp directory.
+
 ## Report faults fix (RF, 2026-12-03) — review findings not fixed
 
 - The city is worked out three ways: `serp_audit` prefers shared-config `client.location`, `run_feasibility` uses `feasibility.non_profit_location`, the report uses `serpapi.location` before the comma. One shared function would stop them drifting.
