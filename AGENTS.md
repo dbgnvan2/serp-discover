@@ -32,6 +32,9 @@ keyword feasibility via Domain Authority gap analysis.
   the GUI tests run locally. Each GUI test window takes keyboard focus on
   macOS, so while the user is at the machine run with `SERP_NO_GUI_TESTS=1`
   (GUI tests skip) and run the GUI tests only when the user says so.
+  `conftest.py` fails the run when a test leaves a new file in `output/`, and
+  sends the probe's serp-compete export to each test's `tmp_path`. A pipeline
+  run writing to `output/` during the test run also trips it.
 - **Never `git add .`** — the repo accumulates output and draft files that
   must stay local. Only commit files intentionally changed for the current
   chunk.
