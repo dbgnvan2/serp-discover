@@ -2,10 +2,6 @@
 
 Deferred and adjacent items surfaced during work, with enough context to act later.
 
-## GUI test run (2026-12-14) — intermittent crash not fixed
-
-- One full run with GUI tests on died with a Tk segmentation fault in `tests/test_config_manager.py::test_the_load_error_banner_is_actually_visible` (it calls `root.update()` on a packed window). The test passes alone, its file passes, and the next three full runs passed. Likely Tk state left by earlier GUI tests on macOS. Try `root.update_idletasks()`, or a fresh `Tk()` per class.
-
 ## Report faults fix (RF, 2026-12-03) — review findings not fixed
 
 - The city is worked out three ways: `serp_audit` prefers shared-config `client.location`, `run_feasibility` uses `feasibility.non_profit_location`, the report uses `serpapi.location` before the comma. One shared function would stop them drifting.

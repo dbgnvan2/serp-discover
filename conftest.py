@@ -1,4 +1,6 @@
-"""Fail the test run if any test leaves a new file in the real output/ folder.
+"""Test-session setup: no new files in output/, and no macOS chart backend.
+
+Fail the test run if any test leaves a new file in the real output/ folder.
 
 output/ holds the user's run results. A test that writes there mixes fixture
 files into real results (ai_visibility_export_*.json did, every run, until
@@ -6,7 +8,15 @@ files into real results (ai_visibility_export_*.json did, every run, until
 """
 import os
 
-import pytest
+# matplotlib's default macOS backend runs its own Cocoa event loop. A test
+# that draws a chart with it (test_y4 draws visualize_volatility's) leaves it
+# loaded, and a later Tk test then segfaults inside root.update(): crash
+# reports show Tk's redraw calling back into Python with _macosx loaded.
+# Tests only save charts, so use the windowless Agg backend. Set before any
+# test module imports matplotlib.
+os.environ["MPLBACKEND"] = "Agg"
+
+import pytest  # noqa: E402
 
 _OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
 
