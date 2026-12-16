@@ -150,8 +150,7 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
     if failed_names:
         logging.warning(
             f"Run is partial: {len(failed_names)} query(ies) failed and "
-            f"their results are missing: {', '.join(failed_names)}. "
-            f"This run will not be used as a rank-delta baseline.")
+            f"their results are missing: {', '.join(failed_names)}.")
     if incomplete_keywords or missing_blocks or failed_names:
         return EXIT_PARTIAL
     return EXIT_OK
@@ -189,5 +188,14 @@ def rank_baseline_ok(exit_code, incomplete_keywords, missing_blocks, primary_fai
     """
     if exit_code == EXIT_OK:
         return True
-    return (exit_code == EXIT_PARTIAL and not incomplete_keywords
-            and not missing_blocks and not primary_failed)
+    if exit_code != EXIT_PARTIAL:
+        return False
+    if primary_failed and not incomplete_keywords and not missing_blocks:
+        logging.warning(
+            f"{len(primary_failed)} primary query(ies) failed, so this run will "
+            f"not be used as a rank-delta baseline.")
+    ok = not incomplete_keywords and not missing_blocks and not primary_failed
+    if ok:
+        print("Only variant queries failed; rank deltas read the primary "
+              "queries, so this run is still a rank-delta baseline.")
+    return ok

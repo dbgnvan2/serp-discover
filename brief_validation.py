@@ -271,11 +271,13 @@ def _play_assignment_phrase(label):
 #: The heading is a line of its own, so a bold mention of the keyword in
 #: prose is not taken for its block. It may carry a Markdown heading or list
 #: marker before it, and after it a bracket, a colon, or a dash and text
-#: (`**kw** — 1,200 results`). A block ends at the next whole-line bold
+#: (`**kw** — 1,200 results`). A plain Markdown heading `### kw (...)`
+#: counts too: older reports were written that way. A block ends at the next whole-line bold
 #: heading, a line opening with `**Synthesis` (with or without a colon), or
 #: any Markdown heading; a bold lead-in like `**Entity mix:** ...` does not
 #: end it. Line endings are normalised by `_unix_lines`. Cold review of FN.2.
-_KEYWORD_HEADING_RE = (r"(?m)^(?:#{{1,6}} |[-*] )?\*\*{kw}(?: \([^\n]*?\))?\*\*"
+_KEYWORD_HEADING_RE = (r"(?m)^(?:(?:#{{1,6}} |[-*] )?\*\*{kw}(?: \([^\n]*?\))?\*\*"
+                       r"|#{{1,6}} {kw})"
                        r"(?: \([^\n]*?\))?(?::| [\u2014\u2013-] [^\n]*)?[ \t]*$")
 _KEYWORD_SECTION_RE = _KEYWORD_HEADING_RE + (
     r"(.*?)(?=\n(?:[-*] )?\*\*[^\n*]+\*\*(?: \([^\n]*\))?"

@@ -403,3 +403,20 @@ def test_variant_failure_is_partial_but_may_be_the_baseline():
     assert not ps.rank_baseline_ok(ps.EXIT_PARTIAL, ["kw"], [], [])
     assert not ps.rank_baseline_ok(ps.EXIT_PARTIAL, [], ["strategic_flags"], [])
     assert not ps.rank_baseline_ok(ps.EXIT_FAILED, [], [], [])
+
+
+# --- Fifth review: plain Markdown keyword headings; baseline message ---------
+
+def test_plain_markdown_keyword_heading_is_a_block():
+    report = (f"## Section 2\n### {KW} (11,400,000 total results)\nA local SERP.\n"
+              f"### other keyword\nx\n## Section 3\n")
+    block = brief_validation._keyword_block(report, KW)
+    assert block and block.group(1).strip() == "A local SERP."
+
+
+def test_baseline_message_matches_the_decision(capsys, caplog):
+    ps = pipeline_status
+    assert ps.rank_baseline_ok(ps.EXIT_PARTIAL, [], [], [])
+    assert "still a rank-delta baseline" in capsys.readouterr().out
+    assert not ps.rank_baseline_ok(ps.EXIT_PARTIAL, [], [], [{"query": "a"}])
+    assert "will not be used as a rank-delta baseline" in caplog.text
