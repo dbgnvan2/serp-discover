@@ -268,8 +268,14 @@ def _play_assignment_phrase(label):
 #: measured figure, so the bracket is optional, inside or after the bold.
 #: It was required, so for an unmeasured keyword (the usual case) every
 #: per-keyword check silently found no block (finish_spec_v1.md#FN.2 review).
-_KEYWORD_HEADING_RE = r"\*\*{kw}(?: \([^\n]*?\))?\*\*(?: \([^\n]*?\))?"
-_KEYWORD_SECTION_RE = _KEYWORD_HEADING_RE + r"(.*?)(?:\n\n\*\*|\n### |\Z)"
+#: The heading is a whole line, so a bold mention of the keyword in prose
+#: is not taken for its block. A block ends at the next whole-line bold
+#: heading (the next keyword, or the `**Synthesis**` line the prompt asks
+#: for) or any Markdown heading; a bold lead-in such as `**Entity mix:** ...`
+#: does not end it. Cold review of FN.2.
+_KEYWORD_HEADING_RE = r"(?m)^\*\*{kw}(?: \([^\n]*?\))?\*\*(?: \([^\n]*?\))?[ \t]*$"
+_KEYWORD_SECTION_RE = _KEYWORD_HEADING_RE + (
+    r"(.*?)(?=\n\*\*[^\n*]+\*\*(?: \([^\n]*\))?[ \t]*(?:\n|\Z)|\n#{{1,6}} |\Z)")
 
 
 def _names_keyword(text, keyword) -> bool:

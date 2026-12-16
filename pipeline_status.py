@@ -89,9 +89,10 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
     report and brief read those blocks, so the run is partial too
     (finish_spec_v1.md#FN.7).
 
-    ``failed_queries`` is the run's failed-query records; those that raised
-    while being processed were dropped (FN.4). Their keyword may still have rows from another query,
-    and the database may hold some of their ranks, so the run is partial and
+    ``failed_queries`` is the run's failed-query records: fetch failures,
+    unparsable responses, and queries that raised mid-processing (FN.4). Any
+    one makes the run partial even when its keyword still has rows from
+    another query, because that query's ranks are missing from the run, so it
     is not stamped as a rank-delta baseline.
     """
     missing = missing_outputs(written)
@@ -145,14 +146,13 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
             f"{', '.join(missing_blocks)} (the build failed; see the warning "
             f"above). The outputs were kept and recorded; this run will not "
             f"be used as a rank-delta baseline.")
-    dropped_queries = [f["query"] for f in failed_queries or []
-                       if str(f.get("reason", "")).startswith(PROCESSING_ERROR)]
-    if dropped_queries:
+    failed_names = [f["query"] for f in failed_queries or []]
+    if failed_names:
         logging.warning(
-            f"Run is partial: {len(dropped_queries)} query(ies) failed while "
-            f"being processed and were dropped: {', '.join(dropped_queries)}. "
+            f"Run is partial: {len(failed_names)} query(ies) failed and "
+            f"their results are missing: {', '.join(failed_names)}. "
             f"This run will not be used as a rank-delta baseline.")
-    if incomplete_keywords or missing_blocks or dropped_queries:
+    if incomplete_keywords or missing_blocks or failed_names:
         return EXIT_PARTIAL
     return EXIT_OK
 

@@ -341,7 +341,20 @@ def test_dropped_query_makes_the_run_partial(tmp_path):
         paths[name] = str(p)
     fetch_fail = [{"query": "a", "reason": "no SERP data"}]
     dropped = [{"query": "a", "reason": "processing error: KeyError: x"}]
+    assert pipeline_status.finish_run(written, paths, str(config)) == pipeline_status.EXIT_OK
     assert pipeline_status.finish_run(written, paths, str(config),
-                                      failed_queries=fetch_fail) == pipeline_status.EXIT_OK
+                                      failed_queries=fetch_fail) == pipeline_status.EXIT_PARTIAL
     assert pipeline_status.finish_run(written, paths, str(config),
                                       failed_queries=dropped) == pipeline_status.EXIT_PARTIAL
+
+
+def test_bold_mention_in_prose_is_not_a_keyword_block():
+    """Review 2: an inline bold mention captured prose and charged its intent wording."""
+    import re
+    rx = brief_validation._KEYWORD_SECTION_RE.format(kw=re.escape(KW))
+    report = (f"Overall **{KW}** is primarily informational.\n### Section 2\n"
+              f"**{KW}**\nA local SERP.\n**Entity mix:** directories\n\n"
+              f"**Synthesis**\n{KW} is primarily informational.\n")
+    block = re.search(rx, report, re.I | re.S).group(1)
+    assert "A local SERP." in block and "**Entity mix:**" in block
+    assert "informational" not in block

@@ -498,8 +498,10 @@ dated pages) and the client page's age when client_page is present;
 if dated_page_count is low, say most ranking pages are undated
 rather than inferring anything about their age.
 
-After all 6 subsections, write one synthesis paragraph grouping
-keywords that share entity mixes and intent patterns. This
+Put each keyword heading on a line of its own. After all 6
+subsections, write a line holding only **Synthesis**, then one
+synthesis paragraph grouping keywords that share entity mixes and
+intent patterns. This
 synthesis must reference the per-keyword data above.
 
 ### Section 3: Client Position Assessment
