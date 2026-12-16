@@ -32,6 +32,9 @@ UNREACHABLE = "unreachable"
 #: well be readable on the next run, which `UNREACHABLE` denied (P1, review
 #: chunk Y2).
 FETCH_RETRYABLE = "fetch_retryable"
+#: The page answered, but with more than `enrichment.max_page_bytes`; it was
+#: not read whole, so nothing is taken from it (finish_spec_v1.md#FN.11).
+TOO_LARGE = "too_large"
 NOT_ATTEMPTED = "not_attempted"
 NOT_DESTINATION_PAGE = "not_destination_page"
 NO_URL = "no_url"
@@ -39,7 +42,7 @@ DISABLED = "enrichment_disabled"
 
 #: Everything except `ENRICHED`: the page was not read, for one reason or
 #: another, and its page-level figures read `Not Measured` rather than zero.
-UNREAD_STATES = (BLOCKED, FETCH_RETRYABLE, UNREACHABLE, NOT_ATTEMPTED,
+UNREAD_STATES = (BLOCKED, FETCH_RETRYABLE, UNREACHABLE, TOO_LARGE, NOT_ATTEMPTED,
                  NOT_DESTINATION_PAGE, NO_URL, DISABLED)
 
 #: The subset of `UNREAD_STATES` where the run tried to read the page and did
@@ -49,7 +52,7 @@ UNREAD_STATES = (BLOCKED, FETCH_RETRYABLE, UNREACHABLE, NOT_ATTEMPTED,
 #: would fire the warning on almost every run. `fetch_retryable` belongs here
 #: — it was missing, so a run where every page timed out could warn about 0
 #: (review chunk Y2 and its cold review).
-FAILED_FETCH_STATES = (BLOCKED, FETCH_RETRYABLE, UNREACHABLE)
+FAILED_FETCH_STATES = (BLOCKED, FETCH_RETRYABLE, UNREACHABLE, TOO_LARGE)
 
 #: What a row's page-level fields read when the page was not read. The same
 #: string the recovered-link path already used, so one unmeasured state has
@@ -68,6 +71,7 @@ _DEFAULTS = {
     BLOCKED: "Blocked ({status})",
     UNREACHABLE: "Unreachable",
     FETCH_RETRYABLE: "Not Read (network, retry)",
+    TOO_LARGE: "Not Read (page over size cap)",
     NOT_ATTEMPTED: "Not Fetched",
     NOT_DESTINATION_PAGE: "Not The Ranked Page",
     NO_URL: "No URL",
@@ -395,6 +399,8 @@ def enrich_row(item, url, rank_val, max_urls_to_enrich, enricher,
         # said "Unreachable" for both until review chunk Y2, so a run on a bad
         # connection read as a permanent verdict on every page it touched, and
         # a reader had no way to know a re-run would change it (P1).
+        if fetch_res.get("error") == TOO_LARGE:
+            return _mark_unmeasured(item, TOO_LARGE)
         return _mark_unmeasured(
             item,
             FETCH_RETRYABLE if fetch_res.get("retryable") else UNREACHABLE)

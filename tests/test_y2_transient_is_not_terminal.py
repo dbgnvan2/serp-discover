@@ -44,6 +44,14 @@ class _Resp:
     def ok(self):
         return self.status_code < 400
 
+    # A real `requests.Response` has both; the enricher streams the body
+    # under a size cap (finish_spec_v1.md#FN.11).
+    def iter_content(self, chunk_size=1):
+        yield self.content
+
+    def close(self):
+        pass
+
 
 class TestThePageFetchRetriesLikeEveryOtherCall(unittest.TestCase):
 

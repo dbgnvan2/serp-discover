@@ -391,6 +391,9 @@ fetch_status:
   # timeout, a reset, a host that did not resolve. This page may be
   # readable on the next run, which "Unreachable" denied (review chunk Y2).
   fetch_retryable: "Not Read (network, retry)"
+  # The page answered with more than enrichment.max_page_bytes; it was not
+  # read, so nothing is taken from it (finish_spec_v1.md FN.11).
+  too_large: "Not Read (page over size cap)"
   not_attempted: "Not Fetched"
   not_destination_page: "Not The Ranked Page"
   blocked_warning: >-
@@ -410,6 +413,7 @@ fetch_status:
     blocked: "the site returned an error status"
     fetch_retryable: "every attempt failed at the network layer"
     unreachable: "the page could not be reached"
+    too_large: "the page was larger than the size cap"
     not_attempted: "the per-run page budget stopped before this rank"
     not_destination_page: "the link resolved to the site root, not the ranked page"
     no_url: "the row carried no URL"

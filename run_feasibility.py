@@ -178,6 +178,40 @@ def _scrub_secrets(text: object) -> str:
     return s
 
 
+def _scrubbing_get(url, **kwargs):
+    """`requests.get`, with the API key taken out of any error it raises.
+
+    `http_retry` logs each failed attempt's exception, and a `requests` error
+    carries the full URL, `api_key` included. The error keeps its class, so
+    `http_retry` still tells a permanent failure from a transient one.
+    """
+    import requests
+    if kwargs.get("headers") is None:
+        kwargs.pop("headers", None)
+    try:
+        return _requests.get(url, **kwargs)
+    except requests.RequestException as exc:
+        raise type(exc)(_scrub_secrets(exc)) from None
+
+
+def _serpapi_get(params, keyword, config):
+    """One SerpAPI GET with the tool's retry policy (finish_spec_v1.md#FN.11).
+
+    These two pivot checks were bare `requests.get` calls, so one connection
+    reset recorded a pivot as "could not measure" while every other outbound
+    call retried (P5). Raises when every attempt failed at the network layer;
+    the caller records that as a failed measurement.
+    """
+    import http_retry
+    resp = http_retry.get_with_transient_retry(
+        "SerpAPI pivot check", "https://serpapi.com/search", None,
+        batch_desc=f"'{keyword}'", timeout=timeouts.serpapi_timeout(config),
+        get=_scrubbing_get, params=params)
+    if resp is None:
+        raise ConnectionError("every attempt failed at the network layer")
+    return resp
+
+
 def _fetch_pivot_local_pack(keyword: str, config: dict) -> tuple[list[dict], bool]:
     """Fetch Maps/local pack results for a pivot keyword via SerpAPI.
 
@@ -208,8 +242,7 @@ def _fetch_pivot_local_pack(keyword: str, config: dict) -> tuple[list[dict], boo
         "z": str(serpapi_cfg.get("maps_zoom", DEFAULT_MAPS_ZOOM)),
     }
     try:
-        resp = _requests.get("https://serpapi.com/search", params=params,
-                             timeout=timeouts.serpapi_timeout(config))
+        resp = _serpapi_get(params, keyword, config)
         resp.raise_for_status()
         data = resp.json()
         return data.get("local_results", []), True
@@ -248,8 +281,7 @@ def _fetch_pivot_organic_urls(
         "num": 10,
     }
     try:
-        resp = _requests.get("https://serpapi.com/search", params=params,
-                             timeout=timeouts.serpapi_timeout(config))
+        resp = _serpapi_get(params, keyword, config)
         resp.raise_for_status()
         data = resp.json()
         # This fetch does not go through serp_audit's wrapper, so it has to

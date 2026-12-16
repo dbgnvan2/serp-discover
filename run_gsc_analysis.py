@@ -260,14 +260,14 @@ def _resolve_position_bands(raw) -> list[tuple[float, float]]:
 # ---------------------------------------------------------------------------
 
 def _load_env() -> None:
-    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-    if os.path.exists(env_path):
-        with open(env_path) as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith("#") and "=" in line:
-                    k, _, v = line.partition("=")
-                    os.environ.setdefault(k.strip(), v.strip())
+    """Load the repo's ``.env`` without overriding the environment.
+
+    `python-dotenv`, as the other entry points use: the hand-rolled reader
+    kept the quotes of `KEY="value"` (finish_spec_v1.md#FN.14).
+    """
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
+                override=False)
 
 
 def _load_config(config_path: str | None = None) -> dict:
@@ -955,7 +955,7 @@ def run_analysis(data: dict, config: dict, client, source_json: str,
                                    fetched_at=run_ts)
             demand_trend = gsc_demand.get_demand_trend(db_path, property_)
         except Exception as exc:   # persistence must never break the report
-            logger.warning("gsc_demand persistence failed: %s", exc)
+            logger.warning("gsc_demand persistence failed: %s", exc, exc_info=True)
             # ... but the report must not then read like a first run. The
             # section says why there is no Δ rather than printing no Δ line
             # (P2/P6, review chunk Y2).

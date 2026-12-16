@@ -117,6 +117,18 @@ lines:
     has no sentiment this run. Not a neutral portrayal: re-run.
   sentiment_not_portrayed: >-
     not measured — no answer this run portrayed this brand.
+  # The probe's plan line, before any call is made (finish_spec_v1.md
+  # FN.12): sentiment spends what the probe calls leave of max_total_calls.
+  sentiment_plan_off: >-
+    Sentiment classification is off (sentiment.enabled: false); no sentiment
+    calls will be made.
+  sentiment_plan_zero: >-
+    Sentiment is on but its call budget is 0: the {probe} probe calls use the
+    whole max_total_calls ceiling ({ceiling}), so no answer will be
+    classified. Raise ai_visibility.max_total_calls to measure it.
+  sentiment_plan_budget: >-
+    Sentiment may use up to {budget} more call(s) (max_total_calls {ceiling}
+    less {probe} probe calls).
   sentiment_skipped_note: >-
     ; {skipped} further answer(s) were never classified (call budget spent)
 

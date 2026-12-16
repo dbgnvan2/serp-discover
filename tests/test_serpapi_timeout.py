@@ -140,6 +140,8 @@ def test_feasibility_serpapi_calls_use_the_configured_timeout(fetch, monkeypatch
     # and empty must not read as "nothing ranked here" — the False says the
     # fetch failed, which is what the caller gates on (P1).
     empty = rows.urls if isinstance(rows, feasibility.URLWindow) else rows
-    assert seen == [33.0] and ok is False and empty == []
+    # Every attempt carries the configured timeout; FN.11 retries these calls
+    # with the tool's policy, so there is one call per attempt.
+    assert seen == [33.0] * http_retry.RETRY_ATTEMPTS and ok is False and empty == []
     if isinstance(rows, feasibility.URLWindow):
         assert rows.window == 0, rows

@@ -1004,14 +1004,15 @@ There is a second reason a row reads Not Measured, and the new
 | `Enriched` | The page was read. | Nothing — the page-level figures are real. |
 | `Blocked (403)` / `(429)` / `(503)` | The site answered with an error or a bot challenge instead of the page. | Nothing is wrong with your analysis; the site refused this reader. The figures read Not Measured rather than zero. Re-running later often works, since a block is usually temporary. |
 | `Not Read (network, retry)` | Every attempt failed at the network layer — a timeout, a connection reset, a host that did not resolve — after the fetch had already retried with backoff. | Re-run. This is a fact about the attempt, not about the page: it says nothing about the site, and the page may read fine next time. Several of these in one run usually means your own connection. |
-| `Unreachable` | No request could be made at all — a URL the fetcher cannot form a request for (no scheme, an unparseable address) or a redirect loop. | Retrying will not help. Check the URL on the SERP row. |
+| `Unreachable` | No request could be made at all — a URL the fetcher cannot form a request for (no scheme, an unparseable address) or a redirect loop — or the URL was refused before any request: not http(s), no host, or a local or private address such as `localhost` or `10.0.0.5`. | Retrying will not help. Check the URL on the SERP row. |
+| `Not Read (page over size cap)` | The site answered, but the page was larger than `enrichment.max_page_bytes` (5 MB by default), so it was not read. Anything that large is a download or a feed, not an article. | Nothing, usually. Raise the cap in `config.yml` if a real page is being refused. |
 | `Not Fetched` | The result ranked below the enrichment cap (`technical.max_urls_to_enrich`), so the page was never asked for. | Raise the cap if you need page-level detail further down the SERP. |
 | `Not The Ranked Page` | Google hid the destination URL (see above). | Nothing — the site-level findings stand. |
 | `No URL` | The result carried no link at all. | Nothing — there was nothing to fetch. |
 | `Not Enriched (disabled)` | Page enrichment was switched off for this run (`technical.enrichment_enabled`). | Switch it on if you want page-level detail. |
 
 Beside the words there is a machine-readable **`Fetch_State`** column
-(`enriched`, `blocked`, `fetch_retryable`, `unreachable`, `not_attempted`,
+(`enriched`, `blocked`, `fetch_retryable`, `unreachable`, `too_large`, `not_attempted`,
 `not_destination_page`, `no_url`, `enrichment_disabled`). The words in
 `Fetch_Status` are editable in `serp_vocab.yml`; anything that filters or
 counts rows reads `Fetch_State`, so re-wording a status never changes a
@@ -1964,7 +1965,10 @@ you to re-run.
 
 A classification that was never *attempted* is a third state. Sentiment calls
 count against the same `max_total_calls` ceiling as the probe questions, so on
-a long run the budget is often spent before the sentiment pass begins. Those
+a long run the budget is often spent before the sentiment pass begins. The
+probe's plan line, printed before any call is made, says which case you are in:
+sentiment off, sentiment on with a budget of 0 (the probe calls take the whole
+ceiling, so nothing will be classified), or the number of calls it may use. Those
 answers are now recorded as **skipped (budget)**, and the line says the budget
 ran out — it used to print "no answer this run portrayed this brand" over
 answers that did portray it, which is the one reading that would make you stop

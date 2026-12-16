@@ -143,16 +143,22 @@ def credentials_present() -> bool:
     return bool(os.getenv("MOZ_TOKEN"))
 
 
-def _cache_key(url: str) -> str:
-    """Return the scheme-stripped cache key for *url*.
+def _cache_key(url: str, scope: str = DEFAULT_SITE_SCOPE) -> str:
+    """Return the cache key for *url* measured at *scope*.
 
-    Matches the key format the legacy client wrote, so rows cached before this
-    upgrade still hit rather than forcing a full refetch.
+    A `url`-scope key is the bare scheme-stripped URL, the format the legacy
+    client wrote and every row cached so far uses, so those rows still hit.
+    Any other scope is prefixed: a domain-scope figure and a page-scope figure
+    for the same URL are different measurements, and one key for both served
+    whichever was cached first after `moz.site_metrics.scope` changed
+    (finish_spec_v1.md#FN.13).
     """
     for scheme in ("https://", "http://"):
         if url.startswith(scheme):
-            return url[len(scheme):]
-    return url
+            url = url[len(scheme):]
+            break
+    scope = scope or DEFAULT_SITE_SCOPE
+    return url if scope == DEFAULT_SITE_SCOPE else f"{scope}|{url}"
 
 
 # ---------------------------------------------------------------------------
@@ -458,7 +464,7 @@ class MozClient:
 
         key_to_urls: dict[str, list[str]] = {}
         for url in urls:
-            key_to_urls.setdefault(_cache_key(url), []).append(url)
+            key_to_urls.setdefault(_cache_key(url, self._scope), []).append(url)
         keys = list(key_to_urls)
 
         # Batch the IN(...) query — SQLite caps bound variables (999 in
@@ -507,7 +513,7 @@ class MozClient:
         """
         rows = [
             (
-                _cache_key(url),
+                _cache_key(url, self._scope),
                 v["da"],
                 v["pa"],
                 v["fetched_at"],

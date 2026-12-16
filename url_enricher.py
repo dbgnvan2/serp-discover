@@ -2,6 +2,9 @@
 url_enricher.py
 Handles URL fetching, HTML parsing, and feature extraction.
 """
+import ipaddress
+from urllib.parse import urlparse
+
 import requests
 from bs4 import BeautifulSoup
 import re
@@ -50,6 +53,63 @@ def match_credential_tokens(text, tokens):
         if matched and token not in hits:
             hits.append(token)
     return hits
+
+
+#: Host names that are this machine, whatever they resolve to.
+_LOCAL_HOSTNAMES = {"localhost", "localhost.localdomain"}
+
+
+def refusal_reason(url):
+    """Why *url* is not a public web page this tool may fetch, or ``None``.
+
+    A ranked result is a public http(s) page. A `file:` or `ftp:` URL, one
+    with no host, or one naming this machine or a private address is not, and
+    fetching it would read local or internal resources on the strength of a
+    link in a search result (finish_spec_v1.md#FN.11). Only literal addresses
+    are checked: a public name that resolves to a private address is not
+    looked up here.
+    """
+    try:
+        parts = urlparse(url)
+        host = parts.hostname
+    except ValueError as exc:
+        return f"unparseable URL ({exc})"
+    if parts.scheme not in ("http", "https"):
+        return f"not an http(s) URL (scheme {parts.scheme or 'missing'!r})"
+    if not host:
+        return "URL has no host"
+    if host.lower() in _LOCAL_HOSTNAMES or host.lower().endswith(".localhost"):
+        return f"host {host!r} is this machine"
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return None
+    if not address.is_global:
+        return f"host {host} is a private or local address"
+    return None
+
+
+def read_capped(response, max_bytes):
+    """The body of a streamed *response*, or ``None`` when it exceeds *max_bytes*.
+
+    A declared Content-Length over the cap is refused before any body is read;
+    otherwise reading stops at the first chunk that passes it. The response is
+    closed either way when refused.
+    """
+    try:
+        declared = int(response.headers.get("Content-Length") or 0)
+    except (TypeError, ValueError):
+        declared = 0
+    if declared > max_bytes:
+        response.close()
+        return None
+    body = bytearray()
+    for chunk in response.iter_content(chunk_size=65536):
+        body.extend(chunk)
+        if len(body) > max_bytes:
+            response.close()
+            return None
+    return bytes(body)
 
 
 class UrlEnricher:
@@ -107,9 +167,15 @@ class UrlEnricher:
         URL spent `attempts × timeout` to reach the same answer and then told
         the reader to try again.
         """
+        import enrichment
         import http_retry
-        from http_retry import get_with_transient_retry
 
+        refused = refusal_reason(url)
+        if refused:
+            logging.warning(f"Not fetching {url}: {refused}")
+            return {'url': url, 'status_code': None, 'headers': {},
+                    'content': None, 'is_pdf': False,
+                    'error': refused, 'retryable': False}
         try:
             # HEAD is best-effort: many servers block it, and a failure here
             # costs nothing because the GET below is the real attempt. It is
@@ -133,21 +199,33 @@ class UrlEnricher:
             except requests.RequestException:
                 pass  # Fallback to GET if HEAD fails (some servers block HEAD)
 
-            response = get_with_transient_retry(
+            # Looked up on the module at call time so the configured policy
+            # (and a test's stand-in) is the one used.
+            response = http_retry.get_with_transient_retry(
                 "page fetch", url, self.headers,
                 batch_desc=url,
-                timeout=self._fetch_timeout())
+                timeout=self._fetch_timeout(), stream=True)
             if response is None:
                 # Every attempt failed at the network layer. `http_retry` has
                 # already logged each one.
                 return {'url': url, 'status_code': None, 'headers': {},
                         'content': None, 'is_pdf': False,
                         'error': 'network', 'retryable': True}
+            cap = http_retry.page_max_bytes()
+            content = read_capped(response, cap)
+            if content is None:
+                logging.warning(
+                    f"Not reading {url}: the page is larger than "
+                    f"enrichment.max_page_bytes ({cap:,} bytes).")
+                return {'url': url, 'status_code': response.status_code,
+                        'headers': dict(response.headers), 'content': None,
+                        'is_pdf': False, 'error': enrichment.TOO_LARGE,
+                        'retryable': False}
             return {
                 'url': url,
                 'status_code': response.status_code,
                 'headers': dict(response.headers),
-                'content': response.content,
+                'content': content,
                 'is_pdf': False
             }
         except http_retry.PERMANENT_REQUEST_ERRORS as e:

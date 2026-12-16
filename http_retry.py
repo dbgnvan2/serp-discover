@@ -48,6 +48,10 @@ DEFAULT_RETRY_POLICY = MappingProxyType({
     # budgets differ, which was nowhere until review chunk Y7.
     "serpapi_attempts": 3,
     "serpapi_backoff": 1.0,
+    # The most of one ranked page the enricher will read. A page is HTML a
+    # reader sees; anything larger is a download, a feed or a trap, and
+    # reading it whole held the run and its memory (finish_spec_v1.md#FN.11).
+    "page_max_bytes": 5_000_000,
 })
 
 RETRY_ATTEMPTS = DEFAULT_RETRY_POLICY["attempts"]
@@ -58,6 +62,7 @@ PAGE_FETCH_TIMEOUT_SECONDS = DEFAULT_RETRY_POLICY["page_fetch_timeout"]
 LLM_TIMEOUT_SECONDS = DEFAULT_RETRY_POLICY["llm_timeout"]
 SERPAPI_RETRY_ATTEMPTS = DEFAULT_RETRY_POLICY["serpapi_attempts"]
 SERPAPI_RETRY_BACKOFF_SECONDS = DEFAULT_RETRY_POLICY["serpapi_backoff"]
+PAGE_MAX_BYTES = DEFAULT_RETRY_POLICY["page_max_bytes"]
 
 
 def request_timeout() -> float:
@@ -78,6 +83,11 @@ def page_fetch_timeout() -> float:
 def llm_timeout() -> float:
     """The LLM-answer timeout this process is configured with."""
     return LLM_TIMEOUT_SECONDS
+
+
+def page_max_bytes() -> int:
+    """The most bytes of one ranked page this process will read."""
+    return PAGE_MAX_BYTES
 
 
 #: Where each timeout class is configured: policy key -> (config section,
@@ -159,7 +169,22 @@ def resolve_retry_policy(cfg: dict | None = None) -> dict:
                 section_name)
             continue
         _read_budget(section, section_name, keys, out)
+    _read_page_cap(cfg.get("enrichment"), out)
     return out
+
+
+def _read_page_cap(section, out):
+    """`enrichment.max_page_bytes`: a positive whole number, else the default."""
+    if not isinstance(section, dict) or "max_page_bytes" not in section:
+        return
+    value = section["max_page_bytes"]
+    if isinstance(value, int) and not isinstance(value, bool) and value > 0:
+        out["page_max_bytes"] = value
+        return
+    logger.warning(
+        "config.yml enrichment.max_page_bytes is %r, not a positive whole "
+        "number of bytes; using the documented default %s.",
+        value, out["page_max_bytes"])
 
 
 def _read_budget(section, section_name, keys, out):
@@ -232,6 +257,7 @@ POLICY_GLOBALS = (
     "LLM_TIMEOUT_SECONDS",
     "SERPAPI_RETRY_ATTEMPTS",
     "SERPAPI_RETRY_BACKOFF_SECONDS",
+    "PAGE_MAX_BYTES",
 )
 
 
@@ -260,6 +286,7 @@ def apply_retry_policy(cfg: dict | None) -> dict:
     global REQUEST_TIMEOUT_SECONDS, PAGE_FETCH_TIMEOUT_SECONDS
     global LLM_TIMEOUT_SECONDS
     global SERPAPI_RETRY_ATTEMPTS, SERPAPI_RETRY_BACKOFF_SECONDS
+    global PAGE_MAX_BYTES
     policy = resolve_retry_policy(cfg)
     RETRY_ATTEMPTS = policy["attempts"]
     RETRY_BACKOFF_SECONDS = policy["backoff"]
@@ -269,6 +296,7 @@ def apply_retry_policy(cfg: dict | None) -> dict:
     LLM_TIMEOUT_SECONDS = policy["llm_timeout"]
     SERPAPI_RETRY_ATTEMPTS = policy["serpapi_attempts"]
     SERPAPI_RETRY_BACKOFF_SECONDS = policy["serpapi_backoff"]
+    PAGE_MAX_BYTES = policy["page_max_bytes"]
     return policy
 
 #: Request errors that will fail again however many times they are retried:

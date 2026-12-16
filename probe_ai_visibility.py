@@ -161,14 +161,42 @@ SNAPSHOT_CAVEAT = (
 # ---------------------------------------------------------------------------
 
 def _load_env() -> None:
-    env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
-    if os.path.exists(env_path):
-        with open(env_path) as f:
-            for line in f:
-                line = line.strip()
-                if line and not line.startswith("#") and "=" in line:
-                    k, _, v = line.partition("=")
-                    os.environ.setdefault(k.strip(), v.strip())
+    """Load the repo's ``.env`` without overriding the environment.
+
+    `python-dotenv`, as `serp_audit.py` uses: the hand-rolled reader kept the
+    quotes of `KEY="value"`, so a quoted key was sent with its quotes and
+    every call was refused (finish_spec_v1.md#FN.14).
+    """
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"),
+                override=False)
+
+
+def sentiment_plan_note(config, max_total_calls, probe_calls):
+    """The plan line's sentence on sentiment calls (finish_spec_v1.md#FN.12).
+
+    Sentiment spends what the probe calls leave of `max_total_calls`. When the
+    probe uses all of it, sentiment is on and classifies nothing; the run used
+    to say nothing, and the report then read "not measured" for every brand.
+    """
+    if not sentiment_mod.is_enabled((config or {}).get("sentiment") or {}):
+        return av_messages.line(
+            "sentiment_plan_off",
+            "Sentiment classification is off (sentiment.enabled: false); "
+            "no sentiment calls will be made.")
+    budget = max(0, max_total_calls - probe_calls)
+    if budget == 0:
+        return av_messages.line(
+            "sentiment_plan_zero",
+            "Sentiment is on but its call budget is 0: the {probe} probe calls "
+            "use the whole max_total_calls ceiling ({ceiling}), so no answer "
+            "will be classified. Raise ai_visibility.max_total_calls to "
+            "measure it.", probe=probe_calls, ceiling=max_total_calls)
+    return av_messages.line(
+        "sentiment_plan_budget",
+        "Sentiment may use up to {budget} more call(s) (max_total_calls "
+        "{ceiling} less {probe} probe calls).",
+        budget=budget, ceiling=max_total_calls, probe=probe_calls)
 
 
 #: Which key-registry provider supplies each engine's key when the
@@ -1951,6 +1979,7 @@ def main(argv: list[str] | None = None) -> int:
             plan += (" No question was asked for: " + ", ".join(silent)
                      + " — these personas have no measured mention rate this "
                      "run, which is a cap, not a finding about them.")
+    plan += " " + sentiment_plan_note(config, max_total_calls, total_calls)
     print(plan)
     if not (args.yes or av_config.get("assume_yes", False)):
         print(
