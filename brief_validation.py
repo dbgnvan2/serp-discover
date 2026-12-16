@@ -268,14 +268,24 @@ def _play_assignment_phrase(label):
 #: measured figure, so the bracket is optional, inside or after the bold.
 #: It was required, so for an unmeasured keyword (the usual case) every
 #: per-keyword check silently found no block (finish_spec_v1.md#FN.2 review).
-#: The heading is a whole line, so a bold mention of the keyword in prose
-#: is not taken for its block. A block ends at the next whole-line bold
-#: heading (the next keyword, or the `**Synthesis**` line the prompt asks
-#: for) or any Markdown heading; a bold lead-in such as `**Entity mix:** ...`
-#: does not end it. Cold review of FN.2.
-_KEYWORD_HEADING_RE = r"(?m)^\*\*{kw}(?: \([^\n]*?\))?\*\*(?: \([^\n]*?\))?[ \t]*$"
+#: The heading is a line of its own, so a bold mention of the keyword in
+#: prose is not taken for its block. It may carry a Markdown heading or list
+#: marker before it, and after it a bracket, a colon, or a dash and text
+#: (`**kw** — 1,200 results`). A block ends at the next whole-line bold
+#: heading, a line opening with `**Synthesis` (with or without a colon), or
+#: any Markdown heading; a bold lead-in like `**Entity mix:** ...` does not
+#: end it. Line endings are normalised by `_unix_lines`. Cold review of FN.2.
+_KEYWORD_HEADING_RE = (r"(?m)^(?:#{{1,6}} |[-*] )?\*\*{kw}(?: \([^\n]*?\))?\*\*"
+                       r"(?: \([^\n]*?\))?(?::| [\u2014\u2013-] [^\n]*)?[ \t]*$")
 _KEYWORD_SECTION_RE = _KEYWORD_HEADING_RE + (
-    r"(.*?)(?=\n\*\*[^\n*]+\*\*(?: \([^\n]*\))?[ \t]*(?:\n|\Z)|\n#{{1,6}} |\Z)")
+    r"(.*?)(?=\n(?:[-*] )?\*\*[^\n*]+\*\*(?: \([^\n]*\))?"
+    r"(?::| [\u2014\u2013-] [^\n]*)?[ \t]*(?:\n|\Z)"
+    r"|\n\*\*Synthesis\b|\n#{{1,6}} |\Z)")
+
+
+def _unix_lines(text):
+    """CRLF / CR to LF, so the line-anchored heading pattern sees whole lines."""
+    return text.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _names_keyword(text, keyword) -> bool:
@@ -414,6 +424,7 @@ def _check_play_parity(issues, keyword, profile, regions):
 
 
 def validate_llm_report(report_text, extracted_data):
+    report_text = _unix_lines(report_text)
     issues = []
     report_l = _normalize_text(report_text)
     query_count = len(extracted_data.get("queries", []))

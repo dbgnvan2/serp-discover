@@ -89,11 +89,12 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
     report and brief read those blocks, so the run is partial too
     (finish_spec_v1.md#FN.7).
 
-    ``failed_queries`` is the run's failed-query records: fetch failures,
-    unparsable responses, and queries that raised mid-processing (FN.4). Any
-    one makes the run partial even when its keyword still has rows from
-    another query, because that query's ranks are missing from the run, so it
-    is not stamped as a rank-delta baseline.
+    ``failed_queries`` is the failed-query records (fetch failures, unparsable
+    responses, queries that raised mid-processing, FN.4) for the primary
+    queries the rank deltas read. Any one makes the run partial even when its
+    keyword still has rows from another query: its ranks are missing, so the
+    run is not stamped as a rank-delta baseline. The caller leaves variant
+    queries out, so one variant that always fails cannot stop every baseline.
     """
     missing = missing_outputs(written)
     if not missing:

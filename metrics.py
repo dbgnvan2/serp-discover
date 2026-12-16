@@ -339,6 +339,15 @@ def get_entity_dominance(run_id):
 NOT_COMPARABLE = "not comparable"
 
 
+def primary_queries(failed_queries):
+    """The failed-query records the rank deltas depend on (label ``A``).
+
+    A failed variant query does not take ranks out of the comparison, so it
+    must not stop the run becoming a baseline (finish chunk 1, review 3).
+    """
+    return [f for f in failed_queries if f.get("query_label") == PRIMARY_QUERY_LABEL]
+
+
 def apply_rank_deltas(organic_rows, run_id):
     """Write ``Rank_Delta`` onto this run's organic rows; return lines to print.
 

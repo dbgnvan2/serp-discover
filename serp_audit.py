@@ -1472,7 +1472,7 @@ def _run(run_id):
 
             if not raw_data_dict:
                 failed_queries.append({
-                    "query": keyword, "source_keyword": source_keyword,
+                    "query": keyword, "source_keyword": source_keyword, "query_label": query_label,
                     # The outcome the fetch reported, not one word for all six:
                     # a resumed run re-pays a call per keyword, so "a fault in
                     # this tool" and "the host never answered" are different
@@ -1485,7 +1485,7 @@ def _run(run_id):
                     keyword, raw_data_dict, query_metadata)
                 if not m:
                     failed_queries.append({"query": keyword, "source_keyword": source_keyword,
-                                           "reason": "SERP data could not be parsed"})
+                                           "query_label": query_label, "reason": "SERP data could not be parsed"})
 
                 # Tag PAA questions with Bowen/medical intent
                 for row in p:
@@ -1702,7 +1702,7 @@ def _run(run_id):
             logging.exception(f"Query '{keyword}' ({query_label}) failed while "
                               f"being processed; its rows were dropped.")
             failed_queries.append({
-                "query": keyword, "source_keyword": source_keyword,
+                "query": keyword, "source_keyword": source_keyword, "query_label": query_label,
                 "reason": f"{pipeline_status.PROCESSING_ERROR}: {type(exc).__name__}: {exc}"})
         time.sleep(1.2)  # Polite delay
 
@@ -2173,7 +2173,7 @@ def _run(run_id):
     exit_code = pipeline_status.finish_run(outputs_written, {
         "json": OUTPUT_JSON, "xlsx": OUTPUT_FILE, "md": OUTPUT_MD, "handoff": _handoff_path},
         input_csv=INPUT_FILE, incomplete_keywords=_incomplete,
-        missing_blocks=missing_blocks, failed_queries=failed_queries)
+        missing_blocks=missing_blocks, failed_queries=metrics.primary_queries(failed_queries))
 
     # Stamp the run as complete only once every output is on disk, so a run
     # that aborted part-way cannot become the baseline a later run's rank

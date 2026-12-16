@@ -358,3 +358,27 @@ def test_bold_mention_in_prose_is_not_a_keyword_block():
     block = re.search(rx, report, re.I | re.S).group(1)
     assert "A local SERP." in block and "**Entity mix:**" in block
     assert "informational" not in block
+
+
+# --- Third review: heading forms, synthesis lead-in, variant failures ----------
+
+import pytest  # noqa: E402
+
+HEADINGS = [f"**{KW}**", f"**{KW}** — 1,200 total indexed results", f"**{KW}**:",
+            f"#### **{KW}**", f"- **{KW}**", f"**{KW} (1,200 total indexed results)**"]
+
+
+@pytest.mark.parametrize("heading", HEADINGS)
+def test_model_heading_forms_are_found(heading):
+    import re
+    report = f"### Section 2\r\n{heading}\r\nA local SERP.\r\n\r\n**Synthesis:** x is mixed.\r\n"
+    text = brief_validation._unix_lines(report)
+    m = re.search(brief_validation._KEYWORD_SECTION_RE.format(kw=re.escape(KW)), text, re.I | re.S)
+    assert m and "A local SERP." in m.group(1)
+    assert "mixed" not in m.group(1)
+
+
+def test_variant_failure_does_not_block_the_baseline():
+    import metrics
+    fails = [{"query": "a", "query_label": "B"}, {"query": "b", "query_label": "A"}]
+    assert [f["query"] for f in metrics.primary_queries(fails)] == ["b"]
