@@ -5,7 +5,7 @@
 ## 1a. SERP Intent Context
 
 For the most relevant keyword (*success rate of couples therapy?*):
-- Intent: informational *(confidence: high)*
+- Intent: informational *(classification coverage: high)*
 - Title pattern: no dominant pattern
 - Mixed: no
 

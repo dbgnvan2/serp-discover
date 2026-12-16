@@ -5,7 +5,7 @@
 ## 1a. SERP Intent Context
 
 For the most relevant keyword (*How much is couples therapy in Vancouver?*):
-- Intent: informational *(confidence: medium)*
+- Intent: informational *(classification coverage: medium)*
 - Title pattern: no dominant pattern
 - Mixed: no
 

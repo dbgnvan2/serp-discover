@@ -2,7 +2,7 @@
 Acceptance tests for Fix M1 — markdown rendering of pre-computed SERP intent fields.
 
 Spec: serp_tool1_completion_spec.md M1 acceptance criteria.
-Fixture: output/market_analysis_couples_therapy_20260501_1517.json
+Fixture: tests/fixtures/market_analysis_couples_therapy_20260501_1517.json
 
 Note: tests placed in repo root (not tests/) to match this project's test discovery
 convention (pytest test_*.py). All existing tests live in the root directory.
@@ -17,7 +17,7 @@ import generate_content_brief as gcb
 
 FIXTURE_PATH = os.path.join(
     os.path.dirname(__file__),
-    "output",
+    "tests", "fixtures",
     "market_analysis_couples_therapy_20260501_1517.json",
 )
 

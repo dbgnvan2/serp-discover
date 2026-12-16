@@ -32,7 +32,30 @@ def pytest_sessionstart(session):
     session.config._output_before = _listing()
 
 
+def skip_ceiling_breach(skipped: int, ceiling: str | None) -> str | None:
+    """The message when more tests skipped than ``SERP_MAX_SKIPPED`` allows.
+
+    Spec: finish_spec_v1.md#FN.24. A test that starts skipping proves nothing
+    while the run stays green, which is how ~60 tests went unrun for months.
+    CI records the expected figure; unset means no ceiling (local runs).
+    """
+    if not ceiling:
+        return None
+    if skipped > int(ceiling):
+        return (f"{skipped} tests skipped, above the recorded ceiling of "
+                f"{ceiling} (SERP_MAX_SKIPPED). Find what stopped running, or "
+                f"raise the figure in .github/workflows/tests.yml with the reason.")
+    return None
+
+
 def pytest_sessionfinish(session, exitstatus):
+    reporter = session.config.pluginmanager.get_plugin("terminalreporter")
+    if reporter is not None:
+        breach = skip_ceiling_breach(len(reporter.stats.get("skipped", [])),
+                                     os.environ.get("SERP_MAX_SKIPPED"))
+        if breach:
+            reporter.write_line(breach, red=True)
+            session.exitstatus = 1
     before = getattr(session.config, "_output_before", None)
     if before is None:
         return

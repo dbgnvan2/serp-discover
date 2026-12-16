@@ -5,7 +5,7 @@ Spec: serp_tool1_improvements_spec.md#I.3
 
 Note on I.3.4: The spec expected a fixture-based test demonstrating that the
 Medical Model Trap no longer selects the cost keyword. The
-output/market_analysis_couples_therapy_20260501_1517.json fixture contains
+tests/fixtures/market_analysis_couples_therapy_20260501_1517.json fixture contains
 16 PAA questions all tagged 'General' (none are External Locus), so the PAA
 component is zero for all keywords in that run. I.3.4 is therefore implemented
 as a synthetic unit test that directly proves the PAA component drives

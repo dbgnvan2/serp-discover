@@ -11,7 +11,7 @@ import unittest
 import yaml
 
 FIXTURE_PATH = os.path.join(
-    os.path.dirname(__file__), "..", "output",
+    os.path.dirname(__file__), "fixtures",
     "market_analysis_couples_therapy_20260501_1517.json",
 )
 BASELINE_DIR = os.path.join(os.path.dirname(__file__), "fixtures")

@@ -11,7 +11,7 @@ import unittest
 
 _REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _FIXTURE_PATH = os.path.join(
-    _REPO_ROOT, "output", "market_analysis_couples_therapy_20260501_1517.json"
+    _REPO_ROOT, "tests", "fixtures", "market_analysis_couples_therapy_20260501_1517.json"
 )
 
 _VALID_INTENTS = {"informational", "commercial_investigation", "transactional", "navigational", "local", "mixed"}

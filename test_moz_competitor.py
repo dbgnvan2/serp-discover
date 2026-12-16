@@ -21,6 +21,12 @@ import jsonschema
 
 import handoff_writer
 import moz_competitor
+# serp-compete is the sibling checkout; its schema is found beside this repo,
+# not at one machine's absolute path (finish_spec_v1.md#FN.23).
+_COMPETE_SCHEMA = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "serp-compete", "handoff_schema.json")
+
 from moz_competitor import (
     MozCompetitorClient,
     STATUS_ERROR,
@@ -461,7 +467,7 @@ class TestHandoffContract(unittest.TestCase):
         true if that copy allows the block. This test reads Tool 2's real
         schema from disk — the artifact, not a copy of our own (P6/P19).
         """
-        path = "/Users/davemini2/ProjectsLocal/serp-compete/handoff_schema.json"
+        path = _COMPETE_SCHEMA
         if not os.path.exists(path):
             self.skipTest("serp-compete not present on this machine")
         with open(path, encoding="utf-8") as f:
@@ -477,7 +483,7 @@ class TestHandoffContract(unittest.TestCase):
 
     def test_t4_serp_compete_schema_still_accepts_a_v1_0_handoff(self):
         """Tool 2 must keep accepting a producer that never sets the block."""
-        path = "/Users/davemini2/ProjectsLocal/serp-compete/handoff_schema.json"
+        path = _COMPETE_SCHEMA
         if not os.path.exists(path):
             self.skipTest("serp-compete not present on this machine")
         with open(path, encoding="utf-8") as f:
@@ -496,7 +502,7 @@ class TestHandoffContract(unittest.TestCase):
             "fetched_at": "2026-11-14T15:53:04+00:00"}}
         jsonschema.validate(instance=self._build(block), schema=schema)
         # Tool 2 exits on a handoff its own copy rejects, so check that copy too.
-        tool2 = "/Users/davemini2/ProjectsLocal/serp-compete/handoff_schema.json"
+        tool2 = _COMPETE_SCHEMA
         if os.path.exists(tool2):
             with open(tool2, encoding="utf-8") as f:
                 jsonschema.validate(instance=self._build(block), schema=json.load(f))
