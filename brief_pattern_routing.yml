@@ -111,3 +111,19 @@ intent_slot_descriptions:
   navigational: brand-search
   local: local-service
   mixed: mixed (see Section 5b for components)
+
+# The "Likely intent" phrase in the brief's keyword cluster section. Rules are
+# tried in order and the first whose trigger appears in the keyword, its PAA
+# questions or its related searches wins; a trigger matches inside a word
+# ("therap" matches "therapist"). `default` is used when none matches.
+intent_text:
+  rules:
+    - label: Legal-dominant intent
+      triggers: [law, lawyer, custody, will, inheritance, court]
+    - label: Cost/access intent
+      triggers: [cost, price, fees, insurance, free]
+    - label: Therapeutic service intent
+      triggers: [therap, counsell, counsel]
+    - label: Informational/educational intent
+      triggers: [what is, meaning, definition, stages]
+  default: Mixed informational and support intent

@@ -160,6 +160,42 @@ class TabFileState:
         return (True, f"Saved {self.file_name}")
 
 
+#: The files `config_validators.validate_cross_file_constraints` reads, by the
+#: argument each fills. A save that changes one of them is checked against the
+#: others before anything is written (finish_spec_v1.md#FN.17).
+CROSS_FILE_ARGS = {
+    "intent_mapping.yml": "intent_mapping",
+    "strategic_patterns.yml": "strategic_patterns",
+    "brief_pattern_routing.yml": "brief_pattern_routing",
+    "domain_overrides.yml": "domain_overrides",
+    "classification_rules.json": "classification_rules",
+}
+
+
+def cross_file_problems(tabs, dirty):
+    """The cross-file errors the edited data would write, or [].
+
+    Each file is taken from its tab, edits included; a file with no tab is read
+    from disk beside the others, so a missing tab is never checked as empty.
+    """
+    from config_validators import validate_cross_file_constraints
+    if not any(t.file_name in CROSS_FILE_ARGS for t in dirty):
+        return []
+    data = {CROSS_FILE_ARGS[t.file_name]: t.get_edited_data()
+            for t in tabs if t.file_name in CROSS_FILE_ARGS and not t.load_error}
+    folder = os.path.dirname(dirty[0].file_path)
+    for name, arg in CROSS_FILE_ARGS.items():
+        if arg in data:
+            continue
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8") as f:
+                data[arg] = json.load(f) if name.endswith(".json") else yaml.safe_load(f)
+        except (OSError, ValueError, yaml.YAMLError) as exc:
+            return [f"{name} could not be read for the cross-file check: {exc}"]
+    _ok, errors, _warnings = validate_cross_file_constraints(**data)
+    return [f"cross-file check: {e}" for e in errors]
+
+
 def save_changed_tabs(tabs):
     """Save only the tabs that changed, and only if all of them may be written.
 
@@ -178,6 +214,8 @@ def save_changed_tabs(tabs):
         is_valid, errors, _warnings = tab.validate()
         if not is_valid:
             blocked.extend(f"{tab.file_name}: {e}" for e in errors)
+    if not blocked:
+        blocked.extend(cross_file_problems(tabs, dirty))
     if blocked:
         return (False, [], problems + blocked)
     saved = []

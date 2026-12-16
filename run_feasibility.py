@@ -376,7 +376,11 @@ def run_feasibility_analysis(
     config_client_da, config_client_da_source = (
         feasibility_module.resolve_client_da_config(feasibility_cfg))
     neighborhoods = feasibility_cfg.get("neighborhoods", ["Lonsdale"])
-    location = feasibility_cfg.get("non_profit_location", "North Vancouver")
+    location = feasibility_module.resolve_client_location(feasibility_cfg)
+    if not location:
+        logger.warning("No client location is configured (shared config "
+                       "client.location or feasibility.non_profit_location); "
+                       "the pivot text will name no market.")
     pivotable_intents = feasibility_module.resolve_pivotable_intents(config)
     # The keyword's own words. Resolved once per run, beside the intents.
     local_intent_markers = feasibility_module.resolve_local_intent_markers(

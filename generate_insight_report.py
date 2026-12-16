@@ -943,8 +943,7 @@ def _why_this_keyword(feas_record: dict, profile: dict) -> str:
 
 def _report_city() -> str:
     """The configured city, as the audit derives it from serpapi.location."""
-    location = str(((_load_config().get("serpapi") or {}).get("location")) or "")
-    return location.split(",")[0].strip()
+    return feasibility.city_of((_load_config().get("serpapi") or {}).get("location"))
 
 
 def _keyword_is_local(keyword: str, profile: dict, city: str | None = None) -> bool:
@@ -1314,15 +1313,30 @@ def _off_topic_min_share() -> float:
     return intent_verdict.off_topic_min_share()
 
 
+#: Section 0's action keys in sort order. The labels are editorial and live in
+#: report_writing_directives.yml `keyword_actions` (finish_spec_v1.md#FN.16).
+ACTION_ORDER = ("pursue", "pursue_with_effort", "unranked", "pivot_or_skip",
+                "intent_unknown", "mismatched_intent", "off_topic")
+
+
+def _action_label(key: str) -> str:
+    """The words for an action key; the key itself when the file lacks them."""
+    labels = _load_directives().get("keyword_actions") or {}
+    return str(labels.get(key) or key)
+
+
 def _get_keyword_action(keyword: str, profile: dict, feas_record: dict, preferred_intents: list):
+    """The Section 0 action label for a keyword (see `_keyword_action_key`)."""
+    return _action_label(_keyword_action_key(profile, feas_record, preferred_intents))
+
+
+def _keyword_action_key(profile: dict, feas_record: dict, preferred_intents: list) -> str:
     """
     Purpose: Determine the action value for a keyword.
     Spec:    report_clarity_spec.md#RC.1.3
     Tests:   tests/test_report_clarity.py::test_rc1_action_*
 
-    Returns one of: ✅ Pursue, ⚠️ Pursue with effort, 📊 Unranked,
-    🔴 Pivot or skip, ⛔ Mismatched intent, 🚫 Off-topic SERP,
-    ❓ Intent unknown.
+    Returns one of ACTION_ORDER's keys; `_action_label` gives the words.
 
     `🚫 Off-topic SERP` was added 2026-11-19. A keyword whose results are
     mostly job boards has no intent verdict, and reporting that as "Intent
@@ -1361,25 +1375,25 @@ def _get_keyword_action(keyword: str, profile: dict, feas_record: dict, preferre
         organic = evidence.get("organic_url_count") or 0
         off_topic = evidence.get("off_topic_organic_url_count") or 0
         if organic and off_topic / organic >= _off_topic_min_share():
-            return "🚫 Off-topic SERP"
-        return "❓ Intent unknown"
+            return "off_topic"
+        return "intent_unknown"
 
     if not intent_matches:
-        return "⛔ Mismatched intent"
+        return "mismatched_intent"
 
     # If no feasibility data
     if not feas_status:
-        return "📊 Unranked"
+        return "unranked"
 
     # Map feasibility status to action
     if "High" in feas_status:
-        return "✅ Pursue"
+        return "pursue"
     elif "Moderate" in feas_status:
-        return "⚠️ Pursue with effort"
+        return "pursue_with_effort"
     elif "Low" in feas_status:
-        return "🔴 Pivot or skip"
+        return "pivot_or_skip"
     else:
-        return "📊 Unranked"
+        return "unranked"
 
 
 def _render_executive_summary(data: dict, best_opportunity_kw: str, best_opportunity_reason: str):
@@ -1454,20 +1468,10 @@ def _render_executive_summary(data: dict, best_opportunity_kw: str, best_opportu
         certainty = _certainty_cell(si)
         feas_record = feas_map.get(kw, {})
         feas_status = feas_record.get("feasibility_status", "—")
-        action = _get_keyword_action(kw, profile, feas_record, preferred_intents)
-
-        # Sort priority: Pursue > Pursue with effort > Unranked >
-        # Pivot or skip > Intent unknown > Mismatched intent >
-        # Off-topic SERP (last: the keyword itself is the problem)
-        action_priority = (
-            0 if action.startswith("✅") else
-            1 if action.startswith("⚠️") else
-            2 if action.startswith("📊") else
-            3 if action.startswith("🔴") else
-            4 if action.startswith("❓") else
-            5 if action.startswith("⛔") else
-            6
-        )
+        action_key = _keyword_action_key(profile, feas_record, preferred_intents)
+        action = _action_label(action_key)
+        # Sorted in ACTION_ORDER: off-topic last, the keyword itself is the problem.
+        action_priority = ACTION_ORDER.index(action_key)
         rows.append((action_priority, kw, intent, confidence, certainty,
                      feas_status, action))
 

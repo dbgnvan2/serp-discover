@@ -526,6 +526,31 @@ def no_measurement_text(provider, da_window) -> str:
                    minimum=MIN_DA_FOR_VERDICT)
 
 
+def resolve_client_location(feas_cfg, shared_client=None) -> str:
+    """The market the feasibility verdicts and pivots assume.
+
+    Spec: finish_spec_v1.md#FN.19. The shared config's ``client.location``
+    wins, then ``feasibility.non_profit_location``. The audit read that order
+    while the standalone pass read only the second and fell back to a city
+    named in Python, so one client could be scored against two markets.
+    Neither set gives "" — no city is invented.
+    """
+    if shared_client is None:
+        shared_client = load_shared_config().get("client") or {}
+    location = ((shared_client or {}).get("location")
+                or (feas_cfg or {}).get("non_profit_location") or "")
+    return str(location).strip()
+
+
+def city_of(location) -> str:
+    """The city of a comma-separated place: its first field.
+
+    Spec: finish_spec_v1.md#FN.19. The audit and the report both cut
+    ``serpapi.location`` this way and each had its own copy.
+    """
+    return str(location or "").split(",")[0].strip()
+
+
 def resolve_client_da_config(feas_cfg, shared_client=None) -> tuple:
     """``(client_da, client_da_source)`` as configured — the fallback pair.
 

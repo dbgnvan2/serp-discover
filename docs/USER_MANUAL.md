@@ -965,7 +965,10 @@ volatility) leaves those keywords out of the comparison and says how many.
 
 `serpapi.location` decides which market Google is asked about.
 `feasibility.non_profit_location` decides which market the feasibility
-verdicts and the neighbourhood pivots assume. If they disagree, the run
+verdicts and the neighbourhood pivots assume (the shared config's
+`client.location` wins over it when set; the audit and the standalone
+feasibility pass now read the two in the same order, and neither invents a
+city when both are blank). If they disagree, the run
 measures one city and scores another, and every competitor, local pack and
 Domain Authority gap in the report belongs to the wrong place.
 

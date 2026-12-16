@@ -41,70 +41,9 @@ from brief_rendering import (
     write_validation_artifact, _infer_intent_text, _score_keyword_opportunity,
     generate_local_report, generate_serp_intent_section, score_paa_for_brief,
     get_relevant_paa, get_relevant_competitors, _dedupe_question_records,
-    list_recommendations, generate_brief,
+    list_recommendations, generate_brief, load_brief_pattern_routing,
 )
 
-_BRIEF_ROUTING_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brief_pattern_routing.yml")
-_BRIEF_ROUTING_CACHE: dict | None = None
-
-_ROUTING_PATTERN_KEYS = {"paa_themes", "paa_categories", "keyword_hints"}
-
-
-def load_brief_pattern_routing(path: str | None = None) -> dict:
-    """Load and validate brief_pattern_routing.yml.
-
-    Purpose: Provide editorial PAA/keyword/intent-slot routing to content brief generators.
-    Spec:    serp_tool1_improvements_spec.md#I.1
-    Tests:   tests/test_brief_routing.py::test_i12_yaml_matches_previous_constants
-    """
-    global _BRIEF_ROUTING_CACHE
-    if _BRIEF_ROUTING_CACHE is not None and path is None:
-        return _BRIEF_ROUTING_CACHE
-
-    fpath = path or _BRIEF_ROUTING_PATH
-    with open(fpath, encoding="utf-8") as f:
-        raw = yaml.safe_load(f) or {}
-
-    if "patterns" not in raw or not isinstance(raw["patterns"], list):
-        raise ValueError(f"{fpath}: 'patterns' must be a non-empty list")
-    if "intent_slot_descriptions" not in raw or not isinstance(raw["intent_slot_descriptions"], dict):
-        raise ValueError(f"{fpath}: 'intent_slot_descriptions' must be a dict")
-
-    # Load strategic pattern names for cross-validation
-    _sp_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "strategic_patterns.yml")
-    with open(_sp_path, encoding="utf-8") as f:
-        sp = yaml.safe_load(f) or []
-    valid_pattern_names = {p["Pattern_Name"] for p in sp if isinstance(p, dict)}
-
-    paa_themes: dict = {}
-    paa_categories: dict = {}
-    keyword_hints: dict = {}
-
-    for entry in raw["patterns"]:
-        name = entry.get("pattern_name", "").strip()
-        if not name:
-            raise ValueError(f"{fpath}: each pattern entry must have a non-empty 'pattern_name'")
-        if name not in valid_pattern_names:
-            raise ValueError(
-                f"{fpath}: pattern_name {name!r} not found in strategic_patterns.yml. "
-                f"Valid names: {sorted(valid_pattern_names)}"
-            )
-        missing = _ROUTING_PATTERN_KEYS - set(entry.keys())
-        if missing:
-            raise ValueError(f"{fpath} entry {name!r}: missing required keys: {sorted(missing)}")
-        paa_themes[name] = list(entry["paa_themes"] or [])
-        paa_categories[name] = set(entry["paa_categories"] or [])
-        keyword_hints[name] = list(entry["keyword_hints"] or [])
-
-    result = {
-        "paa_themes": paa_themes,
-        "paa_categories": paa_categories,
-        "keyword_hints": keyword_hints,
-        "intent_slot_descriptions": dict(raw["intent_slot_descriptions"]),
-    }
-    if path is None:
-        _BRIEF_ROUTING_CACHE = result
-    return result
 
 
 def progress(message):

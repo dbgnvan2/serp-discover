@@ -179,7 +179,8 @@ class EntityClassifier:
             or domain_l.endswith('canada.ca')
         ):
             return 'government', 1.0, ["tld_gov"]
-        if domain_l.endswith('.edu') or any(d in domain_l for d in ["ubc.ca", "sfu.ca"]):
+        if domain_l.endswith('.edu') or any(
+                d in domain_l for d in patterns.get("education_domains", [])):
             return 'education', 1.0, ["tld_edu"]
         if domain_l.endswith('.org'):
             evidence.append("tld_org")  # Weak signal, need more

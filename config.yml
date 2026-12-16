@@ -59,7 +59,6 @@ enrichment:
   max_urls_per_keyword: 10
   timeout_seconds: 10
   user_agent: MarketIntelligenceBot/1.0
-  enable_domain_age: false
 app:
   # Add the location to the search text ("golden child syndrome North
   # Vancouver,British Columbia,Canada"). Off: Google gets the keyword as typed

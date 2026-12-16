@@ -155,7 +155,7 @@ Editorial content currently lives in:
 - `strategic_patterns.yml` — Bowen patterns (triggers, status quo, reframes)
 - `url_pattern_rules.yml` — URL pattern fallbacks for content classifier
 - `domain_overrides.yml` — manual entity-type overrides
-- `classification_rules.json` — content type and entity type pattern lists (includes the `publisher` entity type + `publisher_domains` list added for the yoast_geo_upgrade Y.8 citation table; the Y.8 citation category is sourced from this file via the existing classifier, never a parallel list; and `job_board_domains`, checked BEFORE `directory_domains` so an employment SERP is never filed beside a page of therapist directories. A new entity type also needs a `DOMAIN_REVIEW_TAG_STYLES` colour in `serp-me.py` and an entry in `config_validators._LITERAL_ENTITY_TYPES` — both are guarded by tests, which is how the omission was caught)
+- `classification_rules.json` — content type and entity type pattern lists (includes the `publisher` entity type + `publisher_domains` list added for the yoast_geo_upgrade Y.8 citation table; the Y.8 citation category is sourced from this file via the existing classifier, never a parallel list; and `job_board_domains`, checked BEFORE `directory_domains` so an employment SERP is never filed beside a page of therapist directories; and `education_domains`, the university hosts that are not `.edu` (finish FN.16). A new entity type also needs a `DOMAIN_REVIEW_TAG_STYLES` colour in `serp-me.py` and an entry in `config_validators._LITERAL_ENTITY_TYPES` — both are guarded by tests, which is how the omission was caught)
 - `clinical_dictionary.json` — Bowen vs medical vocabulary tiers (in `serp-compete`, not here)
 - `feasibility_messages.yml` — feasibility vocabulary: status labels + icons, the
   per-keyword "why there is no verdict" sentences, the coverage phrases printed
@@ -246,7 +246,8 @@ Editorial content currently lives in:
   Python literals across `probe_ai_visibility.py`, `engine_transfer.py` and
   `engine_recommendations.py` (added review chunk D3a; the sentiment and
   foundational states added by its cold review in D3b)
-- `brief_pattern_routing.yml` — brief PAA / keyword / intent-slot routing (added I.1)
+- `brief_pattern_routing.yml` — brief PAA / keyword / intent-slot routing (added I.1), and
+  `intent_text`, the brief's "Likely intent" phrase with its trigger words (finish FN.16)
 - `brief_validation_rules.yml` — what the brief validator checks the brief's numbers
   against: `numeric_claims` (per field: the words of the issue message, the tolerance,
   and the one-capture-group regexes that find the claim in the prose) for
@@ -280,7 +281,8 @@ Editorial content currently lives in:
   "What To Write" content plan, the `mixed_intent_strategies` descriptions +
   worked examples (moved out of a Python dict in CD.7), the section-5 `examples`,
   and `unwritable_content_types` (classifier buckets like "other"/"N/A" that must
-  never be named as a format to write). Missing/malformed file degrades to no
+  never be named as a format to write), and `keyword_actions`, the seven Section 0
+  action labels (finish FN.16). Missing/malformed file degrades to no
   directives, never an aborted report (added report_content_direction CD.1/CD.2/CD.7)
 - `play_routing.yml` — "Recommended Play" decision table: ordered, first-match-wins rules mapping pre-computed keyword signals to one of five plays (rank / extraction / reformat / local_pivot / deprioritize), plus each play's label + strategy_text, the `strategy_text_unknown_feasibility` variant used when no DA was measured, and `validation.da_gap_claim_phrases` — the phrases `brief_validation.py` HARD-fails on when the LLM restates a DA-gap direction for an unmeasured keyword (added seo_geo_review chip A; the variant + validation list added review chunk D4a)
 - `engine_profiles.yml` — per-engine (chatgpt/`openai`, perplexity, gemini, claude) source-bias profiles: `retrieval_backend`, `source_bias` phrases, indicative+dated `avg_citations`, `reach_tier`/`referral_click_tier`, and the editorial `recommended_content_moves` list joined by `engine_recommendations.py` to produce per-engine "what to change here" advice. This is the ONLY place engine advice lives — no engine advice is hardcoded in Python. Vendor/temporal confidence caveat is binding: directional findings are high confidence, the numbers are indicative and shift over time — re-measure (added yoast_geo_upgrade Y.10)

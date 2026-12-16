@@ -48,7 +48,6 @@ registry pass a connection test as of 2026-11-19.
 | ☐ | `gsc.feed_strategic_flags` | `false` | GSC findings do not reach the strategic sections even once GSC runs |
 | ☑ | `feasibility.client_da` | `32`, `client_da_source: dataforseo 2026-11-21` | nothing while a DA provider answers — a measurement wins. When a run measures a different figure on the same provider it says the fallback is stale and prints the value to set |
 | ☐ | `thresholds_provenance` | partly blank | any family left blank prints as "editorial, uncalibrated" in report §A, which is honest but tells the reader the band was nobody's measurement |
-| ☐ | `enrichment.enable_domain_age` | `false` | optional signal, off by choice |
 
 ## C. Model IDs rot — verify before each run
 

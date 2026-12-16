@@ -175,7 +175,7 @@ MAX_URLS_TO_ENRICH = CONFIG.get(
 _feas_cfg = CONFIG.get("feasibility", {})
 FEASIBILITY_ENABLED      = _feas_cfg.get("enabled", False)
 FEASIBILITY_CLIENT_DA, CLIENT_DA_SOURCE_CFG = feasibility_module.resolve_client_da_config(_feas_cfg, SHARED_CONFIG.get("client"))
-FEASIBILITY_LOCATION     = SHARED_CONFIG.get("client", {}).get("location", _feas_cfg.get("non_profit_location", ""))
+FEASIBILITY_LOCATION     = feasibility_module.resolve_client_location(_feas_cfg, SHARED_CONFIG.get("client") or {})
 FEASIBILITY_PIVOT_FETCH  = _feas_cfg.get("pivot_serp_fetch", True)
 FEASIBILITY_NEIGHBORHOODS = _feas_cfg.get("neighborhoods", [])
 #: Which entity types count as a directory for the non-directory minimum
@@ -1143,7 +1143,7 @@ analyze_strategic_opportunities = pattern_matching.analyze_strategic_opportuniti
 # These binders supply the config-derived arguments.
 
 def _serp_city():
-    return LOCATION.split(",")[0].strip()
+    return feasibility_module.city_of(LOCATION)
 
 
 def _autocomplete_query_variants(keyword):

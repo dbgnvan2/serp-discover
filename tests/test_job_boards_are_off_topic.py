@@ -271,9 +271,10 @@ class TestTheReportSaysOffTopicNotUnknown(unittest.TestCase):
                     intent_verdict.DEFAULT_OFF_TOPIC_MIN_SHARE)
 
     def test_off_topic_sorts_after_every_other_action(self):
-        src = open(os.path.join(REPO, "generate_insight_report.py"),
-                   encoding="utf-8").read()
-        self.assertIn('5 if action.startswith("⛔") else', src)
+        # The sort reads ACTION_ORDER (finish_spec_v1.md#FN.16 moved the
+        # labels to YAML, so the sort no longer matches on their emoji).
+        import generate_insight_report as gir
+        self.assertEqual(gir.ACTION_ORDER[-1], "off_topic")
 
 
 class TestTheRuleTableIsValidated(unittest.TestCase):

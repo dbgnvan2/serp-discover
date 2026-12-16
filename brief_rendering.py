@@ -90,24 +90,40 @@ def load_brief_pattern_routing(path: str | None = None) -> dict:
         "paa_categories": paa_categories,
         "keyword_hints": keyword_hints,
         "intent_slot_descriptions": dict(raw["intent_slot_descriptions"]),
+        "intent_text": _intent_text_rules(raw.get("intent_text"), fpath),
     }
     if path is None:
         _BRIEF_ROUTING_CACHE = result
     return result
 
+def _intent_text_rules(block, fpath) -> dict:
+    """The `intent_text` block as ``{"rules": [(label, triggers)], "default": str}``.
+
+    Spec: finish_spec_v1.md#FN.16. Optional: a file without it gives no rules
+    and no default, and the brief then states no likely intent.
+    """
+    if block is None:
+        return {"rules": [], "default": ""}
+    if not isinstance(block, dict) or not isinstance(block.get("rules", []), list):
+        raise ValueError(f"{fpath}: 'intent_text' must be a mapping with a 'rules' list")
+    rules = []
+    for rule in block.get("rules") or []:
+        if not isinstance(rule, dict) or not rule.get("label") or not isinstance(rule.get("triggers"), list):
+            raise ValueError(f"{fpath}: each intent_text rule needs a 'label' and a 'triggers' list")
+        rules.append((str(rule["label"]), [str(t).lower() for t in rule["triggers"]]))
+    return {"rules": rules, "default": str(block.get("default") or "")}
+
+
 def _infer_intent_text(keyword, paa_questions, related_terms):
+    """The brief's likely-intent phrase; the words are in brief_pattern_routing.yml."""
     text = " ".join(
         [keyword.lower()] + [q.lower() for q in paa_questions] + [t.lower() for t in related_terms]
     )
-    if any(x in text for x in ["law", "lawyer", "custody", "will", "inheritance", "court"]):
-        return "Legal-dominant intent"
-    if any(x in text for x in ["cost", "price", "fees", "insurance", "free"]):
-        return "Cost/access intent"
-    if any(x in text for x in ["therap", "counsell", "counsel"]):
-        return "Therapeutic service intent"
-    if any(x in text for x in ["what is", "meaning", "definition", "stages"]):
-        return "Informational/educational intent"
-    return "Mixed informational and support intent"
+    intent_text = load_brief_pattern_routing()["intent_text"]
+    for label, triggers in intent_text["rules"]:
+        if any(x in text for x in triggers):
+            return label
+    return intent_text["default"]
 
 
 def _score_keyword_opportunity(extracted_data, source_keyword):
@@ -187,7 +203,8 @@ def generate_local_report(extracted_data, context, warnings):
         modules_text = ", ".join(profile.get("serp_modules", [])[:6]) or "No module data"
         lines.append(
             f"For '{kw}', opportunity score is {score}. Dominant sources include {top_sources_text}. "
-            f"Likely intent: {intent}. Common SERP modules: {modules_text}."
+            + (f"Likely intent: {intent}. " if intent else "")
+            + f"Common SERP modules: {modules_text}."
         )
 
     lines.append("")

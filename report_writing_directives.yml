@@ -100,6 +100,18 @@ mixed_intent_strategies:
 # could write. The section-5 example skips these when naming a format to write —
 # "write more 'other'" is not advice. Add a label here if the classifier grows a
 # new catch-all. Matched case-insensitively.
+# The Action column of report Section 0 — one label per keyword verdict. The
+# keys are fixed (the code decides which applies and sorts them pursue first,
+# off_topic last); the words are yours. A missing label prints its key.
+keyword_actions:
+  pursue: "✅ Pursue"
+  pursue_with_effort: "⚠️ Pursue with effort"
+  unranked: "📊 Unranked"
+  pivot_or_skip: "🔴 Pivot or skip"
+  intent_unknown: "❓ Intent unknown"
+  mismatched_intent: "⛔ Mismatched intent"
+  off_topic: "🚫 Off-topic SERP"
+
 unwritable_content_types:
   - other
   - unknown

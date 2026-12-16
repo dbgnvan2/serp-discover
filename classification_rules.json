@@ -77,15 +77,17 @@
     "professional_association_domains": [
       "bcacc.ca"
     ],
+    "education_domains": [
+      "ubc.ca",
+      "sfu.ca"
+    ],
     "media_domains": [
       "reddit.com",
-      "youtube.com",
-      "amazon.ca"
+      "youtube.com"
     ],
     "publisher_domains": [
       "nytimes.com",
       "theglobeandmail.com",
-      "psychologytoday.com/us/blog",
       "wikipedia.org",
       "medium.com",
       "theconversation.com",
