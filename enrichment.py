@@ -78,7 +78,8 @@ _DEFAULTS = {
     DISABLED: "Enrichment Off",
     "blocked_warning": ("{blocked} of {attempted} pages were not read (an "
                         "error status, a network failure after the retries, "
-                        "or no request possible at all — the rows' own "
+                        "a page over the size cap, or no request possible "
+                        "at all — the rows' own "
                         "Fetch_Status says which); their page-level figures "
                         "read Not Measured rather than zero"),
 }

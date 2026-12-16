@@ -211,8 +211,26 @@ class UrlEnricher:
                 return {'url': url, 'status_code': None, 'headers': {},
                         'content': None, 'is_pdf': False,
                         'error': 'network', 'retryable': True}
+            if response.status_code >= enrichment.ERROR_STATUS_FLOOR:
+                # An error page is filed as blocked on its status alone; its
+                # body is never read, so a large one is not "too large".
+                response.close()
+                return {'url': url, 'status_code': response.status_code,
+                        'headers': dict(response.headers), 'content': b"",
+                        'is_pdf': False}
             cap = http_retry.page_max_bytes()
-            content = read_capped(response, cap)
+            try:
+                content = read_capped(response, cap)
+            except requests.RequestException as exc:
+                # With `stream=True` the body is read after the retry loop has
+                # returned, so a reset or read timeout here is the same network
+                # failure the loop retries, not a defect (cold review of FN.11).
+                logging.warning(f"Reading {url} failed mid-body: {exc}")
+                return {'url': url, 'status_code': None, 'headers': {},
+                        'content': None, 'is_pdf': False,
+                        'error': 'network', 'retryable': True}
+            finally:
+                response.close()
             if content is None:
                 logging.warning(
                     f"Not reading {url}: the page is larger than "

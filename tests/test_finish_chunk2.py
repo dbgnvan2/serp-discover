@@ -46,6 +46,8 @@ class _Resp:
 def no_backoff(monkeypatch):
     monkeypatch.setattr(http_retry, "RETRY_BACKOFF_SECONDS", 0)
     monkeypatch.setattr(http_retry, "RETRY_ATTEMPTS", 2)
+    monkeypatch.setattr(http_retry, "SERPAPI_RETRY_BACKOFF_SECONDS", 0)
+    monkeypatch.setattr(http_retry, "SERPAPI_RETRY_ATTEMPTS", 2)
 
 
 # --- FN.11 -------------------------------------------------------------------
@@ -204,3 +206,44 @@ def test_save_demand_logs_traceback():
     src = inspect.getsource(run_gsc_analysis)
     i = src.index('"gsc_demand persistence failed: %s"')
     assert "exc_info=True" in src[i:i + 80]
+
+
+# --- Cold review of chunk 2 ----------------------------------------------------
+
+class _BrokenBody(_Resp):
+    def iter_content(self, chunk_size=1):
+        yield b"<html>"
+        raise requests.ConnectionError("Read timed out.")
+
+
+def test_mid_body_network_error_is_retryable(monkeypatch):
+    monkeypatch.setattr(url_enricher.requests, "head",
+                        lambda *a, **k: _Resp(headers={"Content-Type": "text/html"}))
+    body = _BrokenBody()
+    monkeypatch.setattr(http_retry, "get_with_transient_retry", lambda *a, **k: body)
+    result = url_enricher.UrlEnricher().fetch_url("https://a.ca/p")
+    assert result["retryable"] is True and body.closed
+
+
+def test_large_error_page_is_blocked_not_too_large(monkeypatch):
+    monkeypatch.setattr(http_retry, "PAGE_MAX_BYTES", 10)
+    monkeypatch.setattr(url_enricher.requests, "head",
+                        lambda *a, **k: _Resp(headers={"Content-Type": "text/html"}))
+    page = _Resp(status=403, chunks=[b"x" * 50])
+    monkeypatch.setattr(http_retry, "get_with_transient_retry", lambda *a, **k: page)
+    result = url_enricher.UrlEnricher().fetch_url("https://a.ca/p")
+    assert result["status_code"] == 403 and "error" not in result and page.closed
+
+
+def test_pivot_checks_use_the_serpapi_budget(monkeypatch):
+    monkeypatch.setenv("SERPAPI_KEY", KEY)
+    monkeypatch.setattr(http_retry, "SERPAPI_RETRY_ATTEMPTS", 4)
+    monkeypatch.setattr(http_retry, "SERPAPI_RETRY_BACKOFF_SECONDS", 0)
+    calls = []
+
+    def fake_get(url, **kwargs):
+        calls.append(1)
+        raise requests.ConnectionError("reset")
+    monkeypatch.setattr(run_feasibility._requests, "get", fake_get)
+    run_feasibility._fetch_pivot_local_pack("x", {})
+    assert len(calls) == 4

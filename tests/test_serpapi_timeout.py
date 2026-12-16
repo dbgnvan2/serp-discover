@@ -141,7 +141,7 @@ def test_feasibility_serpapi_calls_use_the_configured_timeout(fetch, monkeypatch
     # fetch failed, which is what the caller gates on (P1).
     empty = rows.urls if isinstance(rows, feasibility.URLWindow) else rows
     # Every attempt carries the configured timeout; FN.11 retries these calls
-    # with the tool's policy, so there is one call per attempt.
-    assert seen == [33.0] * http_retry.RETRY_ATTEMPTS and ok is False and empty == []
+    # with SerpAPI's retry budget, so there is one call per attempt.
+    assert seen == [33.0] * http_retry.serpapi_retry_attempts() and ok is False and empty == []
     if isinstance(rows, feasibility.URLWindow):
         assert rows.window == 0, rows

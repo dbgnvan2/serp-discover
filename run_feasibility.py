@@ -206,6 +206,9 @@ def _serpapi_get(params, keyword, config):
     resp = http_retry.get_with_transient_retry(
         "SerpAPI pivot check", "https://serpapi.com/search", None,
         batch_desc=f"'{keyword}'", timeout=timeouts.serpapi_timeout(config),
+        # SerpAPI's own budget (`serpapi.retry_*`), as the audit's fetch uses.
+        attempts=http_retry.serpapi_retry_attempts(),
+        backoff=http_retry.serpapi_retry_backoff(),
         get=_scrubbing_get, params=params)
     if resp is None:
         raise ConnectionError("every attempt failed at the network layer")
