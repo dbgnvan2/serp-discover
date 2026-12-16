@@ -128,3 +128,12 @@ def test_one_city_source():
     assert '"non_profit_location", "North Vancouver"' not in _src("run_feasibility.py")
     assert "city_of(" in _src("serp_audit.py")
     assert "city_of(" in _src("generate_insight_report.py")
+
+
+def test_unreadable_file_does_not_block_other_saves():
+    broken = _Tab("intent_mapping.yml", None)
+    broken.load_error = "bad yaml"
+    good = _Tab("domain_overrides.yml",
+                yaml.safe_load(_src("domain_overrides.yml")), dirty=True)
+    ok, saved, _problems = config_tab_models.save_changed_tabs([broken, good])
+    assert ok and good.saved

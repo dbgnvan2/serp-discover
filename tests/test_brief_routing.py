@@ -74,7 +74,8 @@ class TestI12YamlMatchesPreviousConstants(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         import generate_content_brief as gcb
-        gcb._BRIEF_ROUTING_CACHE = None  # ensure fresh load
+        import brief_rendering
+        brief_rendering._BRIEF_ROUTING_CACHE = None  # ensure fresh load
         cls.routing = gcb.load_brief_pattern_routing()
 
     def test_i12_paa_themes_match(self):

@@ -92,14 +92,6 @@ mixed_intent_strategies:
       held by result types a content page does not compete with. Spend the effort
       on a keyword in Section 1 instead.
 
-# Worked examples for the analytical sections (CD.7).
-#
-# Each entry renders under a "**Here's an example:**" line after the generic
-# advice, translating it into this run's data. Same placeholder rules as above.
-# Content-type labels that are classifier buckets rather than formats a person
-# could write. The section-5 example skips these when naming a format to write —
-# "write more 'other'" is not advice. Add a label here if the classifier grows a
-# new catch-all. Matched case-insensitively.
 # The Action column of report Section 0 — one label per keyword verdict. The
 # keys are fixed (the code decides which applies and sorts them pursue first,
 # off_topic last); the words are yours. A missing label prints its key.
@@ -112,6 +104,10 @@ keyword_actions:
   mismatched_intent: "⛔ Mismatched intent"
   off_topic: "🚫 Off-topic SERP"
 
+# Content-type labels that are classifier buckets rather than formats a person
+# could write. The section-5 example skips these when naming a format to write —
+# "write more 'other'" is not advice. Add a label here if the classifier grows a
+# new catch-all. Matched case-insensitively.
 unwritable_content_types:
   - other
   - unknown
@@ -122,6 +118,10 @@ unwritable_content_types:
   # page's own type was never read. Not a format anyone can be told to write.
   - not measured
 
+# Worked examples for the analytical sections (CD.7).
+#
+# Each entry renders under a "**Here's an example:**" line after the generic
+# advice, translating it into this run's data. Same placeholder rules as above.
 examples:
   # {entity} dominant entity type, {pct} its share, {keyword} the top keyword.
   entity_dominance: >-

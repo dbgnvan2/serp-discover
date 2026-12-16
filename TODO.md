@@ -2,6 +2,10 @@
 
 Deferred and adjacent items surfaced during work, with enough context to act later.
 
+## Finish chunk 3 (2026-12-16) — review finding not fixed
+
+- **`EntityClassifier()` reads `domain_overrides.yml` relative to the working directory** (`brief_data_extraction.py`, `citation_table.py` build it with no path), so run from another directory every override is dropped without a warning — `amazon.ca`, now pinned only there, would classify as `N/A`. Fix: resolve the default against the repo root.
+
 ## Finish chunk 2 (FN.11, 2026-12-16) — review finding not fixed
 
 - **The enricher's host check sees only canonical address literals.** `url_enricher.refusal_reason` refuses `127.0.0.1` but not `2130706433`, `0x7f000001` or `127.1`, does not resolve names, and redirects (HEAD `allow_redirects=True`, GET default) are not re-checked, so a public URL that redirects to a private address is fetched. Inputs are Google results, so exposure is low. Fix: resolve and check every address; follow redirects by hand, checking each `Location`.

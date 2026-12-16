@@ -10,6 +10,7 @@ Tests: tests/test_config_manager_save.py
 
 import copy
 import json
+import logging
 import os
 import subprocess
 import tempfile
@@ -177,12 +178,18 @@ def cross_file_problems(tabs, dirty):
 
     Each file is taken from its tab, edits included; a file with no tab is read
     from disk beside the others, so a missing tab is never checked as empty.
+    When one of the five cannot be read the check is skipped with a warning:
+    refusing would block every edit to the other four over a file the edit
+    never touched, and the unreadable file is already reported (cold review).
     """
     from config_validators import validate_cross_file_constraints
     if not any(t.file_name in CROSS_FILE_ARGS for t in dirty):
         return []
+    if any(t.file_name in CROSS_FILE_ARGS and t.load_error for t in tabs):
+        logging.warning("Cross-file check skipped: a config file did not load.")
+        return []
     data = {CROSS_FILE_ARGS[t.file_name]: t.get_edited_data()
-            for t in tabs if t.file_name in CROSS_FILE_ARGS and not t.load_error}
+            for t in tabs if t.file_name in CROSS_FILE_ARGS}
     folder = os.path.dirname(dirty[0].file_path)
     for name, arg in CROSS_FILE_ARGS.items():
         if arg in data:
@@ -191,7 +198,8 @@ def cross_file_problems(tabs, dirty):
             with open(os.path.join(folder, name), encoding="utf-8") as f:
                 data[arg] = json.load(f) if name.endswith(".json") else yaml.safe_load(f)
         except (OSError, ValueError, yaml.YAMLError) as exc:
-            return [f"{name} could not be read for the cross-file check: {exc}"]
+            logging.warning("Cross-file check skipped: %s could not be read: %s", name, exc)
+            return []
     _ok, errors, _warnings = validate_cross_file_constraints(**data)
     return [f"cross-file check: {e}" for e in errors]
 
