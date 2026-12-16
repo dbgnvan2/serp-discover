@@ -1,6 +1,6 @@
 # Finishing serp-discover — spec and plan v1
 
-Drafted 2026-12-16. Status: awaiting approval. Spec IDs: `FN.x`.
+Drafted and approved 2026-12-16. Spec IDs: `FN.x`. Open work is tracked in `TODO.md`.
 
 ## What "finished" means here
 
@@ -47,13 +47,13 @@ separate decision (see "Out of scope").
 | FN.1 (M11) | `strategic_flags.content_priorities` is written to `market_analysis_*.json`, so the GUI's "AI query alternatives" and priority mode act on real data. | `tests/test_finish_chunk1.py::test_content_priorities_in_analysis_json` |
 | FN.2 (M6) | Brief validation counts the keyword sections it found; a keyword whose section is missing is a reported failure, not a skipped check. | `…::test_missing_keyword_section_is_reported` |
 | FN.3 (M12) | "Review Domain Overrides" and the two sibling actions use the topic selected in the GUI, not the last run's. | `…::test_domain_review_uses_selected_topic` (source/logic test, no window) |
-| FN.4 (M9) | The audit's per-keyword loop survives one keyword's exception (logged, counted "N of M failed", others kept); the AI probe saves each engine's rows as it finishes. | `…::test_one_keyword_failure_keeps_the_rest`, `…::test_probe_saves_per_engine` |
+| FN.4 (M9) | The audit's per-keyword loop survives one keyword's exception (logged, counted "N of M failed", others kept); the AI probe saves each engine's rows as it finishes. | `tests/test_pipeline_exit_codes.py::test_one_keyword_failure_keeps_the_rest`, `…::test_probe_saves_per_engine` |
 | FN.5 | An unmeasured intent is blank in the Overview sheet, not the string `"null"`. | `…::test_overview_unmeasured_intent_is_blank` |
 | FN.6 | Moz "quota spent" (HTTP 403) and "never called" are two states in the brief data. | `…::test_moz_quota_spent_is_not_not_fetched` |
 | FN.7 | A failed `keyword_profiles` build makes the run exit non-zero. | `…::test_profile_build_failure_exits_nonzero` |
 | FN.8 | A pivot whose Maps check did not run reads "not checked", not "not in local pack". | `…::test_local_pack_not_checked_state` |
 | FN.9 | Keywords left out of rank deltas carry a "not comparable" stability the brief prompt defines, and the "N of M not compared" note reaches the report. | `…::test_rank_delta_exclusion_reported` |
-| FN.10 | `generate_insight_report` reads `config.yml` once per report, not per keyword. | `…::test_config_read_once` |
+| FN.10 | `generate_insight_report` reads `config.yml` once per report, not per keyword. | Fixed earlier in Y11 (`0d78725`): `tests/test_y11_a_rollback_is_not_the_diagnosis.py::TestTheReportReadsTheConfigOnce` |
 
 ### Chunk 2 — External calls hardened (Full tier)
 
