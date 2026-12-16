@@ -181,3 +181,26 @@ def test_run_pipeline_runs_every_step_when_outputs_exist(tmp_path, monkeypatch, 
 ])
 def test_exit_label(script, code, label):
     assert ps.exit_label(script, code) == label
+
+
+def test_one_keyword_failure_keeps_the_rest(audit, tmp_path, monkeypatch, capsys, caplog):
+    """FN.4 (review 2026-11-14 M9): an exception on one keyword does not end the run.
+
+    It is logged with its traceback, counted as failed with its reason, and the
+    next keyword is still fetched.
+    """
+    calls = []
+
+    def flaky(keyword, run_id):
+        calls.append(keyword)
+        if keyword == "alpha":
+            raise KeyError("organic_results")
+        return {}, {}, {"run_id": run_id}
+
+    monkeypatch.setattr(audit, "fetch_serp_data", flaky)
+
+    assert audit.main() == ps.EXIT_FAILED          # beta returned nothing either
+    assert calls == ["alpha", "beta"]
+    assert "Fetched 0 of 2 queries" in capsys.readouterr().out
+    assert any("Query 'alpha' (base) failed while being processed" in r.message
+               and r.exc_info for r in caplog.records)

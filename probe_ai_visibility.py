@@ -1080,8 +1080,14 @@ def engine_call_counts(rows: list[dict], engines: list[str],
 def run_engine_probes(probes: dict, questions: list[dict], geo_context: str,
                       client_name_patterns: list[str], client_domain: str,
                       competitor_domains: list[str], run_ts: str,
-                      negative_terms: list[str] | None = None) -> list[dict]:
+                      negative_terms: list[str] | None = None,
+                      on_engine_done=None) -> list[dict]:
     """Ask every question on every engine; returns flat result rows.
+
+    ``on_engine_done(engine, rows)`` is called with each engine's rows as soon
+    as that engine finishes, so ``main`` stores them then: a crash or a stop
+    during a later engine no longer loses answers already paid for
+    (finish_spec_v1.md#FN.4, review 2026-11-14 M9).
 
     A call that raises, or returns neither text nor sources, is recorded with
     ``status: "failed"`` and no mention/cite verdict (D-C-11). It used to be
@@ -1090,6 +1096,7 @@ def run_engine_probes(probes: dict, questions: list[dict], geo_context: str,
     """
     rows: list[dict] = []
     for engine, probe in probes.items():
+        engine_start = len(rows)
         for index, item in enumerate(questions, start=1):
             question = item["query"]
             full_question = f"{geo_context} {question}".strip() if geo_context else question
@@ -1153,6 +1160,8 @@ def run_engine_probes(probes: dict, questions: list[dict], geo_context: str,
                 "answer_text": answer.get("answer_text") or "",
                 "source_urls": answer.get("source_urls") or [],
             })
+        if on_engine_done is not None:
+            on_engine_done(engine, rows[engine_start:])
     return rows
 
 
@@ -1964,18 +1973,22 @@ def main(argv: list[str] | None = None) -> int:
         "geo_context", f"I'm in {analysis_cfg.get('location', 'North Vancouver, BC')}.")
 
     run_ts = datetime.now(_UTC).isoformat()
+    def _save_engine(engine, engine_rows):
+        # FN.4: each engine's rows are stored when that engine finishes.
+        if engine_rows:
+            save_probe_rows(
+                db_path, engine_rows,
+                store_raw_answer=bool(av_config.get("store_raw_answer", False)),
+                raw_answer_max_chars=av_config.get(
+                    "raw_answer_max_chars", DEFAULT_RAW_ANSWER_MAX_CHARS),
+            )
+            print(f"  Saved {len(engine_rows)} {engine} row(s).")
+
     rows = run_engine_probes(
         probes, questions, geo_context,
         client_name_patterns, client_domain, competitor_domains, run_ts,
-        negative_terms=av_config.get("negative_terms") or [])
-
-    if rows:
-        save_probe_rows(
-            db_path, rows,
-            store_raw_answer=bool(av_config.get("store_raw_answer", False)),
-            raw_answer_max_chars=av_config.get(
-                "raw_answer_max_chars", DEFAULT_RAW_ANSWER_MAX_CHARS),
-        )
+        negative_terms=av_config.get("negative_terms") or [],
+        on_engine_done=_save_engine)
     history_runs = int(av_config.get("history_runs", DEFAULT_HISTORY_RUNS))
     trends = {
         engine: get_engine_trend(db_path, engine, limit=history_runs)

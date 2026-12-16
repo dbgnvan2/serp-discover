@@ -34,6 +34,9 @@ from classifiers import classify_url_from_patterns, EntityClassifier
 from play_routing import compute_recommended_play, load_play_routing
 import feasibility as feasibility_module
 
+#: metrics.NOT_COMPARABLE, repeated so this module does not import pandas.
+NOT_COMPARABLE = "not comparable"
+
 
 def progress(message):
     print(message, flush=True)
@@ -401,6 +404,7 @@ def _compute_strategic_flags(
         total_results = profile.get("total_results", total_results_by_kw.get(kw, 0))
         client_rank = profile.get("client_rank")
         client_delta = profile.get("client_rank_delta")
+        not_comparable = profile.get("client_rank_stability") == "not_comparable"
         client_visible = profile.get("client_visible", False)
         entity_dominant = profile.get("entity_dominant_type")
         entity_label = profile.get("entity_label")
@@ -415,6 +419,8 @@ def _compute_strategic_flags(
             )
         elif client_visible:
             trend_text = (
+                "not comparable (the previous run searched different text)"
+                if not_comparable else
                 "stable" if client_delta == 0 else
                 "new (no history)" if client_delta is None else
                 "improving"
@@ -525,7 +531,8 @@ def _compute_strategic_flags(
             "demand_basis": demand_basis,
             "client_rank": client_rank,
             "client_trend": (
-                "declining" if client_delta is not None and client_delta < 0
+                "not_comparable" if not_comparable
+                else "declining" if client_delta is not None and client_delta < 0
                 else "improving" if client_delta is not None and client_delta > 0
                 else "stable" if client_delta == 0
                 else "new" if client_visible
@@ -1725,7 +1732,9 @@ def extract_analysis_data_from_json(
 
         if client_domain_lower and client_domain_lower in link.lower():
             delta_raw = row.get("Rank_Delta")
-            delta = None if delta_raw in (None, "", "N/A") else _safe_int(delta_raw, 0)
+            not_comparable = delta_raw == NOT_COMPARABLE
+            delta = (None if not_comparable or delta_raw in (None, "", "N/A")
+                     else _safe_int(delta_raw, 0))
             client_organic.append({
                 "source_keyword": source_kw,
                 "query_label": label,
@@ -1733,7 +1742,10 @@ def extract_analysis_data_from_json(
                 "title": title,
                 "link": link,
                 "rank_delta": delta,
+                # FN.9: the two runs sent different search text, so the
+                # rank was measured but cannot be compared; not "new".
                 "stability": (
+                    "not_comparable" if not_comparable else
                     "new" if delta is None else
                     "stable" if delta == 0 else
                     "improving" if delta > 0 else
@@ -1742,7 +1754,7 @@ def extract_analysis_data_from_json(
             })
 
         delta_raw = row.get("Rank_Delta")
-        if delta_raw not in (None, "", "N/A"):
+        if delta_raw not in (None, "", "N/A", NOT_COMPARABLE):
             delta = _safe_int(delta_raw, 0)
             if delta != 0:
                 rank_deltas.append({
@@ -2202,6 +2214,7 @@ def extract_analysis_data_from_json(
             "client_visible": bool(kw_client_org or kw_client_aio or local_summary.get("client_present")),
             "client_rank": kw_client_org[0]["rank"] if kw_client_org else None,
             "client_rank_delta": kw_client_org[0]["rank_delta"] if kw_client_org else None,
+            "client_rank_stability": kw_client_org[0]["stability"] if kw_client_org else None,
             "client_aio_cited": bool(kw_client_aio),
             "serp_intent": serp_intent,
             "title_patterns": title_patterns,
@@ -2371,6 +2384,32 @@ def extract_analysis_data_from_json(
 
 
 
+def attach_derived_blocks(data, config, client_domain=None):
+    """Write ``keyword_profiles`` and ``strategic_flags`` into ``data``.
+
+    Spec: finish_spec_v1.md#FN.1 (review 2026-11-14 M11), #FN.7
+
+    Both writers of an analysis JSON (``serp_audit`` and
+    ``refresh_analysis_outputs``) call this, so the two blocks are always
+    built from one extraction and never drift. ``strategic_flags`` was
+    computed only inside the brief step, while three readers looked for its
+    ``content_priorities`` in the JSON and found nothing.
+
+    Returns the names of the blocks that could not be built (both on an
+    exception, with any stale copy removed); the caller reports them.
+    """
+    try:
+        extracted = _extract_for_profiles(data, config, client_domain)
+    except Exception as exc:
+        logging.warning(f"keyword_profiles / strategic_flags build failed: {exc}")
+        data.pop("keyword_profiles", None)
+        data.pop("strategic_flags", None)
+        return ["keyword_profiles", "strategic_flags"]
+    data["keyword_profiles"] = extracted.get("keyword_profiles", {}) or {}
+    data["strategic_flags"] = extracted.get("strategic_flags", {}) or {}
+    return []
+
+
 def build_keyword_profiles(data, config, client_domain=None):
     """The ``keyword_profiles`` block for one analysis JSON.
 
@@ -2382,6 +2421,12 @@ def build_keyword_profiles(data, config, client_domain=None):
     own kwargs is how a rebuild came to be built from different settings than
     the run it was rebuilding.
     """
+    return _extract_for_profiles(data, config, client_domain).get(
+        "keyword_profiles", {}) or {}
+
+
+def _extract_for_profiles(data, config, client_domain=None):
+    """One extraction with the run's settings, shared by both builders above."""
     cfg = config or {}
     report_cfg = cfg.get("analysis_report", {}) or {}
     if client_domain is None:
@@ -2401,4 +2446,4 @@ def build_keyword_profiles(data, config, client_domain=None):
         results_requested_default=(cfg.get("serpapi", {}) or {}).get("num"),
         title_pattern_thresholds=_title_thresholds(cfg),
     )
-    return extracted.get("keyword_profiles", {}) or {}
+    return extracted

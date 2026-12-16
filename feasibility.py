@@ -1111,15 +1111,30 @@ def pivot_neighbourhoods(neighborhoods, location) -> list:
     return [nb for nb in (neighborhoods or []) if str(nb).strip().lower() != home]
 
 
+def local_pack_presence(raw, pack_rows, client_domain):
+    """Whether the client is in a pivot keyword's local pack, or ``None``.
+
+    Spec: finish_spec_v1.md#FN.8. ``None`` means nothing was checked: the
+    SERP carried no pack and Maps was not fetched (``app.always_fetch_maps:
+    false``) or failed. It was ``False``, which the report prints as "not in
+    local pack", a finding the run never made (P1).
+    """
+    if not pack_rows and not (raw or {}).get("google_maps"):
+        return None
+    return any(client_domain and client_domain in (place.get("Website") or "")
+               for place in pack_rows)
+
+
 def local_pack_phrase(pack) -> str:
     """Whether the client sat in the pivot keyword's local pack, honestly (B.2).
 
-    ``None`` means the validation fetch failed, so nothing was measured; it is
+    ``None`` means nothing was checked (the fetch failed, or Maps was not
+    fetched and the SERP carried no pack); it is
     never shown as "not in local pack". ``0`` is measured and absent.
     """
     words = (load_messages().get("pivot_cell") or {}).get("local_pack") or {}
     if pack is None:
-        return words.get("not_measured") or " — local pack not measured (validation fetch failed)"
+        return words.get("not_measured") or " — local pack not checked (the fetch failed, or Maps was not fetched)"
     if pack:
         return words.get("present") or " ✓ in local pack"
     return words.get("absent") or " ✗ not in local pack"

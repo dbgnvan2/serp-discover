@@ -601,6 +601,21 @@ def validate_llm_report(report_text, extracted_data):
                 f"Report contradicts keyword_profiles.entity_label for '{keyword}': {entity_label} should be described as a plurality, not dominant."
             )
 
+    # FN.2 (review 2026-11-14 M6): the per-keyword checks below read each
+    # keyword's `**keyword (label)**` block and skipped a keyword whose block
+    # was not there, so a brief that dropped or renamed a heading passed checks
+    # that never ran. The gap is counted and blocks (one corrective retry).
+    _no_section = [
+        kw for kw in keyword_profiles
+        if not re.search(_KEYWORD_SECTION_RE.format(kw=re.escape(kw)),
+                         report_text, flags=re.IGNORECASE | re.DOTALL)]
+    if _no_section:
+        issues.append(
+            f"Report has no keyword block headed '**<keyword> (<label>)**' for "
+            f"{len(_no_section)} of {len(keyword_profiles)} keywords "
+            f"({', '.join(_no_section)}), so their per-keyword checks could not "
+            f"run. Give every keyword its own block with that heading.")
+
     # ── Spec v2 Gap 1: SERP intent verdict contradiction (HARD-FAIL) ─────────
     # ── Spec v2 Gap 2: title_patterns.dominant_pattern contradiction (SOFT) ──
     # Strong-claim phrases per intent. We only flag when the report makes an

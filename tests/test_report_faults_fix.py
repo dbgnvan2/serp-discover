@@ -71,7 +71,7 @@ class TestRF3RefusedPivotCell:
             row, {"Client_In_Local_Pack": 0, "feasibility_status": "Moderate Feasibility"})
         assert cell.startswith("**couples therapy Lonsdale**")
         assert "not in local pack" in cell
-        assert "not measured" in feasibility.pivot_cell(
+        assert "not checked" in feasibility.pivot_cell(
             row, {"Client_In_Local_Pack": None, "feasibility_status": ""})
 
 

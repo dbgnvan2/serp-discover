@@ -229,7 +229,7 @@ pivot_cell:
   local_pack:
     present: " ✓ in local pack"
     absent: " ✗ not in local pack"
-    not_measured: " — local pack not measured (validation fetch failed)"
+    not_measured: " — local pack not checked (the fetch failed, or Maps was not fetched)"
 
 # The sentence in report section 1 ("Why this one") that says which side of
 # the Domain Authority comparison the client is on. {against} is the measured

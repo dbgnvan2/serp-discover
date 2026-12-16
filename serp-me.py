@@ -1282,8 +1282,38 @@ class SerpLauncherApp:
             self.balanced_mode_chk.state(["!disabled"])
             self.deep_research_mode_chk.state(["!disabled"])
 
-    def open_domain_override_review(self):
+    def _selected_analysis_paths(self):
+        """The analysis files of the keyword file selected in this window.
+
+        Spec: finish_spec_v1.md#FN.3 (review 2026-11-14 M12)
+
+        The domain-override review used the last run's paths from config.yml,
+        so with two topics on disk it could review and then rewrite the other
+        topic's JSON and workbook. It now resolves the selected file's newest
+        outputs the same way the run steps do. Raises ``ValueError`` with a
+        message for the user when there is nothing to review.
+        """
         paths = load_config_paths()
+        keyword_file = self._selected_keyword_path()
+        if not keyword_file:
+            raise ValueError("Select a keyword file first.")
+        _slug, json_path, xlsx_path, _md = self.resolve_existing_analysis_outputs(
+            keyword_file, self.derive_topic_slug(keyword_file))
+        if not json_path:
+            raise ValueError(
+                f"No market_analysis JSON found for {os.path.basename(keyword_file)}. "
+                "Run the pipeline for it first.")
+        paths["json"] = os.path.abspath(json_path)
+        paths["xlsx"] = os.path.abspath(xlsx_path or json_path[:-len(".json")] + ".xlsx")
+        self.domain_review_paths = paths
+        return paths
+
+    def open_domain_override_review(self):
+        try:
+            paths = self._selected_analysis_paths()
+        except ValueError as exc:
+            messagebox.showinfo("Domain Override Review", str(exc))
+            return
         json_path = os.path.join(os.getcwd(), paths["json"])
         overrides_path = os.path.join(os.getcwd(), paths["overrides"])
         started_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -1327,7 +1357,11 @@ class SerpLauncherApp:
             messagebox.showerror("Domain Override Review", str(exc))
 
     def open_domain_override_review_after_pipeline(self):
-        paths = load_config_paths()
+        try:
+            paths = self._selected_analysis_paths()
+        except ValueError as exc:
+            self.log(f"Unable to auto-open domain review after pipeline: {exc}\n")
+            return
         json_path = os.path.join(os.getcwd(), paths["json"])
         overrides_path = os.path.join(os.getcwd(), paths["overrides"])
         try:
@@ -1807,7 +1841,8 @@ class SerpLauncherApp:
 
         refresh_result = None
         if resp:
-            paths = load_config_paths()
+            # FN.3: refresh the files the review was opened on, not the last run's.
+            paths = getattr(self, "domain_review_paths", None) or self._selected_analysis_paths()
             refresh_result = refresh_analysis_outputs(
                 json_path=os.path.join(os.getcwd(), paths["json"]),
                 xlsx_path=os.path.join(os.getcwd(), paths["xlsx"]),

@@ -544,3 +544,13 @@ def compute_serp_intent(
             "local_pack_member_count": local_pack_member_count,
         },
     }
+
+
+def intent_cell(primary_intent):
+    """The workbook cell for a keyword's primary intent.
+
+    Spec: finish_spec_v1.md#FN.5. An intent with no verdict is a blank cell.
+    It was the string ``"null"``, which a reader (and a filter) takes for a
+    value.
+    """
+    return "" if primary_intent is None else str(primary_intent)

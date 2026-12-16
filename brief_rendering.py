@@ -514,7 +514,11 @@ def _fetch_moz_keyword_metrics(data, config):
         return MozKeywordClient.from_config(config).fetch(keywords)
     except Exception as exc:  # never let an optional signal abort the brief
         progress(f"      Moz keyword metrics unavailable: {exc}")
-        return {}
+        # FN.6: the fetch was attempted, so each keyword says it failed.
+        # Returning {} made every keyword read "not_fetched", the word for
+        # "Moz is switched off".
+        from moz_keywords import absent, STATUS_ERROR
+        return {kw: absent(STATUS_ERROR, f"Moz fetch failed: {exc}") for kw in keywords}
 
 
 def _moz_intent_mapping(config):
@@ -551,7 +555,8 @@ def _fetch_moz_intent(data, config):
         return MozIntentClient.from_config(config).fetch(keywords)
     except Exception as exc:  # never let an optional signal abort the brief
         progress(f"      Moz search intent unavailable: {exc}")
-        return {}
+        from moz_keywords import absent, STATUS_ERROR  # FN.6, as above
+        return {kw: absent(STATUS_ERROR, f"Moz fetch failed: {exc}") for kw in keywords}
 
 
 def resolve_report_llm(config, args):

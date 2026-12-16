@@ -45,6 +45,7 @@ import db_connect
 from moz_keywords import (
     NO_RECORD_CODE,
     NO_RECORD_STATUS,
+    quota_spent,
     STATUS_ERROR,
     STATUS_NO_RECORD,
     STATUS_OK,
@@ -634,6 +635,10 @@ class MozCompetitorClient:
             if exc.status == NO_RECORD_STATUS or exc.code == NO_RECORD_CODE:
                 logger.info("Moz has no %s data for %r", method, domain)
                 return None, STATUS_NO_RECORD
+            if quota_spent(exc):  # FN.6: a spent quota is not an outage
+                logger.warning("Moz %s refused for %r: monthly row quota spent",
+                               method, domain)
+                return None, STATUS_SKIPPED_QUOTA
             logger.warning("Moz %s failed for %r: %s", method, domain, exc)
             return None, STATUS_ERROR
         except RuntimeError as exc:

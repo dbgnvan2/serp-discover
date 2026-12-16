@@ -150,7 +150,9 @@ CLIENT POSITION (primary data source for Section 3):
   - summary: total counts, visible/invisible keyword lists,
     has_declining_positions, worst_delta
   Use the stability field directly. "new" = no prior data, NOT
-  stable. "declining" = measured drop, requires defensive action.
+  stable. "not_comparable" = the previous run searched different text,
+  so no movement can be stated; NOT new and NOT stable. "declining" =
+  measured drop, requires defensive action.
 
 STRATEGIC FLAGS (primary data source for Section 7 priorities):
 - strategic_flags: deterministic prioritization computed from
@@ -367,8 +369,9 @@ is acceptable.
 
 RULE 6: STABILITY LABELS ARE FINAL.
 Use client_position stability labels exactly: new, stable,
-improving, declining. Do not reinterpret. "new" means unmeasured,
-not stable. "declining" means act defensively.
+improving, declining, not_comparable. Do not reinterpret. "new" means
+unmeasured, not stable. "not_comparable" means the earlier run searched
+different text: state no movement for it. "declining" means act defensively.
 
 RULE 7: STRATEGIC FLAGS ARE BINDING.
 Section 7 must follow strategic_flags.content_priorities ordering.

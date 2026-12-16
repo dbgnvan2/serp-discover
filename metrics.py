@@ -334,7 +334,45 @@ def get_entity_dominance(run_id):
         return {"status": "error", "msg": f"dominance query failed: {e}"}
 
 
-def get_rank_deltas(current_run_id, with_reason=False):
+#: The ``Rank_Delta`` cell of a keyword whose two runs sent different search
+#: text (finish_spec_v1.md#FN.9). Not a number and not "no prior data".
+NOT_COMPARABLE = "not comparable"
+
+
+def apply_rank_deltas(organic_rows, run_id):
+    """Write ``Rank_Delta`` onto this run's organic rows; return lines to print.
+
+    A keyword whose search text changed since the baseline is marked
+    ``NOT_COMPARABLE`` rather than left blank, so the brief does not read it
+    as "new" (finish_spec_v1.md#FN.9). An empty result names its reason: "no
+    history" was printed over a database with thousands of rows whose runs
+    simply were not comparable (P2).
+    """
+    deltas, reason, not_compared = get_rank_deltas(run_id, with_excluded=True)
+    lines = []
+
+    def _kw(item):
+        return item.get("Source_Keyword") or item.get("Root_Keyword")
+    if not_compared:
+        excluded = set(not_compared)
+        for item in organic_rows:
+            if _kw(item) in excluded:
+                item["Rank_Delta"] = NOT_COMPARABLE
+        lines.append(f"Rank comparison: {reason}")
+    if deltas:
+        count = 0
+        for item in organic_rows:
+            key = (_kw(item), item.get("Link"))
+            if key in deltas:
+                item["Rank_Delta"] = int(deltas[key])
+                count += 1
+        lines.append(f"Updated {count} rows with rank changes.")
+    elif not not_compared:
+        lines.append(f"No rank comparison: {reason}")
+    return lines
+
+
+def get_rank_deltas(current_run_id, with_reason=False, with_excluded=False):
     """
     Returns a dictionary of {(keyword, url): rank_delta} for the current run
     compared to the previous one.
@@ -344,8 +382,18 @@ def get_rank_deltas(current_run_id, with_reason=False):
     things — no runs, no completed baseline, no label-A rows — and the caller
     printed "No historical data for rank comparison yet" over a database
     holding thousands of rows (P2).
+
+    With ``with_excluded=True`` returns ``(deltas, reason, not_compared)``:
+    the keywords left out because their search text changed, and *reason* is
+    the note saying so even when other keywords were compared. That note was
+    only logged, and the brief then read those keywords as "new"
+    (finish_spec_v1.md#FN.9).
     """
+    not_compared = []
+
     def _out(deltas, reason=""):
+        if with_excluded:
+            return deltas, reason, not_compared
         return (deltas, reason) if with_reason else deltas
 
     if not os.path.exists(_db_path()):
@@ -402,9 +450,11 @@ def get_rank_deltas(current_run_id, with_reason=False):
         prev_df['rank'] = pd.to_numeric(prev_df['rank'], errors='coerce')
         curr_df = curr_df.dropna(subset=['rank'])
         prev_df = prev_df.dropna(subset=['rank'])
+        _before = set(curr_df["keyword_text"])
         curr_df, prev_df, search_note = same_search_only(curr_df, prev_df)
         if search_note:
-            logging.info("Rank deltas: %s", search_note)
+            logging.warning("Rank deltas: %s", search_note)
+            not_compared.extend(sorted(_before - set(curr_df["keyword_text"])))
             if curr_df.empty:
                 return _out({}, search_note)
 
@@ -422,7 +472,7 @@ def get_rank_deltas(current_run_id, with_reason=False):
         return _out({
             (row['keyword_text'], row['url']): row['rank_delta']
             for _, row in merged.dropna(subset=['rank_delta']).iterrows()
-        })
+        }, search_note or "")
 
     except Exception as e:
         logging.error(f"Error getting rank deltas: {e}")

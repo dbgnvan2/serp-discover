@@ -208,10 +208,13 @@ def rebuild_keyword_profiles(data, config):
     the AIO citation analysis with them.
     """
     before = data.get("keyword_profiles") or {}
-    profiles = brief_data_extraction.build_keyword_profiles(data, config)
+    # FN.1: `strategic_flags` is rebuilt with the profiles, from the same rows.
+    failed = brief_data_extraction.attach_derived_blocks(data, config)
+    if failed:
+        raise RuntimeError(f"could not build {', '.join(failed)}")
+    profiles = data["keyword_profiles"]
     changed = sum(1 for k, v in profiles.items() if before.get(k) != v)
     changed += sum(1 for k in before if k not in profiles)
-    data["keyword_profiles"] = profiles
     return len(profiles), changed
 
 

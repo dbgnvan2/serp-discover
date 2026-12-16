@@ -56,6 +56,7 @@ except ImportError:
 
 import enrichment
 import feasibility as feasibility_module
+import intent_verdict
 import serp_pagination
 from serp_pagination import (
     _merge_google_pages, _merge_maps_pages, _parse_start_from_pagination)
@@ -1447,246 +1448,262 @@ def _run(run_id):
     print(f"--- BRIDGE STRATEGY: Mapping Symptoms -> Systems ---")
 
     for i, (keyword, source_keyword, query_label) in enumerate(query_jobs):
-        print(f"\n{'='*60}")
-        print(
-            f"[{i+1}/{len(query_jobs)}] Analyzing ({query_label}) source='{source_keyword}' query='{keyword}'"
-        )
-        print(f"{'='*60}\n")
+        # FN.4 (M9): one keyword's exception rolls back its rows and is counted
+        # as failed; the run continues and ends partial.
+        _buckets = (all_metrics, all_organic, all_paa, all_expansion, all_competitors,
+                    all_local_pack, all_ai_citations, all_serp_modules, all_rich_features,
+                    all_parsing_warnings, all_aio_logs, all_autocomplete,
+                    pending_feasibility, failed_queries)
+        _sizes = [len(b) for b in _buckets]
+        try:
+            print(f"\n{'='*60}")
+            print(
+                f"[{i+1}/{len(query_jobs)}] Analyzing ({query_label}) source='{source_keyword}' query='{keyword}'"
+            )
+            print(f"{'='*60}\n")
 
-        raw_data_dict, aio_log, query_metadata = fetch_serp_data(
-            keyword, run_id)
-        aio_log["Source_Keyword"] = source_keyword
-        aio_log["Query_Label"] = query_label
-        aio_log["Executed_Query"] = keyword
-        aio_log["Sent_Query"] = query_metadata.get("sent_query")
-        all_aio_logs.append(aio_log)
+            raw_data_dict, aio_log, query_metadata = fetch_serp_data(
+                keyword, run_id)
+            aio_log["Source_Keyword"] = source_keyword
+            aio_log["Query_Label"] = query_label
+            aio_log["Executed_Query"] = keyword
+            aio_log["Sent_Query"] = query_metadata.get("sent_query")
+            all_aio_logs.append(aio_log)
 
-        if not raw_data_dict:
+            if not raw_data_dict:
+                failed_queries.append({
+                    "query": keyword, "source_keyword": source_keyword,
+                    # The outcome the fetch reported, not one word for all six:
+                    # a resumed run re-pays a call per keyword, so "a fault in
+                    # this tool" and "the host never answered" are different
+                    # facts to the person deciding whether to resume (P2/P9).
+                    "reason": serp_fetch.status_text(
+                        query_metadata.get("fetch_status")
+                        or serp_fetch.STATUS_TRANSPORT_FAILED)})
+            if raw_data_dict:
+                m, o, p, e, c, lp, ac, sm, rf, pw = parse_data(
+                    keyword, raw_data_dict, query_metadata)
+                if not m:
+                    failed_queries.append({"query": keyword, "source_keyword": source_keyword,
+                                           "reason": "SERP data could not be parsed"})
+
+                # Tag PAA questions with Bowen/medical intent
+                for row in p:
+                    intent = intent_classifier.classify_paa(row.get("Question", ""))
+                    row["Intent_Tag"] = intent["intent"]
+                    row["Intent_Confidence"] = intent["confidence"]
+
+                if m:  # Only append if parsing was successful
+                    m["Source_Keyword"] = source_keyword
+                    m["Query_Label"] = query_label
+                    m["Executed_Query"] = keyword
+                    all_metrics.append(m)
+                    for rows, bucket in (
+                            (o, all_organic), (p, all_paa), (e, all_expansion),
+                            (c, all_competitors), (lp, all_local_pack), (ac, all_ai_citations),
+                            (sm, all_serp_modules), (rf, all_rich_features), (pw, all_parsing_warnings)):
+                        for row in rows:
+                            row["Source_Keyword"] = source_keyword
+                            row["Query_Label"] = query_label
+                            row["Executed_Query"] = keyword
+                        bucket.extend(rows)
+
+                    # --- ENRICHMENT LOOP ---
+                    if not ENRICHMENT_ENABLED:
+                        for item in o:
+                            enrichment.mark_unmeasured(item, enrichment.DISABLED)
+                    if ENRICHMENT_ENABLED:
+                        print(f"  - Enriching {len(o)} organic results...")
+                        # Update run params hash in storage now that we have it
+                        storage.save_run(run_id, query_metadata["params_hash"])
+
+                        fetch_outcomes = {}
+                        for item in o:
+                            url = item.get("Link")
+                            if not url or url == "N/A":
+                                enrichment.mark_unmeasured(
+                                    item, enrichment.NO_URL)
+                                continue
+
+                            # 1. Save basic SERP result to DB. One host form: the
+                            # hand-rolled netloc kept the port, the userinfo and
+                            # the www. prefix, so the value handed to the
+                            # classifier beside this row was not the canonical one
+                            # every other table uses (review chunk Y4; chunk Y1
+                            # routed eight sites through this and missed one).
+                            domain = normalize_domain(url)
+                            storage.save_serp_result(
+                                run_id, source_keyword, "organic", item.get("Rank"),
+                                item.get("Title"), url, domain, item.get("Snippet"),
+                                query_label=query_label, sent_query=query_metadata.get("sent_query"),
+                            )
+
+                            # 2. Fetch & Enrich URL (Limit to top 5 to save
+                            # time/bandwidth for now)
+                            try:
+                                rank_val = int(item.get("Rank", 99))
+                            except (ValueError, TypeError):
+                                rank_val = 99
+
+                            # Classify every domain even when we skip HTML
+                            # fetching for lower ranks. This avoids treating
+                            # "not enriched" as "unclassified" downstream.
+                            e_type, e_conf, e_ev = entity_classifier.classify(
+                                domain, None)
+                            item['Entity_Type'] = e_type
+                            storage.save_domain_features(domain, e_type)
+
+                            outcome = enrichment.enrich_row(
+                                item, url, rank_val, MAX_URLS_TO_ENRICH,
+                                enricher, content_classifier, entity_classifier,
+                                storage, domain=domain)
+                            fetch_outcomes[outcome] = fetch_outcomes.get(
+                                outcome, 0) + 1
+
+                        # P2 — "N of M pages blocked" reaches a reader, not only
+                        # the log. parsing_warnings is the project's channel for
+                        # what the run could not read.
+                        unread = enrichment.unread_fetch_count(fetch_outcomes)
+                        attempted = unread + fetch_outcomes.get(
+                            enrichment.ENRICHED, 0)
+                        if unread:
+                            all_parsing_warnings.append({
+                                "Root_Keyword": source_keyword,
+                                "Run_ID": run_id,
+                                "Created_At": query_metadata["created_at"],
+                                "Google_URL": query_metadata["google_url"],
+                                "Params_Hash": query_metadata["params_hash"],
+                                "Source_Keyword": source_keyword,
+                                "Query_Label": query_label,
+                                "Executed_Query": keyword,
+                                "Module": "url_enrichment",
+                                "Field": "Fetch_Status",
+                                "Message": enrichment.status_text(
+                                    "blocked_warning", blocked=unread,
+                                    attempted=attempted)})
+
+                    # --- MOZ DA + FEASIBILITY ---
+                    if FEASIBILITY_ENABLED and moz_client is not None:
+                        keyword_urls = feasibility_module.url_window(
+                            o, f"'{source_keyword}' feasibility", logging.warning)
+
+                        if keyword_urls.window:
+                            # Both sides of the gap off one provider's scale
+                            # (D-M-05), in one cached batch. A window whose every
+                            # position is unresolvable still gets a row, with
+                            # coverage 0 of N — skipping it dropped the keyword
+                            # out of the report with no record (P2).
+                            moz_results = {}
+                            if keyword_urls.urls:
+                                moz_results = moz_client.get_moz_metrics(
+                                    feasibility_module.with_client_url(
+                                        keyword_urls.urls, CLIENT_DA_URL))
+                                moz_client_mod.write_metrics(
+                                    o, moz_results, storage, ENRICHMENT_ENABLED)
+                            client_da, client_da_source = \
+                                feasibility_module.client_da_from_batch(
+                                    moz_results, CLIENT_DOMAIN, "moz",
+                                    FEASIBILITY_CLIENT_DA, None,
+                                    logging.info, logging.warning, CLIENT_DA_SOURCE_CFG)
+
+                            # Entity type per ranking URL for the non-directory
+                            # minimum (D6.1). The enrichment loop above classified
+                            # every domain, so this needs no second classifier
+                            # pass; "N/A" means the classifier could not tell and
+                            # stays unknown.
+                            entity_by_url = {}
+                            for _row in o:
+                                _u = _row.get("Link")
+                                _e = (_row.get("Entity_Type") or "").strip()
+                                if _u and _e and _e.upper() != "N/A":
+                                    entity_by_url.setdefault(_u, _e)
+
+                            # One definition of the input set, shared with
+                            # run_feasibility.py (D-C-19). `o` is in rank order
+                            # because the merged SERP rows are (D-C-01).
+                            competitor_das = feasibility_module.competitor_da_window(
+                                keyword_urls,
+                                lambda u: (moz_results.get(u) or {}).get("da"),
+                                client_domain=CLIENT_DOMAIN,
+                                # Every domain is classified above, HTML-enriched
+                                # or not, so the non-directory minimum (D6.1) is
+                                # available in the pipeline too. "N/A" is the
+                                # classifier saying it could not tell, which stays
+                                # unknown rather than counting as a competitor.
+                                entity_for_url=lambda u: entity_by_url.get(u),
+                            )
+                            # Label-A only: an AI-alternative query (A.1/A.2) is a
+                            # different SERP, and its feasibility row used to
+                            # overwrite the real keyword's verdict in the report
+                            # while the play router kept the A row (D-C-19).
+                            #
+                            # No gate on `competitor_das`: an empty set means no
+                            # competitor DA was measured, and compute_feasibility
+                            # reports that as "Not Measured". Skipping the row
+                            # instead dropped the keyword out of §5b and out of
+                            # keywords_with_feas with no record that it was ever
+                            # attempted (P2: surface, never silently drop).
+                            if query_label == "A":
+                                feas = feasibility_module.compute_feasibility(
+                                    client_da, competitor_das,
+                                    directory_types=DIRECTORY_ENTITY_TYPES,
+                                )
+                                # The figures are computed here, where the Moz
+                                # batch is in hand. The PIVOT decision is not: it
+                                # needs the measured SERP intent and entity
+                                # distribution, and `keyword_profiles` does not
+                                # exist until every keyword has been fetched. It
+                                # was decided here with neither, so the token
+                                # guess was the whole gate while the standalone
+                                # `run_feasibility.py` passed the verdict the
+                                # function documents as outranking it (Y6).
+                                # `pivot_pass` decides it after this loop.
+                                pending_feasibility.append({
+                                    "keyword": source_keyword,
+                                    "feas": feas,
+                                    "client_da_source": client_da_source,
+                                    # Gate the pivot on service intent —
+                                    # informational keywords get no neighbourhood
+                                    # variant (B.1.d). Still computed per keyword
+                                    # here; it is the fallback when no intent was
+                                    # measured.
+                                    "is_service_like": query_variants.is_service_like(
+                                        source_keyword, SERVICE_LIKE_TOKENS,
+                                        FEASIBILITY_LOCATION),
+                                })
+
+            # --- AUTOCOMPLETE ---
+            ac_data = fetch_autocomplete(keyword)
+            if ac_data and "suggestions" in ac_data:
+                for idx, s in enumerate(ac_data["suggestions"]):
+                    # Handle both dict and string formats
+                    val = s.get("value") if isinstance(s, dict) else s
+                    rel = s.get("relevance") if isinstance(s, dict) else None
+                    typ = s.get("type") if isinstance(s, dict) else None
+
+                    all_autocomplete.append({
+                        "Run_ID": run_id,
+                        "Source_Keyword": source_keyword,
+                        "Query_Label": query_label,
+                        "Executed_Query": keyword,
+                        "Rank": idx + 1,
+                        "Suggestion": val,
+                        "Relevance": rel,
+                        "Type": typ
+                    })
+
+                    if ENRICHMENT_ENABLED:
+                        storage.save_autocomplete_suggestion(
+                            run_id, source_keyword, val, idx + 1, rel, typ)
+
+        except Exception as exc:
+            for b, n in zip(_buckets, _sizes):
+                del b[n:]
+            logging.exception(f"Query '{keyword}' ({query_label}) failed while "
+                              f"being processed; its rows were dropped.")
             failed_queries.append({
                 "query": keyword, "source_keyword": source_keyword,
-                # The outcome the fetch reported, not one word for all six:
-                # a resumed run re-pays a call per keyword, so "a fault in
-                # this tool" and "the host never answered" are different
-                # facts to the person deciding whether to resume (P2/P9).
-                "reason": serp_fetch.status_text(
-                    query_metadata.get("fetch_status")
-                    or serp_fetch.STATUS_TRANSPORT_FAILED)})
-        if raw_data_dict:
-            m, o, p, e, c, lp, ac, sm, rf, pw = parse_data(
-                keyword, raw_data_dict, query_metadata)
-            if not m:
-                failed_queries.append({"query": keyword, "source_keyword": source_keyword,
-                                       "reason": "SERP data could not be parsed"})
-
-            # Tag PAA questions with Bowen/medical intent
-            for row in p:
-                intent = intent_classifier.classify_paa(row.get("Question", ""))
-                row["Intent_Tag"] = intent["intent"]
-                row["Intent_Confidence"] = intent["confidence"]
-
-            if m:  # Only append if parsing was successful
-                m["Source_Keyword"] = source_keyword
-                m["Query_Label"] = query_label
-                m["Executed_Query"] = keyword
-                all_metrics.append(m)
-                for rows, bucket in (
-                        (o, all_organic), (p, all_paa), (e, all_expansion),
-                        (c, all_competitors), (lp, all_local_pack), (ac, all_ai_citations),
-                        (sm, all_serp_modules), (rf, all_rich_features), (pw, all_parsing_warnings)):
-                    for row in rows:
-                        row["Source_Keyword"] = source_keyword
-                        row["Query_Label"] = query_label
-                        row["Executed_Query"] = keyword
-                    bucket.extend(rows)
-
-                # --- ENRICHMENT LOOP ---
-                if not ENRICHMENT_ENABLED:
-                    for item in o:
-                        enrichment.mark_unmeasured(item, enrichment.DISABLED)
-                if ENRICHMENT_ENABLED:
-                    print(f"  - Enriching {len(o)} organic results...")
-                    # Update run params hash in storage now that we have it
-                    storage.save_run(run_id, query_metadata["params_hash"])
-
-                    fetch_outcomes = {}
-                    for item in o:
-                        url = item.get("Link")
-                        if not url or url == "N/A":
-                            enrichment.mark_unmeasured(
-                                item, enrichment.NO_URL)
-                            continue
-
-                        # 1. Save basic SERP result to DB. One host form: the
-                        # hand-rolled netloc kept the port, the userinfo and
-                        # the www. prefix, so the value handed to the
-                        # classifier beside this row was not the canonical one
-                        # every other table uses (review chunk Y4; chunk Y1
-                        # routed eight sites through this and missed one).
-                        domain = normalize_domain(url)
-                        storage.save_serp_result(
-                            run_id, source_keyword, "organic", item.get("Rank"),
-                            item.get("Title"), url, domain, item.get("Snippet"),
-                            query_label=query_label, sent_query=query_metadata.get("sent_query"),
-                        )
-
-                        # 2. Fetch & Enrich URL (Limit to top 5 to save
-                        # time/bandwidth for now)
-                        try:
-                            rank_val = int(item.get("Rank", 99))
-                        except (ValueError, TypeError):
-                            rank_val = 99
-
-                        # Classify every domain even when we skip HTML
-                        # fetching for lower ranks. This avoids treating
-                        # "not enriched" as "unclassified" downstream.
-                        e_type, e_conf, e_ev = entity_classifier.classify(
-                            domain, None)
-                        item['Entity_Type'] = e_type
-                        storage.save_domain_features(domain, e_type)
-
-                        outcome = enrichment.enrich_row(
-                            item, url, rank_val, MAX_URLS_TO_ENRICH,
-                            enricher, content_classifier, entity_classifier,
-                            storage, domain=domain)
-                        fetch_outcomes[outcome] = fetch_outcomes.get(
-                            outcome, 0) + 1
-
-                    # P2 — "N of M pages blocked" reaches a reader, not only
-                    # the log. parsing_warnings is the project's channel for
-                    # what the run could not read.
-                    unread = enrichment.unread_fetch_count(fetch_outcomes)
-                    attempted = unread + fetch_outcomes.get(
-                        enrichment.ENRICHED, 0)
-                    if unread:
-                        all_parsing_warnings.append({
-                            "Root_Keyword": source_keyword,
-                            "Run_ID": run_id,
-                            "Created_At": query_metadata["created_at"],
-                            "Google_URL": query_metadata["google_url"],
-                            "Params_Hash": query_metadata["params_hash"],
-                            "Source_Keyword": source_keyword,
-                            "Query_Label": query_label,
-                            "Executed_Query": keyword,
-                            "Module": "url_enrichment",
-                            "Field": "Fetch_Status",
-                            "Message": enrichment.status_text(
-                                "blocked_warning", blocked=unread,
-                                attempted=attempted)})
-
-                # --- MOZ DA + FEASIBILITY ---
-                if FEASIBILITY_ENABLED and moz_client is not None:
-                    keyword_urls = feasibility_module.url_window(
-                        o, f"'{source_keyword}' feasibility", logging.warning)
-
-                    if keyword_urls.window:
-                        # Both sides of the gap off one provider's scale
-                        # (D-M-05), in one cached batch. A window whose every
-                        # position is unresolvable still gets a row, with
-                        # coverage 0 of N — skipping it dropped the keyword
-                        # out of the report with no record (P2).
-                        moz_results = {}
-                        if keyword_urls.urls:
-                            moz_results = moz_client.get_moz_metrics(
-                                feasibility_module.with_client_url(
-                                    keyword_urls.urls, CLIENT_DA_URL))
-                            moz_client_mod.write_metrics(
-                                o, moz_results, storage, ENRICHMENT_ENABLED)
-                        client_da, client_da_source = \
-                            feasibility_module.client_da_from_batch(
-                                moz_results, CLIENT_DOMAIN, "moz",
-                                FEASIBILITY_CLIENT_DA, None,
-                                logging.info, logging.warning, CLIENT_DA_SOURCE_CFG)
-
-                        # Entity type per ranking URL for the non-directory
-                        # minimum (D6.1). The enrichment loop above classified
-                        # every domain, so this needs no second classifier
-                        # pass; "N/A" means the classifier could not tell and
-                        # stays unknown.
-                        entity_by_url = {}
-                        for _row in o:
-                            _u = _row.get("Link")
-                            _e = (_row.get("Entity_Type") or "").strip()
-                            if _u and _e and _e.upper() != "N/A":
-                                entity_by_url.setdefault(_u, _e)
-
-                        # One definition of the input set, shared with
-                        # run_feasibility.py (D-C-19). `o` is in rank order
-                        # because the merged SERP rows are (D-C-01).
-                        competitor_das = feasibility_module.competitor_da_window(
-                            keyword_urls,
-                            lambda u: (moz_results.get(u) or {}).get("da"),
-                            client_domain=CLIENT_DOMAIN,
-                            # Every domain is classified above, HTML-enriched
-                            # or not, so the non-directory minimum (D6.1) is
-                            # available in the pipeline too. "N/A" is the
-                            # classifier saying it could not tell, which stays
-                            # unknown rather than counting as a competitor.
-                            entity_for_url=lambda u: entity_by_url.get(u),
-                        )
-                        # Label-A only: an AI-alternative query (A.1/A.2) is a
-                        # different SERP, and its feasibility row used to
-                        # overwrite the real keyword's verdict in the report
-                        # while the play router kept the A row (D-C-19).
-                        #
-                        # No gate on `competitor_das`: an empty set means no
-                        # competitor DA was measured, and compute_feasibility
-                        # reports that as "Not Measured". Skipping the row
-                        # instead dropped the keyword out of §5b and out of
-                        # keywords_with_feas with no record that it was ever
-                        # attempted (P2: surface, never silently drop).
-                        if query_label == "A":
-                            feas = feasibility_module.compute_feasibility(
-                                client_da, competitor_das,
-                                directory_types=DIRECTORY_ENTITY_TYPES,
-                            )
-                            # The figures are computed here, where the Moz
-                            # batch is in hand. The PIVOT decision is not: it
-                            # needs the measured SERP intent and entity
-                            # distribution, and `keyword_profiles` does not
-                            # exist until every keyword has been fetched. It
-                            # was decided here with neither, so the token
-                            # guess was the whole gate while the standalone
-                            # `run_feasibility.py` passed the verdict the
-                            # function documents as outranking it (Y6).
-                            # `pivot_pass` decides it after this loop.
-                            pending_feasibility.append({
-                                "keyword": source_keyword,
-                                "feas": feas,
-                                "client_da_source": client_da_source,
-                                # Gate the pivot on service intent —
-                                # informational keywords get no neighbourhood
-                                # variant (B.1.d). Still computed per keyword
-                                # here; it is the fallback when no intent was
-                                # measured.
-                                "is_service_like": query_variants.is_service_like(
-                                    source_keyword, SERVICE_LIKE_TOKENS,
-                                    FEASIBILITY_LOCATION),
-                            })
-
-        # --- AUTOCOMPLETE ---
-        ac_data = fetch_autocomplete(keyword)
-        if ac_data and "suggestions" in ac_data:
-            for idx, s in enumerate(ac_data["suggestions"]):
-                # Handle both dict and string formats
-                val = s.get("value") if isinstance(s, dict) else s
-                rel = s.get("relevance") if isinstance(s, dict) else None
-                typ = s.get("type") if isinstance(s, dict) else None
-
-                all_autocomplete.append({
-                    "Run_ID": run_id,
-                    "Source_Keyword": source_keyword,
-                    "Query_Label": query_label,
-                    "Executed_Query": keyword,
-                    "Rank": idx + 1,
-                    "Suggestion": val,
-                    "Relevance": rel,
-                    "Type": typ
-                })
-
-                if ENRICHMENT_ENABLED:
-                    storage.save_autocomplete_suggestion(
-                        run_id, source_keyword, val, idx + 1, rel, typ)
-
+                "reason": f"processing error: {type(exc).__name__}: {exc}"})
         time.sleep(1.2)  # Polite delay
 
     # B2: say how many queries produced data, and stop when none did.
@@ -1744,12 +1761,9 @@ def _run(run_id):
         )
 
         # Check local pack for client domain — the geographic relevance signal
-        client_in_local_pack = any(
-            CLIENT_DOMAIN and CLIENT_DOMAIN in (place.get("Website") or "")
-            for place in p_local_pack
-        )
-        pack_icon = "✓ IN local pack" if client_in_local_pack else "✗ not in local pack"
-        print(f"  [Local pack] {pack_icon}")
+        client_in_local_pack = feasibility_module.local_pack_presence(
+            raw_pivot, p_local_pack, CLIENT_DOMAIN)
+        print(f"  [Local pack]{feasibility_module.local_pack_phrase(client_in_local_pack)}")
 
         # Moz for pivot organic results
         pivot_das = feasibility_module.DAWindow([], 0, 0, 0)
@@ -1887,21 +1901,8 @@ def _run(run_id):
     # --- MERGE RANK DELTAS (Volatility) ---
     if ENRICHMENT_ENABLED:
         print("Calculating Rank Deltas...")
-        deltas, deltas_reason = metrics.get_rank_deltas(run_id, with_reason=True)
-        if deltas:
-            count = 0
-            for item in all_organic:
-                keyword_text = item.get("Source_Keyword") or item.get("Root_Keyword")
-                url = item.get("Link")
-                delta_key = (keyword_text, url)
-                if delta_key in deltas:
-                    item["Rank_Delta"] = int(deltas[delta_key])
-                    count += 1
-            print(f"Updated {count} rows with rank changes.")
-        else:
-            # Name the reason: "no history" was printed over a database with
-            # thousands of rows whose runs simply were not comparable (P2).
-            print(f"No rank comparison: {deltas_reason}")
+        for line in metrics.apply_rank_deltas(all_organic, run_id):
+            print(line)
 
     # --- VISUALIZATION (Word Cloud) ---
     if VISUALIZATION_AVAILABLE:
@@ -1968,16 +1969,14 @@ def _run(run_id):
     # keyword and embed them in full_data before writing, so the audit JSON is
     # the authoritative source of these fields (not just an in-memory artifact
     # of generate_content_brief.py). Spec v2 DoD criterion #3.
-    print("Building keyword_profiles...")
-    try:
-        # D4.12: one builder, shared with refresh_analysis_outputs.py, so a
-        # rebuild after re-classification uses the same settings as the run.
-        # The demand floor and the preferred intents are editorial, in config.
-        full_data["keyword_profiles"] = brief_data_extraction.build_keyword_profiles(
-            full_data, CONFIG, client_domain=CLIENT_DOMAIN)
+    print("Building keyword_profiles and strategic_flags...")
+    # D4.12 / FN.1: one builder, shared with refresh_analysis_outputs.py, so a
+    # rebuild after re-classification uses the same settings as the run.
+    # FN.7: a block that could not be built makes the run partial, not OK.
+    missing_blocks = brief_data_extraction.attach_derived_blocks(
+        full_data, CONFIG, client_domain=CLIENT_DOMAIN)
+    if not missing_blocks:
         print(f"Built keyword_profiles for {len(full_data['keyword_profiles'])} keywords.")
-    except Exception as _kpe:
-        logging.warning(f"keyword_profiles build failed — audit JSON will not include it: {_kpe}")
 
     outputs_written = {"json": False, "xlsx": False, "md": False, "handoff": False}  # B3
     print(f"Saving JSON to {OUTPUT_JSON}...")
@@ -2042,7 +2041,7 @@ def _run(run_id):
         _si = _p.get("serp_intent") or {}
         _tp = _p.get("title_patterns") or {}
         _pi = _si.get("primary_intent")
-        _m["Primary_Intent"] = str(_pi) if _pi is not None else "null"
+        _m["Primary_Intent"] = intent_verdict.intent_cell(_pi)
         _m["Intent_Confidence"] = _si.get("confidence", "")
         _m["Mixed_Intent_Strategy"] = _p.get("mixed_intent_strategy") or ""
         _ev = _si.get("evidence") or {}
@@ -2050,7 +2049,7 @@ def _run(run_id):
         _serp_intent_detail_rows.append({
             "Root_Keyword": _kw,
             "Run_ID": _m.get("Run_ID", ""),
-            "Primary_Intent": str(_pi) if _pi is not None else "null",
+            "Primary_Intent": intent_verdict.intent_cell(_pi),
             "Is_Mixed": _si.get("is_mixed", False),
             "Mixed_Components": ", ".join(_si.get("mixed_components") or []),
             "Confidence": _si.get("confidence", ""),
@@ -2173,7 +2172,8 @@ def _run(run_id):
     _incomplete = brief_validation.missing_serp_keywords(full_data)
     exit_code = pipeline_status.finish_run(outputs_written, {
         "json": OUTPUT_JSON, "xlsx": OUTPUT_FILE, "md": OUTPUT_MD, "handoff": _handoff_path},
-        input_csv=INPUT_FILE, incomplete_keywords=_incomplete)
+        input_csv=INPUT_FILE, incomplete_keywords=_incomplete,
+        missing_blocks=missing_blocks)
 
     # Stamp the run as complete only once every output is on disk, so a run
     # that aborted part-way cannot become the baseline a later run's rank

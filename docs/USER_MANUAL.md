@@ -2239,7 +2239,7 @@ DA gap analysis:
 
 **No pivot for informational keywords:** "How does birth order affect personality" is Low Feasibility too, but a neighbourhood variant ("…West Vancouver") is nonsense — nobody searches it that way. These appear under "Informational Keywords (no geo pivot)" and are handled by content extractability, not geography.
 
-**Not-measured honesty:** If the pivot's validation SERP fetch fails, the local-pack column reads "not measured (validation fetch failed)" — a transient fetch error is never rendered as a real "not in local pack" result.
+**Not-measured honesty:** If the pivot's local pack was never checked (the validation fetch failed, or `app.always_fetch_maps` is off and the page carried no pack), the local-pack column reads "local pack not checked" — an unchecked pack is never rendered as a real "not in local pack" result.
 
 **How to use:** SEO team uses this to decide which keywords are worth targeting + what link-building work is needed.
 

@@ -90,6 +90,21 @@ DEFAULT_DEVICE = "desktop"
 NO_RECORD_STATUS = 404
 NO_RECORD_CODE = -32655
 
+#: Moz's "the monthly row quota is spent" answer (HTTP 403
+#: ``insufficient-quota``, recorded in review 2026-11-14 question 5). Not an
+#: outage either: retrying spends nothing and fails until the quota resets.
+QUOTA_SPENT_STATUS = 403
+
+
+def quota_spent(exc: MozRpcError) -> bool:
+    """True when a Moz call was refused because the row quota is spent.
+
+    Spec: finish_spec_v1.md#FN.6. It was reported as a generic "error",
+    the same word as an outage, so a reader could not tell "Moz is down"
+    from "the plan ran out".
+    """
+    return exc.status == QUOTA_SPENT_STATUS
+
 #: The metric fields carried through to the brief.
 METRIC_FIELDS = ("volume", "difficulty", "organic_ctr", "priority")
 
@@ -485,6 +500,10 @@ class _KeywordSignalClient:
                     STATUS_NO_RECORD,
                     f"Moz holds no {self.SIGNAL_NAME} for this keyword",
                 )
+            if quota_spent(exc):
+                logger.warning("Moz refused %r: monthly row quota spent", keyword)
+                return absent(STATUS_SKIPPED_QUOTA,
+                              "Moz refused the call: the monthly row quota is spent")
             logger.warning("Moz keyword metrics failed for %r: %s", keyword, exc)
             return absent(STATUS_ERROR, "Moz API call failed")
         except RuntimeError as exc:

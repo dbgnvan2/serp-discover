@@ -99,8 +99,9 @@ def main():
     # Markdown report shares the JSON stem (same topic + timestamp).
     md_file = json_file[:-5] + ".md" if json_file.endswith(".json") else "market_analysis.md"
     if audit_code == pipeline_status.EXIT_PARTIAL:
-        print("\n⚠️  Full Pipeline (item 1) Finished — partial run: one or more "
-              "keywords produced no SERP data and are absent from every output.")
+        print("\n⚠️  Full Pipeline (item 1) Finished — partial run: the audit "
+              "log above says what is missing (keywords with no SERP data, or "
+              "a derived block of the analysis JSON).")
     else:
         print("\n🎉 Full Pipeline (item 1) Finished Successfully!")
     print(f"   - Report: {md_file}")

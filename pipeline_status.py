@@ -60,7 +60,7 @@ CONFIG_PATH_KEYS = {"json": "output_json", "xlsx": "output_xlsx", "md": "output_
 
 
 def finish_run(written, paths, config_path="config.yml", input_csv=None,
-               incomplete_keywords=None):
+               incomplete_keywords=None, missing_blocks=None):
     """End-of-run status for the audit. Returns the process exit code.
 
     All outputs written: record their paths, and the keyword file they came
@@ -80,6 +80,11 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
     produced no SERP data. Every output written and some keywords missing is a
     partial run: the outputs are kept and recorded, and the return is
     ``EXIT_PARTIAL`` rather than ``EXIT_OK``.
+
+    ``missing_blocks`` is the derived JSON blocks (``keyword_profiles``,
+    ``strategic_flags``) that could not be built. The files are on disk but the
+    report and brief read those blocks, so the run is partial too
+    (finish_spec_v1.md#FN.7).
     """
     missing = missing_outputs(written)
     if not missing:
@@ -126,6 +131,13 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
             f"{', '.join(str(k) for k in incomplete_keywords)}. The outputs were "
             f"kept and recorded; this run will not be used as a rank-delta "
             f"baseline.")
+    if missing_blocks:
+        logging.warning(
+            f"Run is partial: the analysis JSON has no "
+            f"{', '.join(missing_blocks)} (the build failed; see the warning "
+            f"above). The outputs were kept and recorded; this run will not "
+            f"be used as a rank-delta baseline.")
+    if incomplete_keywords or missing_blocks:
         return EXIT_PARTIAL
     return EXIT_OK
 
