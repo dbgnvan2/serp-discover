@@ -2173,12 +2173,12 @@ def _run(run_id):
     exit_code = pipeline_status.finish_run(outputs_written, {
         "json": OUTPUT_JSON, "xlsx": OUTPUT_FILE, "md": OUTPUT_MD, "handoff": _handoff_path},
         input_csv=INPUT_FILE, incomplete_keywords=_incomplete,
-        missing_blocks=missing_blocks, failed_queries=metrics.primary_queries(failed_queries))
+        missing_blocks=missing_blocks, failed_queries=failed_queries)
 
-    # Stamp the run as complete only once every output is on disk, so a run
-    # that aborted part-way cannot become the baseline a later run's rank
-    # deltas are measured against (finding D-C-22).
-    if storage is not None and exit_code == pipeline_status.EXIT_OK:
+    # Stamp only once every output is on disk, so a run that aborted part-way
+    # cannot become the baseline later rank deltas use (finding D-C-22).
+    if storage is not None and pipeline_status.rank_baseline_ok(
+            exit_code, _incomplete, missing_blocks, metrics.primary_queries(failed_queries)):
         try:
             storage.mark_run_completed(run_id)
         except Exception as e:

@@ -382,3 +382,24 @@ def test_variant_failure_does_not_block_the_baseline():
     import metrics
     fails = [{"query": "a", "query_label": "B"}, {"query": "b", "query_label": "A"}]
     assert [f["query"] for f in metrics.primary_queries(fails)] == ["b"]
+
+
+# --- Fourth review: Section-1 keyword list; variant failure exit code ----------
+
+def test_section_one_keyword_list_is_not_the_block():
+    report = (f"## Section 1\n- **{KW}** — 1,200 total indexed results\n\n"
+              f"Of these, {KW} is a mixed-intent SERP.\n"
+              f"## Section 2\n**{KW}**\nA local SERP.\n\n**Synthesis**\nDone.\n## Section 3\n")
+    block = brief_validation._keyword_block(report, KW)
+    assert block and "A local SERP." in block.group(1)
+    assert "mixed" not in block.group(1)
+
+
+def test_variant_failure_is_partial_but_may_be_the_baseline():
+    ps = pipeline_status
+    assert ps.rank_baseline_ok(ps.EXIT_OK, [], [], [])
+    assert ps.rank_baseline_ok(ps.EXIT_PARTIAL, [], [], [])          # variants only
+    assert not ps.rank_baseline_ok(ps.EXIT_PARTIAL, [], [], [{"query": "a"}])
+    assert not ps.rank_baseline_ok(ps.EXIT_PARTIAL, ["kw"], [], [])
+    assert not ps.rank_baseline_ok(ps.EXIT_PARTIAL, [], ["strategic_flags"], [])
+    assert not ps.rank_baseline_ok(ps.EXIT_FAILED, [], [], [])

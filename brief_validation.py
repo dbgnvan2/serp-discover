@@ -283,6 +283,29 @@ _KEYWORD_SECTION_RE = _KEYWORD_HEADING_RE + (
     r"|\n\*\*Synthesis\b|\n#{{1,6}} |\Z)")
 
 
+#: The Section-2 heading and the next section heading. Searched for by name
+#: so a keyword list in Section 1 or an executive summary is not taken for
+#: the keyword's block (fourth review of FN.2).
+_SECTION_2_START_RE = re.compile(r"(?im)^#{1,6} [^\n]*\bsection 2\b[^\n]*$")
+_SECTION_3_START_RE = re.compile(r"(?im)^#{1,6} [^\n]*\bsection 3\b")
+
+
+def _keyword_block(report_text, keyword):
+    """The keyword's Section-2 block as a match (group 1 is its body), or None.
+
+    With no Section-2 heading the whole report is searched, as before.
+    """
+    start = _SECTION_2_START_RE.search(report_text)
+    region = report_text
+    if start:
+        region = report_text[start.end():]
+        end = _SECTION_3_START_RE.search(region)
+        if end:
+            region = region[:end.start()]
+    return re.search(_KEYWORD_SECTION_RE.format(kw=re.escape(keyword)), region,
+                     flags=re.IGNORECASE | re.DOTALL)
+
+
 def _unix_lines(text):
     """CRLF / CR to LF, so the line-anchored heading pattern sees whole lines."""
     return text.replace("\r\n", "\n").replace("\r", "\n")
@@ -317,8 +340,7 @@ def _keyword_regions(report_text, keyword, other_keywords=()):
     true.
     """
     regions = []
-    block = re.search(_KEYWORD_SECTION_RE.format(kw=re.escape(keyword)),
-                      report_text, flags=re.IGNORECASE | re.DOTALL)
+    block = _keyword_block(report_text, keyword)
     if block:
         regions.append(_normalize_text(block.group(1)))
 
@@ -579,11 +601,7 @@ def validate_llm_report(report_text, extracted_data):
     # contradiction for all keywords.
 
     for keyword, top_entities, top_count, second_count, top_share in _mixed_keyword_dominance_profiles(extracted_data):
-        section_match = re.search(
-            _KEYWORD_SECTION_RE.format(kw=re.escape(keyword)),
-            report_text,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
+        section_match = _keyword_block(report_text, keyword)
         if not section_match:
             continue
         section_text = section_match.group(1)
@@ -607,11 +625,7 @@ def validate_llm_report(report_text, extracted_data):
         entity_label = profile.get("entity_label")
         if not entity_label:
             continue
-        section_match = re.search(
-            _KEYWORD_SECTION_RE.format(kw=re.escape(keyword)),
-            report_text,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
+        section_match = _keyword_block(report_text, keyword)
         if not section_match:
             continue
         section_l = _normalize_text(section_match.group(1))
@@ -630,8 +644,7 @@ def validate_llm_report(report_text, extracted_data):
     # that never ran. The gap is counted and blocks (one corrective retry).
     _no_section = [
         kw for kw in keyword_profiles
-        if not re.search(_KEYWORD_SECTION_RE.format(kw=re.escape(kw)),
-                         report_text, flags=re.IGNORECASE | re.DOTALL)]
+        if not _keyword_block(report_text, kw)]
     if _no_section:
         issues.append(
             f"Report has no keyword block headed '**<keyword>**' for "
@@ -710,11 +723,7 @@ def validate_llm_report(report_text, extracted_data):
             "gap": _feas.get("gap"),
         }, play_regions, _rules)
 
-        section_match = re.search(
-            _KEYWORD_SECTION_RE.format(kw=re.escape(keyword)),
-            report_text,
-            flags=re.IGNORECASE | re.DOTALL,
-        )
+        section_match = _keyword_block(report_text, keyword)
         if not section_match:
             section_l = ""
         else:

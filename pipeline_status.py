@@ -89,12 +89,11 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
     report and brief read those blocks, so the run is partial too
     (finish_spec_v1.md#FN.7).
 
-    ``failed_queries`` is the failed-query records (fetch failures, unparsable
-    responses, queries that raised mid-processing, FN.4) for the primary
-    queries the rank deltas read. Any one makes the run partial even when its
-    keyword still has rows from another query: its ranks are missing, so the
-    run is not stamped as a rank-delta baseline. The caller leaves variant
-    queries out, so one variant that always fails cannot stop every baseline.
+    ``failed_queries`` is every failed-query record (fetch failures,
+    unparsable responses, queries that raised mid-processing, FN.4). Any one
+    makes the run partial even when its keyword still has rows from another
+    query, because that query's results are missing. Whether the run may
+    still be a rank-delta baseline is ``rank_baseline_ok``'s question.
     """
     missing = missing_outputs(written)
     if not missing:
@@ -178,3 +177,17 @@ def exit_label(script, code, stop_reason=None):
     if code == 1 and os.path.basename(script or "") == MISMATCH_SCRIPT:
         return "MISMATCH"
     return f"FAILED (exit {code})"
+
+
+def rank_baseline_ok(exit_code, incomplete_keywords, missing_blocks, primary_failed):
+    """Whether this run may be stamped as the baseline later rank deltas use.
+
+    A clean run may. A partial run may only when the sole shortfall is variant
+    queries: rank deltas read the primary queries alone, so a variant that
+    always fails would otherwise stop every future baseline (finish chunk 1,
+    reviews 3 and 4).
+    """
+    if exit_code == EXIT_OK:
+        return True
+    return (exit_code == EXIT_PARTIAL and not incomplete_keywords
+            and not missing_blocks and not primary_failed)
