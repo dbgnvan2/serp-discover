@@ -1,14 +1,17 @@
 # GUI step reference — serp-me.py
 
 | Step | Script | When to run |
-|------|--------|-------------|
-| 1. Full Pipeline | `run_pipeline.py` | Fresh SERP fetch for a keyword set |
-| 2. Fetch SERPs Only | `serp_audit.py` | Fetch without pipeline validation |
-| 3. Content Brief | `generate_content_brief.py` | After a pipeline run |
-| 4. Refresh Outputs | `refresh_analysis_outputs.py` | Re-classify stored rows, rebuild `keyword_profiles`, without re-fetching |
-| 5. Export History | `export_history.py` | Export DB to CSV |
-| 6. Domain Overrides | — | Review/approve entity type overrides |
-| 7. Feasibility Analysis | `run_feasibility.py` | DA scoring from existing JSON (cached — free to re-run) |
+|---|---|---|
+| 1. Run Full Pipeline | `run_pipeline.py` | Fresh SERP fetch for a keyword set |
+| 2. Review Domain Overrides | — | Review/approve entity type overrides; refreshes the outputs after |
+| 3. Run Feasibility Analysis (Moz DA) | `run_feasibility.py` | DA scoring from existing JSON (cached — free to re-run); before step 4 |
+| 4. List Content Opportunities | `generate_content_brief.py` | After feasibility |
+| 5. List Volatility Keywords | `visualize_volatility.py --list` | After several runs |
+| 6. Export History to CSV | `export_history.py` | Export DB to CSV |
+| 7. Verify Database | `verify_enrichment.py` | Check the enrichment tables |
+
+`refresh_analysis_outputs.py` (re-classify stored rows without re-fetching) is
+not a launcher step: step 2 runs it after approving overrides.
 
 ## Edit Keywords
 
@@ -50,7 +53,7 @@ exact questions (with persona / tier / city tags) that a probe would ask — a
 through the Y.1 loader, rejects malformed input (empty persona label, bad
 tier) with an inline message, and never touches other clients' blocks.
 
-WHY it exists: this is a multi-client tool, and the queries are the app's job
-to manage **per client, in the GUI** — top-of-funnel and progression tiers are
+WHY it exists: `client_profiles.yml` is keyed by client (the rest of the tool
+serves one), and the queries are the app's job to manage **per client, in the GUI** — top-of-funnel and progression tiers are
 configured here, not in a keyword CSV, and a non-developer never has to edit
 YAML by hand.

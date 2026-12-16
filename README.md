@@ -65,13 +65,13 @@ The launcher walks through each step in order. After a pipeline run it automatic
 
 | Step | What it does |
 |------|-------------|
-| **1. Run Full Pipeline** | Fetches SERPs, classifies every URL, scores feasibility, writes JSON/XLSX/MD. This is the expensive step (SerpAPI calls). |
-| **2. Fetch SERPs Only** | Fetches without running validation — useful for debugging. |
-| **3. List Content Opportunities** | Calls the configured LLM to generate the content brief and advisory. Reads the JSON from Step 1. |
-| **4. Refresh Analysis Outputs** | Re-classifies URLs in the stored JSON/XLSX, rebuilds the `keyword_profiles` derived from them, and regenerates the override-candidate report — without re-fetching SERPs. It does not rewrite the Markdown report and does not re-fetch Domain Authority; it prints what it has not rebuilt. Use after approving domain overrides. |
-| **5. Export History** | Dumps the SQLite rank history to CSV files. |
-| **6. Review Domain Overrides** | Opens a checklist of domains whose entity type (counselling, directory, legal, etc.) may need manual correction. Approve to update `domain_overrides.yml`. |
-| **7. Feasibility Analysis** | Re-runs Domain Authority gap scoring from the existing JSON. Cached — free to run multiple times. |
+| **1. Run Full Pipeline** | Fetches SERPs, classifies every URL, writes the market-analysis JSON/XLSX/MD and the competitor handoff, and stores history in SQLite. This is the expensive step (SerpAPI calls). Ranked by intent only; feasibility comes from step 3. |
+| **2. Review Domain Overrides** | Opens a checklist of domains whose entity type (counselling, directory, legal, etc.) may need correcting. Approving updates `domain_overrides.yml` and regenerates the outputs. |
+| **3. Run Feasibility Analysis (Moz DA)** | Scores each keyword by Domain Authority gap, suggests neighbourhood pivots, and regenerates the report feasibility-ranked. Needs DataForSEO or Moz credentials. Run before step 4. |
+| **4. List Content Opportunities** | Calls the configured LLM to write the content brief and advisory briefing, ranked by feasibility. |
+| **5. List Volatility Keywords** | Lists the keywords tracked for rank volatility (`visualize_volatility.py --keyword` draws a chart). |
+| **6. Export History to CSV** | Dumps every database table to `exports/<table>.csv`. |
+| **7. Verify Database** | Checks that the enrichment tables are populated. |
 | **Edit Configuration** | Opens Configuration Manager — edit all config files (intent mapping, patterns, rules, settings) in a GUI. Validates before save, backup before write. See "Configuration Manager" section below. |
 
 ### Configuration Manager
@@ -97,7 +97,7 @@ For details, see `docs/config_reference.md#configuration-manager-gui`.
 
 ### API usage modes
 
-Set in the launcher before running Step 1:
+Set in the launcher before running step 1:
 
 | Mode | Pages fetched | AI follow-up | When to use |
 |------|-------------|-------------|-------------|
@@ -325,7 +325,7 @@ The market analysis markdown report now includes a comprehensive Executive Summa
 **Content Brief Sequencing**
 - Briefs are recommended in order of best opportunity keyword + ranking score (feasibility > intent > confidence)
 
-See `docs/IMPLEMENTATION_STATUS_RC_20260505.md` and `docs/spec_coverage.md` for full implementation details.
+See `report_clarity_spec.md` and `docs/spec_coverage.md` for full implementation details.
 
 ---
 
@@ -350,20 +350,37 @@ python3 refresh_analysis_outputs.py \
 
 ---
 
+## A second client
+
+The tool serves one client (Living Systems). Its config is data rather than
+code, but running it for a second client would need, beyond its own copy of
+`config.yml`, `domain_overrides.yml` and `client_profiles.yml`:
+
+- **A client key in the database.** `serp_data.db` stores no client or topic,
+  so a second client's runs would appear in the first one's trend tables
+  (AI-visibility index, brand mentions, AIO exposure).
+- **No Living Systems fallbacks.** A missing `analysis_report.client_domain`
+  gives the brief `livingsystems.ca` and the Bowen framework text, and
+  `ai_visibility.geo_context` names North Vancouver.
+- **Bowen logic that can be switched off.** An empty `strategic_patterns.yml`
+  raises, and a run with no pattern match still emits a Bowen record.
+
+None of this is built; the 2026-11-14 review lists the details (M15-M17).
+
 ## Testing
 
 ```bash
 source venv/bin/activate
+pip install -r requirements-dev.txt   # once: adds pytest
 python3 -m pytest test_*.py tests/ -q
-# Expected: 518 passed, 28 skipped (tkinter GUI tests skipped in headless environments)
 ```
 
-All tests run without API keys — external calls are mocked.
+Judge the run by the exit code. About 2,800 tests; 13 skip on a clean checkout
+(they need the local `serp_data.db` or the sibling `serp-compete` checkout), and
+CI fails if more than that skip. Set `SERP_NO_GUI_TESTS=1` to skip the tkinter
+GUI tests, which take keyboard focus on macOS.
 
-**Test Coverage:**
-- 476 integration & unit tests for core pipeline functionality
-- 48 Report Clarity (RC) spec tests covering keyword ranking, labeling, PAA ordering, evidence blocks, feasibility handling, entity dominance interpretation, volatility handling, and brief sequencing
-- Full test suite validates all 8 RC specification items
+All tests run without API keys — external calls are mocked.
 
 ---
 

@@ -2,7 +2,7 @@
 
 **Spec ID prefix:** RC  
 **Date:** 2026-05-05  
-**Status:** Draft — awaiting implementation
+**Status:** Built (RC.1–RC.8; see `docs/spec_coverage.md`)
 
 ---
 

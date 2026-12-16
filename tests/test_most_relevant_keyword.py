@@ -10,7 +10,7 @@ tests/fixtures/market_analysis_couples_therapy_20260501_1517.json fixture contai
 component is zero for all keywords in that run. I.3.4 is therefore implemented
 as a synthetic unit test that directly proves the PAA component drives
 selection when External Locus data is present. The fixture gap is documented
-in docs/i_phaseA_status_20260501.md.
+in docs/i_phaseA_status_20260501.md (deleted; in git history).
 """
 import os
 import unittest

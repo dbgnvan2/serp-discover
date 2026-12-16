@@ -77,63 +77,9 @@ These control how the tool runs.
 
 ---
 
-## Per-Client vs. Shared: The Quick Decision
+## One client
 
-| File | Shared or Per-Client? | Why |
-|------|---------------------|-----|
-| **config.yml** | 🔴 PER-CLIENT | Each client has different location, DA, name, neighborhoods |
-| **domain_overrides.yml** | 🔴 PER-CLIENT | Each client has different competitors |
-| **intent_mapping.yml** | 🟡 MAYBE | Share if all clients have same business model; separate if they differ |
-| **strategic_patterns.yml** | 🟡 MAYBE | Share if all use Bowen; separate if frameworks differ (Bowen vs. CBT) |
-| **brief_pattern_routing.yml** | 🟡 MAYBE | Depends on whether patterns are shared |
-| **intent_classifier_triggers.yml** | 🟡 MAYBE | Share if all use same therapeutic vocabulary; separate if frameworks differ |
-| **classification_rules.json** | 🟢 SHARED | Entity types apply universally |
-| **url_pattern_rules.yml** | 🟢 SHARED | URL patterns apply across all clients |
-
-**Quick rule of thumb:**
-- Always separate: config.yml, domain_overrides.yml
-- Probably separate: strategic_patterns.yml (unless all clients use Bowen)
-- Probably shared: classification_rules.json, url_pattern_rules.yml
-- Maybe either: intent_mapping.yml, brief_pattern_routing.yml, intent_classifier_triggers.yml
-
----
-
-## Directory Structure (Conservative Approach — Recommended)
-
-```
-serp-discover/
-  serp-me.py                          (main app)
-  
-  clients/
-    ├── _template/                    (copy this for new clients)
-    │   ├── config.yml
-    │   ├── domain_overrides.yml
-    │   ├── intent_mapping.yml
-    │   ├── strategic_patterns.yml
-    │   ├── brief_pattern_routing.yml
-    │   ├── intent_classifier_triggers.yml
-    │   ├── classification_rules.json
-    │   ├── url_pattern_rules.yml
-    │   └── README.md                 (notes on this client's setup)
-    │
-    ├── living_systems/               (client 1)
-    │   ├── config.yml                (LS values: Vancouver, DA 35, Bowen)
-    │   ├── domain_overrides.yml      (LS competitors)
-    │   ├── [rest of files]
-    │   └── README.md
-    │
-    └── acme_therapy/                 (client 2)
-        ├── config.yml                (Acme values: Toronto, DA 42, CBT)
-        ├── domain_overrides.yml      (Acme competitors)
-        ├── [rest of files]
-        └── README.md
-```
-
-**To run for a client:**
-```bash
-python3 serp-me.py --client living_systems
-python3 serp-me.py --client acme_therapy
-```
+This tool serves one client: one set of config files in the repo root, no `clients/` folder, no client switch. README's "A second client" section says what running it for another client would need.
 
 ---
 
@@ -303,23 +249,14 @@ If the answer is yes, the change worked. If no, the change didn't take effect (m
    - Detailed explanation of each of the 9 files
    - When to edit them
    - How data is created/obtained
-   - Multi-client implications per file
 
-2. **Read MULTI_CLIENT_ARCHITECTURE.md** (10 min skim → 45 min deep read)
-   - Decision tree for what to customize per client
-   - Directory structure recommendations
-   - Implementation options (CLI flag vs. symlink vs. GUI)
-   - Checklist for onboarding new clients
-
-3. **Try it yourself**
-   - Create `clients/living_systems/` directory
-   - Copy the 8 YAML/JSON files there
+2. **Try it yourself**
    - Edit `config.yml` with your values
    - Run a few keywords
    - Edit domain_overrides.yml with your competitors
    - Re-run; check the output
 
-4. **Build domain_overrides.yml gradually**
+3. **Build domain_overrides.yml gradually**
    - Run keywords
    - Find misclassifications
    - Add overrides
@@ -348,9 +285,6 @@ If the answer is yes, the change worked. If no, the change didn't take effect (m
 ✓ "What does each tab do?" → See CONFIGURATION_GUIDE.md
 ✓ "Are entity types auto-generated?" → No; you override them in domain_overrides.yml
 ✓ "How do I build the strategic patterns?" → Clinically, based on observation; see Strategic Patterns section
-✓ "How do I manage this for multiple clients?" → See MULTI_CLIENT_ARCHITECTURE.md
-✓ "Which files should be per-client?" → See the table above
-✓ "How do I add a new client?" → Copy the _template/ directory; edit config & domain_overrides
 
 ---
 
@@ -360,7 +294,6 @@ If the answer is yes, the change worked. If no, the change didn't take effect (m
 |----------|-------------|------|
 | **CONFIG_QUICK_START.md** (this file) | First thing | 5 min |
 | **CONFIGURATION_GUIDE.md** | To understand each tab | 30 min |
-| **MULTI_CLIENT_ARCHITECTURE.md** | To plan multi-client setup | 45 min |
 | config_manager.py source | To implement GUI changes | 20 min |
 | CLAUDE.md (project instructions) | To understand project structure | 10 min |
 

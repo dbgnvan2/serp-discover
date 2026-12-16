@@ -1,0 +1,3 @@
+# Test-only dependencies. The app runs without them.
+-r requirements.txt
+pytest>=8,<10

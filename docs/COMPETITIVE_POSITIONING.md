@@ -53,9 +53,10 @@ file that Serp Compete consumes for its deeper page-level analysis.
 
 ## Multi-Client Configurability
 
-Unlike a custom tool built for one organization, the suite is designed to serve
-multiple clients from a single codebase. Adding a new client means copying a template
-directory and editing 8 YAML/JSON files — no Python required:
+The suite serves one client. Its editorial content is in YAML/JSON rather than
+Python, so most of what a second client would change is data, but there is no
+client switch, the history database has no client key, and some fallbacks name
+this client (README, "A second client"). The files that would differ:
 
 | File | What changes per client |
 |------|------------------------|
@@ -99,7 +100,7 @@ content-focused organization operating in a competitive local search market.
 | **Rank history** | Weekly, 3 years | SQLite time-series, exportable CSV | — |
 | **API access** | None | SerpAPI + DataForSEO + Moz | DataForSEO |
 | **Configurable editorial rules** | None (platform-managed) | All rules in YAML/JSON; no code required | All settings in shared_config.json |
-| **Multi-client support** | N/A (single-user account) | Per-client config directories | Per-client config via shared_config.json |
+| **Multi-client support** | N/A (single-user account) | One client; config is data, not code (see README) | One client (shared_config.json) |
 
 ---
 
@@ -107,9 +108,10 @@ content-focused organization operating in a competitive local search market.
 
 These are capabilities in Ubersuggest that the current tool suite does not cover:
 
-- **Backlink analysis** — Ubersuggest provides backlink profiles per domain
-  (anchor text, Domain Score, referring domains). Neither tool currently surfaces
-  backlink-level data.
+- **Backlink profiles** — Ubersuggest lists individual backlinks per domain
+  (anchor text, referring pages). The suite reads link counts from Moz (referring
+  root domains, external pages linking) beside Domain Authority, but not the
+  links themselves.
 
 - **CPC and paid difficulty** — Useful for understanding commercial keyword value.
   The suite does not estimate keyword revenue potential.
@@ -121,9 +123,12 @@ These are capabilities in Ubersuggest that the current tool suite does not cover
 - **Web-based accessibility** — Ubersuggest runs in a browser with no setup.
   The suite requires a Python environment and local API credentials.
 
-- **AI visibility tracking** — Ubersuggest recently added tracking for keyword
-  mentions in ChatGPT and other LLM responses. The suite does not track AI-generated
-  search surfaces.
+- **AI visibility at scale** — Ubersuggest tracks keyword mentions in ChatGPT and
+  other LLM responses as a hosted service. The suite does track this, on a smaller
+  scale: `probe_ai_visibility.py` asks ChatGPT, Perplexity, Gemini and Claude a
+  configured question set and records which brands and sources each answer
+  names, and the market report counts Google AI Overview citations. It runs on
+  demand within a call budget, not continuously.
 
 ---
 

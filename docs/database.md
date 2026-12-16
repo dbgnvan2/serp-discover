@@ -9,11 +9,12 @@ instead of reporting that the history was missing (review chunk Y12).
 read at call time — a configured value taken as a default argument binds at
 `def` time, before any config has been loaded.
 
-Key tables:
+Every table the code creates (`tests/test_finish_chunk5.py` fails when one is missing here):
 
 | Table | Contents |
 |-------|----------|
 | `runs` | Each audit run (run_id, date, params_hash, completed_at) |
+| `keywords` | One row per keyword text (keyword_id, locale) |
 | `serp_results` | All ranked results per keyword per run (rank, query_label) |
 | `url_features` | Enriched URL data including Moz DA/PA columns |
 | `domain_features` | Entity type per domain |
@@ -25,6 +26,16 @@ Key tables:
 | `moz_keyword_cache` | Moz keyword metrics per keyword (30-day TTL; `status = no_record` records a measured absence; keyed by keyword + engine + locale + device) |
 | `moz_intent_cache` | Moz search-intent scores per keyword, same key and same rules — one implementation serves both (review chunk Y14) |
 | `gsc_cache` | Search Console query stats (7-day TTL; `found = 0` records a measured absence; keyed by query + window + `filters`, so one country/device pull never overwrites another) |
+| `gsc_demand_run` / `gsc_demand_score` | Branded vs non-branded Search Console demand per run, and its branded click share (`gsc_demand.py`) |
+| `ai_visibility_probes` | Each AI-engine answer to each probe question, per run and engine (`probe_ai_visibility.py`) |
+| `ai_citations` | The sources each engine answer cited, with their category (`citation_table.py`) |
+| `brand_mentions` | Brands named in each answer, per engine (`brand_mentions.py`) |
+| `answer_sentiment` | How each answer portrays each brand; empty while `sentiment.enabled` is off (`answer_sentiment.py`) |
+| `ai_visibility_index` | The AI-visibility composite per run and engine (`aivi.py`) |
+| `engine_transfer` | How far one engine's visibility carries to the others (`engine_transfer.py`) |
+| `foundational_score` | The foundational GEO readiness sub-scores per run (`foundational_score.py`) |
+| `ai_aio_exposure` | Modelled clicks an AI Overview takes per keyword, and whether the client is cited in it (`aio_exposure.py`) |
+| `commodity_score` | How easily one AI paragraph could replace each keyword's SERP (`commodity_score.py`) |
 
 All schema changes use `CREATE TABLE IF NOT EXISTS` or `ALTER TABLE … ADD COLUMN` wrapped in `try/except OperationalError` — migrations run automatically on first use.
 

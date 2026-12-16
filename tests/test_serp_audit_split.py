@@ -3,7 +3,7 @@ Tests for Fix I.6 — extract pattern_matching.py and handoff_writer.py from ser
 
 Spec: serp_tool1_improvements_spec.md#I.6
 Approved scope: pattern_matching.py + handoff_writer.py only (reduced scope per
-docs/serp_audit_split_plan_20260501.md — 500-line target relaxed to guideline).
+docs/serp_audit_split_plan_20260501.md, in git history — 500-line target relaxed to guideline).
 """
 import importlib
 import os

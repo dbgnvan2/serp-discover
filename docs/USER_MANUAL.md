@@ -270,10 +270,10 @@ Briefing outputs:
 
 ## Workflow & Steps
 
-The system executes in 7 optional steps (accessed via GUI launcher):
+The launcher lists 7 steps; only step 1 is required.
 
 ### **Step 1: Run Full Pipeline** (Required)
-**What:** Fetches SERPs, classifies every URL, scores feasibility, writes JSON/XLSX/MD.
+**What:** Fetches SERPs, classifies every URL, writes JSON/XLSX/MD. Ranked by intent only: feasibility is step 3.
 
 **Input:** Keyword CSV file (one keyword per row, no header)
 
@@ -282,8 +282,7 @@ The system executes in 7 optional steps (accessed via GUI launcher):
 2. Fetches SERPs via SerpAPI (Google organic + Google Maps)
 3. Extracts and enriches page metadata (content type, entity type, domain role)
 4. Classifies intent for each keyword (informational / commercial / transactional / local / mixed)
-5. Scores feasibility using Domain Authority gap analysis
-6. Writes full results to JSON, XLSX, Markdown
+5. Writes full results to JSON, XLSX, Markdown
 
 **Output:**
 - `market_analysis_<topic>_<timestamp>.json` — source of truth (all data for downstream steps)
@@ -297,16 +296,59 @@ The system executes in 7 optional steps (accessed via GUI launcher):
 
 ---
 
-### **Step 2: Fetch SERPs Only** (Optional)
-**What:** Fetches SERPs without classification or feasibility scoring.
+### **Step 2: Review Domain Overrides** (Optional)
+**What:** GUI checklist of domains that may be misclassified.
 
-**When to use:** Debugging, quick keyword monitoring, or if you only want to see what ranks today.
+**When to use:** After Step 1, if the classifier is uncertain about a domain's entity type (e.g., is Psychology Today a "therapy practice" or a "directory"?).
 
-**Output:** Partial JSON with fetch_timestamp and position data only.
+**Process:**
+1. Classifier generates a list of ambiguous domains from the newest analysis of
+   the keyword file selected in the window (not the last run's topic, which may
+   be a different one)
+2. GUI shows current classification + suggested alternatives
+3. You check/uncheck to approve overrides
+4. Saves approved overrides to `domain_overrides.yml`
+5. Runs Refresh Analysis Outputs automatically
+
+**Why:** Correct entity type classification is critical for intent classification. If Psychology Today is classified as a "therapy practice" instead of "directory," intent classification will be wrong.
 
 ---
 
-### **Step 3: List Content Opportunities** (Optional)
+### **Step 3: Run Feasibility Analysis (Moz DA)**
+**What:** Scores Domain Authority from an existing market_analysis JSON, and
+rewrites the market report with the feasibility section filled in.
+
+**When to use:** Every run where you want a feasibility verdict, and again
+whenever you want to re-score without re-fetching SERPs (DA results cache for
+30 days, so re-running inside that window is free).
+
+**This step is not optional if you want feasibility.** The Full Pipeline runs
+steps 1.1-1.4 and feasibility is not one of them, so a pipeline run alone
+never fetches Domain Authority, however `DATAFORSEO_LOGIN` / `MOZ_TOKEN` are
+set in `.env`. Section 5c of the market report then says "Feasibility data
+unavailable for this run" and names this step. Run it against that run's
+`output/market_analysis_*.json` and the section fills in.
+
+**Credentials:** `DATAFORSEO_LOGIN` + `DATAFORSEO_PASSWORD` (primary,
+pay-per-use) or `MOZ_TOKEN` (fallback). The Moz row allowance is read from
+the account at runtime — no plan figure is recorded in this tool, so none can
+go stale and mislead you.
+
+**Input:** Existing market_analysis JSON
+
+**Process:**
+- Reads JSON
+- Queries Domain Authority for Living Systems + top-5 competitors per keyword
+- Calculates DA gaps
+- Updates feasibility verdicts
+- Rewrites feasibility_<topic>.md with updated scores
+
+**Cost:** Free (within 30-day cache window). ~$0.01–$0.05 per domain outside cache window.
+
+**Timing:** 1–2 minutes.
+
+---
+### **Step 4: List Content Opportunities** (Optional)
 **What:** Calls an LLM to generate the content brief and advisory. Which provider and model is set under `report_llm` in `config.yml` (see "Choosing the report model" below).
 
 **Requires:** Completed Step 1 (market_analysis JSON).
@@ -359,36 +401,12 @@ Any provider with the `anthropic` or `openai` dialect works. Google models are r
 
 ---
 
-### **Step 4: Refresh Analysis Outputs** (Optional)
-**What:** Re-classifies the URLs in a stored run and rebuilds what that classification feeds, without re-fetching SERPs.
-
-**When to use:** After you've manually corrected domain overrides (Step 6) and want the corrections reflected in the stored run.
-
-**Input:** Existing market_analysis JSON + updated domain_overrides.yml
-
-**Process:**
-- Re-reads JSON SERP data (does NOT re-fetch)
-- Re-applies classification rules with updated domain overrides to `organic_results` in the JSON and to the `Organic_Results` sheet in the XLSX
-- Prints, for each of the two files, how many rows carry no usable domain (a Google redirect wrapper or a blank link) and therefore keep their existing `Entity_Type`. Those rows are not counted as updated on either side: the "N rows updated" figures are the rows actually written. The workbook also says so when it is missing, has no `Organic_Results` sheet, or lacks one of the Link / Source / Entity_Type columns — "0 rows updated" otherwise reads as "nothing needed changing"
-- Rebuilds `keyword_profiles` from the re-classified rows — the entity counts, the entity distribution and the AI-Overview citation analysis are all derived from them — and prints how many profiles changed
-- Regenerates `domain_override_candidates.md`
-
-**What it does NOT rebuild** (and says so when it runs):
-- The Markdown report. Re-render it yourself with
-  `python3 generate_insight_report.py --json <json> --out <md>`.
-- `keyword_feasibility`. Domain Authority comes from a paid API call, so the
-  DA figures stay those of the run that fetched them.
-
-A refresh is not a re-run. Anything that needs the SERP data itself, rather
-than the rows already on disk, still needs Step 1.
-
-**Cost:** Free (no API calls).
-
-**Timing:** <1 minute.
+### **Step 5: List Volatility Keywords** (Optional)
+**What:** Lists the keywords with enough history to chart rank volatility. `python3 visualize_volatility.py --keyword "<keyword>"` draws the chart (`volatility_<keyword>.png`).
 
 ---
 
-### **Step 5: Export History** (Optional)
+### **Step 6: Export History to CSV** (Optional)
 **What:** Exports SQLite rank history to CSV files.
 
 **When to use:** Tracking rank volatility over time, reporting rank trends to stakeholders.
@@ -416,58 +434,40 @@ after that, so it never offers a chart with nothing on it.
 
 ---
 
-### **Step 6: Review Domain Overrides** (Optional)
-**What:** GUI checklist of domains that may be misclassified.
-
-**When to use:** After Step 1, if the classifier is uncertain about a domain's entity type (e.g., is Psychology Today a "therapy practice" or a "directory"?).
-
-**Process:**
-1. Classifier generates a list of ambiguous domains from the newest analysis of
-   the keyword file selected in the window (not the last run's topic, which may
-   be a different one)
-2. GUI shows current classification + suggested alternatives
-3. You check/uncheck to approve overrides
-4. Saves approved overrides to `domain_overrides.yml`
-5. Triggers Step 4 (Refresh Analysis) automatically
-
-**Why:** Correct entity type classification is critical for intent classification. If Psychology Today is classified as a "therapy practice" instead of "directory," intent classification will be wrong.
+### **Step 7: Verify Database** (Optional)
+**What:** Checks that the enrichment tables in the history database are populated. Prints a report; writes no file.
 
 ---
 
-### **Step 7: Feasibility Analysis**
-**What:** Scores Domain Authority from an existing market_analysis JSON, and
-rewrites the market report with the feasibility section filled in.
+### **Refresh Analysis Outputs** (not a launcher step)
+**What:** Re-classifies the URLs in a stored run and rebuilds what that classification feeds, without re-fetching SERPs.
 
-**When to use:** Every run where you want a feasibility verdict, and again
-whenever you want to re-score without re-fetching SERPs (DA results cache for
-30 days, so re-running inside that window is free).
+**When to use:** Step 2 runs this for you after approving overrides. Run it by hand (`python3 refresh_analysis_outputs.py`) after editing classification rules or overrides yourself, when you want the corrections reflected in the stored run.
 
-**This step is not optional if you want feasibility.** The Full Pipeline runs
-steps 1.1-1.4 and feasibility is not one of them, so a pipeline run alone
-never fetches Domain Authority, however `DATAFORSEO_LOGIN` / `MOZ_TOKEN` are
-set in `.env`. Section 5c of the market report then says "Feasibility data
-unavailable for this run" and names this step. Run it against that run's
-`output/market_analysis_*.json` and the section fills in.
-
-**Credentials:** `DATAFORSEO_LOGIN` + `DATAFORSEO_PASSWORD` (primary,
-pay-per-use) or `MOZ_TOKEN` (fallback). The Moz row allowance is read from
-the account at runtime — no plan figure is recorded in this tool, so none can
-go stale and mislead you.
-
-**Input:** Existing market_analysis JSON
+**Input:** Existing market_analysis JSON + updated domain_overrides.yml
 
 **Process:**
-- Reads JSON
-- Queries Domain Authority for Living Systems + top-5 competitors per keyword
-- Calculates DA gaps
-- Updates feasibility verdicts
-- Rewrites feasibility_<topic>.md with updated scores
+- Re-reads JSON SERP data (does NOT re-fetch)
+- Re-applies classification rules with updated domain overrides to `organic_results` in the JSON and to the `Organic_Results` sheet in the XLSX
+- Prints, for each of the two files, how many rows carry no usable domain (a Google redirect wrapper or a blank link) and therefore keep their existing `Entity_Type`. Those rows are not counted as updated on either side: the "N rows updated" figures are the rows actually written. The workbook also says so when it is missing, has no `Organic_Results` sheet, or lacks one of the Link / Source / Entity_Type columns — "0 rows updated" otherwise reads as "nothing needed changing"
+- Rebuilds `keyword_profiles` from the re-classified rows — the entity counts, the entity distribution and the AI-Overview citation analysis are all derived from them — and prints how many profiles changed
+- Regenerates `domain_override_candidates.md`
 
-**Cost:** Free (within 30-day cache window). ~$0.01–$0.05 per domain outside cache window.
+**What it does NOT rebuild** (and says so when it runs):
+- The Markdown report. Re-render it yourself with
+  `python3 generate_insight_report.py --json <json> --out <md>`.
+- `keyword_feasibility`. Domain Authority comes from a paid API call, so the
+  DA figures stay those of the run that fetched them.
 
-**Timing:** 1–2 minutes.
+A refresh is not a re-run. Anything that needs the SERP data itself, rather
+than the rows already on disk, still needs Step 1.
+
+**Cost:** Free (no API calls).
+
+**Timing:** <1 minute.
 
 ---
+
 
 ## Key Concepts
 
@@ -1170,7 +1170,7 @@ overrides:
   wellness.com: "commercial"
 ```
 
-Use after reviewing Step 6 (Domain Overrides checklist).
+Use after reviewing step 2 (Domain Overrides checklist).
 
 ### **strategic_patterns.yml** — Bowen Patterns
 
@@ -1740,8 +1740,8 @@ tagged with its persona, tier, and city, before you spend anything: the preview
 is generation only, with zero API calls. Saving is atomic and validated — it
 round-trips through the same loader the probe uses, rejects mistakes like an
 empty persona label with an inline message, and never disturbs any other
-client's profile. WHY this lives in the GUI: this is a multi-client tool, so
-each website's personas and funnel queries are set per client, in Settings —
+client's profile. WHY this lives in the GUI: `client_profiles.yml` is keyed by client,
+so each website's personas and funnel queries are set per client, in Settings —
 not by hand-editing YAML and not in a keyword CSV.
 
 #### The AI-engine visibility probe (standalone: ai_visibility_*.md)
@@ -2423,7 +2423,7 @@ before any keyword is fetched.
 **Cause:** DataForSEO API is down, or domain has no backlink data.
 
 **Solution:**
-- Results are cached for 30 days; try Step 7 (Feasibility) again tomorrow
+- Results are cached for 30 days; try step 3 (Feasibility) again tomorrow
 - If DA remains unavailable, use the Moz fallback. The account is the Starter Medium
   API plan, not the free tier; the real monthly row allowance is read at runtime via
   `quota.lookup` and recorded as `moz.rows_per_month` in `config.yml` (750 rows as
@@ -2439,15 +2439,15 @@ before any keyword is fetched.
 **Solution:**
 - This is honest output (not a bug). Mixed-intent SERPs require strategy: compete on dominant intent, use backdoor approach, or avoid.
 - Review `intent_mapping.yml` to see if the rules can be refined
-- Use Step 4 (Refresh) to re-classify with updated rules
+- Run Refresh Analysis Outputs to re-classify with updated rules
 
 ### "Content classifier gets domain type wrong"
 **Cause:** Classifier is uncertain, or a domain has multiple purposes.
 
 **Solution:**
-- Use Step 6 (Review Domain Overrides) to manually correct
+- Use step 2 (Review Domain Overrides) to manually correct
 - Add entry to `domain_overrides.yml`
-- Run Step 4 (Refresh) to recalculate with corrections
+- Run Refresh Analysis Outputs to recalculate with corrections
 
 ### "LLM content brief is too generic or misses the angle"
 **Cause:** LLM doesn't have enough context about Living Systems' unique approach, or `strategic_patterns.yml` doesn't include relevant patterns.
@@ -2492,7 +2492,7 @@ before any keyword is fetched.
 
 2. **Update config.yml**
    - Set `files.input_csv: keywords_YOUR_TOPIC.csv`
-   - Verify `client.da: 35` (or your current DA)
+   - Check `feasibility.client_da` (a fallback; the live DA lookup wins) and `feasibility.client_da_source`
    - Set `client.preferred_intents: [informational, transactional, local]`
 
 3. **Run the pipeline**
@@ -2527,13 +2527,13 @@ before any keyword is fetched.
    - Configuration Manager → "Strategic Patterns"
    - Add patterns relevant to your content angles
    - Include triggers, reframes, content angles
-   - Run Step 3 (Content Brief) again with updated patterns
+   - Run step 4 (Content Opportunities) again with updated patterns
 
 3. **Review domain overrides**
    - After Step 1, GUI auto-opens domain override checklist
-   - Or manually run Step 6
+   - Or manually run step 2
    - Correct misclassified domains (e.g., directories, social sites)
-   - Run Step 4 (Refresh) to recalculate with corrections
+   - Run Refresh Analysis Outputs to recalculate with corrections
 
 4. **Deep research mode**
    - Set API mode to "Deep Research" before running pipeline
@@ -2544,7 +2544,7 @@ before any keyword is fetched.
 
 5. **Track rank volatility**
    - Run Step 1 (Full Pipeline) multiple times over weeks/months
-   - Step 5 (Export History) generates time-series CSVs
+   - Step 6 (Export History to CSV) generates time-series CSVs
    - Analyze rank movement: stable keywords (safe bets) vs volatile (risky)
 
 6. **Change the words the report uses**
@@ -2581,7 +2581,7 @@ before any keyword is fetched.
      Config Settings (`config.yml`)
 
 7. **Pivot to neighbourhood keywords (service keywords only)**
-   - Run feasibility analysis (Step 7)
+   - Run feasibility analysis (step 3)
    - For low-feasibility **service** keywords (>15 gap), tool suggests pivots
    - Example: "Couples Counselling" (DA 25 gap) → "Couples Counselling Lonsdale" (DA 8 gap)
    - Create content for pivots first (easier wins)
@@ -2633,19 +2633,19 @@ Keyword CSV
 
 ### Database Schema
 
-**SQLite tables:**
-- `rank_history`: Time-series rankings for each keyword (keyword, position, timestamp, volatility_score)
-- `classification_cache`: Cached classification results for URLs (url, content_type, entity_type, domain_role)
-- `domain_authority_cache`: Cached DA scores (domain, da_score, timestamp, source)
-
-All caches are optional and safe to clear; next run regenerates them.
+The SQLite history database (`database.path` in `config.yml`, `serp_data.db` by
+default) holds run history (`runs`, `serp_results`, `keyword_feasibility`...),
+provider caches (`da_cache`, `moz_cache`, `gsc_cache`...) and the AI-visibility
+tables. `docs/database.md` lists every table. The `*_cache` tables are safe to
+clear; the next run refetches them, at API cost.
 
 ### Key Modules
 
 | Module | Purpose |
 |--------|---------|
-| `serp_me.py` | GUI launcher (Tkinter) — entry point for all steps |
-| `brief_data_extraction.py` | Fetches SERPs, parses HTML, enriches URLs |
+| `serp-me.py` | GUI launcher (Tkinter) — entry point for all steps |
+| `serp_audit.py` | Fetches SERPs, parses HTML, enriches URLs |
+| `brief_data_extraction.py` | Pulls the brief's inputs out of the market-analysis JSON |
 | `classifiers.py` | Content type, entity type, intent classification |
 | `brief_rendering.py` | Generates Markdown reports (summary, opportunities, advisory, feasibility) |
 | `config_manager.py` | GUI for editing all config files (validation, backup, restore) |

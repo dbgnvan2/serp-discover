@@ -427,4 +427,4 @@ They are source rather than forms because they nest arbitrarily: `engine_profile
 - **CRUD operations:** Add, edit, delete, and reorder (for order-sensitive files like intent_mapping.yml).
 - **Discard Changes:** reloads every tab from disk.
 
-For detailed help, see `docs/config_manager_phase5_completion_20260502.md`.
+For what each tab edits, see `docs/CONFIGURATION_GUIDE.md`.

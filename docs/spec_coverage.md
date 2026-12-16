@@ -1,6 +1,7 @@
 # Spec Coverage Matrix
 
-**Generated:** 2026-05-02  
+**Generated:** 2026-05-02; finish plan section added 2026-12-16  
+**Dated status and plan docs** cited as evidence below (`docs/*_status_*`, `docs/implementation_plan_*`, `docs/serp_audit_split_plan_20260501.md`) were deleted 2026-12-16; they are in git history.  
 **Scope:** Tool 1 (`serp-discover`) only. Tool 2 (`serp-compete`) criteria from `serp_tools_upgrade_spec_v2.md` are out of scope for this repo.  
 **Source specs (short names used in Spec File column):**
 - `v2` — `serp_tools_upgrade_spec_v2.md`
@@ -374,6 +375,20 @@ Criteria whose Test cell is `manual` require human review. Each is listed below 
 | T.5 60-day link momentum | **not done — capability absent from the API** | — |
 
 Full criterion-by-criterion mapping, the API corrections found while implementing, and the
-open follow-ups are in `docs/moz_api_upgrade_status_2026-08-28.md`. Three method names given
+open follow-ups were in `docs/moz_api_upgrade_status_2026-08-28.md` (deleted 2026-12-16; in git history). Three method names given
 in the spec do not exist on this API, and the spec's quota estimate for keyword metrics is
 4x low; both are documented there with the measured values.
+
+## finish_spec_v1.md (2026-12-16)
+
+| Task | Status | Commit |
+|---|---|---|
+| FN.1–FN.9 Results that were wrong or silently lost | done | `e69685e` + five review commits to `ad3e64d` |
+| FN.10 Report reads `config.yml` once | done (fixed earlier) | — |
+| FN.11–FN.15 External calls hardened | done | `d63552f`, `05217c3` |
+| FN.16–FN.19 Editorial content to YAML, one city function, dead code out | done | `0c527d9`, `614fae8`, `80bd67a` |
+| FN.22–FN.23 Fixture-backed tests run on a clean checkout | done | `93961e8` |
+| FN.24 CI fails above the recorded skip count | done | `75b6d65` |
+| FN.20–FN.21, FN.25–FN.27 Docs, dev requirements, TODO | done | this commit |
+
+What the plan left out, with reasons, is in `TODO.md`.
