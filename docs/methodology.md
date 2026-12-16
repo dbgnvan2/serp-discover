@@ -23,7 +23,11 @@ top sites, and the appended one returned local social-service pages. Every row
 records the logical keyword as `Executed_Query` and the exact text as
 `Sent_Query`; `serp_results.sent_query` holds the same, and the run-over-run
 volatility and rank deltas leave out a keyword whose two runs sent different
-text, saying how many (`metrics.same_search_only`). Maps is fetched when
+text, saying how many (`metrics.same_search_only`). Their client rows carry
+`Rank_Delta: "not comparable"` and the brief's stability `not_comparable`,
+which the prompt defines apart from `new` (no prior data); the audit prints
+the note rather than only logging it (`metrics.apply_rank_deltas`,
+finish_spec_v1.md#FN.9). Maps is fetched when
 Google shows a local pack or `app.always_fetch_maps` is true (default).
 *Spec: query_location_fix_spec_v1.md.*
 
@@ -651,7 +655,7 @@ Review chunk Y6 made the pipeline decide on those same measured signals. `serp_a
 
 The pivot explanation also used to assert that the city-wide market "is currently dominated by high-authority directories" whatever the page held, so ten low-authority clinics with a Low Feasibility verdict were reported as directory-dominated. `_market_composition_clause` now describes the keyword's own `entity_distribution` — naming the leader and its count, saying "led jointly by" for a tie, and making no composition claim at all when there is no distribution to describe.
 
-When `feasibility.pivot_serp_fetch` is on, a secondary SerpAPI Maps/organic fetch validates each pivot. That fetch is treated honestly: a **failed** validation fetch is recorded as *could not measure* (local pack `None`, pivot status **Not Measured**), never as a real "not in local pack" or a false "Low Feasibility". Any request URL written to a log is scrubbed of the SerpAPI key first.
+When `feasibility.pivot_serp_fetch` is on, a secondary SerpAPI Maps/organic fetch validates each pivot. That fetch is treated honestly: a **failed** validation fetch is recorded as *could not measure* (local pack `None`, pivot status **Not Measured**), never as a real "not in local pack" or a false "Low Feasibility". The same holds when the pack was never checked: no pack on the pivot's page and no Maps response (`app.always_fetch_maps: false`) is `None`, not "not in local pack" (`feasibility.local_pack_presence`, finish_spec_v1.md#FN.8). Any request URL written to a log is scrubbed of the SerpAPI key first.
 
 Both producers of `keyword_feasibility` — the in-pipeline pass in
 `serp_audit.py` and the standalone `run_feasibility.py` — take the DA average

@@ -1703,7 +1703,7 @@ def _run(run_id):
                               f"being processed; its rows were dropped.")
             failed_queries.append({
                 "query": keyword, "source_keyword": source_keyword,
-                "reason": f"processing error: {type(exc).__name__}: {exc}"})
+                "reason": f"{pipeline_status.PROCESSING_ERROR}: {type(exc).__name__}: {exc}"})
         time.sleep(1.2)  # Polite delay
 
     # B2: say how many queries produced data, and stop when none did.
@@ -1816,7 +1816,7 @@ def _run(run_id):
         if ENRICHMENT_ENABLED:
             storage.save_feasibility_from_row(
                 pivot_feas_row, run_id, "P",
-                client_in_local_pack=int(client_in_local_pack))
+                client_in_local_pack=client_in_local_pack)  # None: not checked
 
         status_icon = feasibility_module.status_label(
             pivot_feas["feasibility_status"], bare_icon=True)
@@ -2173,7 +2173,7 @@ def _run(run_id):
     exit_code = pipeline_status.finish_run(outputs_written, {
         "json": OUTPUT_JSON, "xlsx": OUTPUT_FILE, "md": OUTPUT_MD, "handoff": _handoff_path},
         input_csv=INPUT_FILE, incomplete_keywords=_incomplete,
-        missing_blocks=missing_blocks)
+        missing_blocks=missing_blocks, failed_queries=failed_queries)
 
     # Stamp the run as complete only once every output is on disk, so a run
     # that aborted part-way cannot become the baseline a later run's rank

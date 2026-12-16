@@ -422,7 +422,9 @@ after that, so it never offers a chart with nothing on it.
 **When to use:** After Step 1, if the classifier is uncertain about a domain's entity type (e.g., is Psychology Today a "therapy practice" or a "directory"?).
 
 **Process:**
-1. Classifier generates a list of ambiguous domains
+1. Classifier generates a list of ambiguous domains from the newest analysis of
+   the keyword file selected in the window (not the last run's topic, which may
+   be a different one)
 2. GUI shows current classification + suggested alternatives
 3. You check/uncheck to approve overrides
 4. Saves approved overrides to `domain_overrides.yml`
@@ -1653,7 +1655,10 @@ strategy rests on local evidence.
 **Cost control:** every probe is a paid SerpAPI call, so the feature is OFF
 by default (`situational_probes.enabled: false` in `config.yml`). When
 enabled it is hard-capped at `max_probes_per_run` calls (default 6 — two
-probes for each of the top three priority keywords), and the run log prints
+probes for each of the top three priority keywords; the priority order is
+the `strategic_flags.content_priorities` list the previous run wrote into its
+analysis JSON — before December 2026 no run wrote it, so "priority" mode quietly
+used the keyword file's order), and the run log prints
 exactly how many probe calls were made. Deep Research mode turns probes on;
 Low API mode never runs them. Probe results feed only the trigger-rate
 analysis and the AI-citation data — they never distort organic rankings,

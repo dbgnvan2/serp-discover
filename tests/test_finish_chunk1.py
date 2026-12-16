@@ -299,3 +299,49 @@ def test_rank_deltas_return_the_partial_note(monkeypatch):
     assert deltas == {("a", "u"): 2}
     assert not_compared == ["b"]
     assert "1 of 2 keywords not compared" in reason
+
+
+# --- Cold review of chunk 1 ---------------------------------------------------
+
+def test_unchecked_pivot_pack_is_stored_not_cast():
+    """None reaches storage as NULL; int(None) aborted the audit after paid fetches."""
+    assert "int(client_in_local_pack)" not in inspect.getsource(serp_audit)
+
+
+def test_heading_without_bracket_is_a_keyword_block():
+    """The prompt asks for `**keyword**` when no index figure is measured."""
+    report = "**couples counselling**\nA local SERP.\n\n**family therapy**\nAlso local.\n"
+    issues = brief_validation.validate_llm_report(report, _profiles())
+    assert not [i for i in issues if "no keyword block" in i]
+
+
+def test_failed_refresh_keeps_the_old_blocks(monkeypatch):
+    import pytest
+
+    def boom(*a, **k):
+        raise ValueError("bad profile")
+    monkeypatch.setattr(brief_data_extraction, "extract_analysis_data_from_json", boom)
+    data = _run_data()
+    data["keyword_profiles"] = {KW: {"old": True}}
+    data["strategic_flags"] = {"old": True}
+    with pytest.raises(ValueError, match="bad profile"):
+        refresh_analysis_outputs.rebuild_keyword_profiles(data, {})
+    assert data["keyword_profiles"] == {KW: {"old": True}}
+    assert data["strategic_flags"] == {"old": True}
+
+
+def test_dropped_query_makes_the_run_partial(tmp_path):
+    config = tmp_path / "config.yml"
+    config.write_text("files: {}\n")
+    written = {"json": True, "xlsx": True, "md": True, "handoff": True}
+    paths = {}
+    for name in written:
+        p = tmp_path / f"run.{name}"
+        p.write_text("x")
+        paths[name] = str(p)
+    fetch_fail = [{"query": "a", "reason": "no SERP data"}]
+    dropped = [{"query": "a", "reason": "processing error: KeyError: x"}]
+    assert pipeline_status.finish_run(written, paths, str(config),
+                                      failed_queries=fetch_fail) == pipeline_status.EXIT_OK
+    assert pipeline_status.finish_run(written, paths, str(config),
+                                      failed_queries=dropped) == pipeline_status.EXIT_PARTIAL

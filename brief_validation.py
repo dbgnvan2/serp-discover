@@ -263,7 +263,13 @@ def _play_assignment_phrase(label):
 #: prompt puts "Recommended play: <label>" in Section 7, under a per-keyword
 #: heading, NOT in the Section-2 keyword block the other rules scan — so a rule
 #: that only read that block could never see the statement (D-C-07 / D4.11).
-_KEYWORD_SECTION_RE = r"\*\*{kw} \([^\n]+\)\*\*(.*?)(?:\n\n\*\*|\n### |\Z)"
+#: A keyword's Section-2 block. The prompt asks for `**keyword**`, with
+#: ` (N total indexed results)` appended only when the profile carries a
+#: measured figure, so the bracket is optional, inside or after the bold.
+#: It was required, so for an unmeasured keyword (the usual case) every
+#: per-keyword check silently found no block (finish_spec_v1.md#FN.2 review).
+_KEYWORD_HEADING_RE = r"\*\*{kw}(?: \([^\n]*?\))?\*\*(?: \([^\n]*?\))?"
+_KEYWORD_SECTION_RE = _KEYWORD_HEADING_RE + r"(.*?)(?:\n\n\*\*|\n### |\Z)"
 
 
 def _names_keyword(text, keyword) -> bool:
@@ -557,7 +563,7 @@ def validate_llm_report(report_text, extracted_data):
 
     for keyword, top_entities, top_count, second_count, top_share in _mixed_keyword_dominance_profiles(extracted_data):
         section_match = re.search(
-            rf"\*\*{re.escape(keyword)} \([^\n]+\)\*\*(.*?)(?:\n\n\*\*|\n### |\Z)",
+            _KEYWORD_SECTION_RE.format(kw=re.escape(keyword)),
             report_text,
             flags=re.IGNORECASE | re.DOTALL,
         )
@@ -611,7 +617,7 @@ def validate_llm_report(report_text, extracted_data):
                          report_text, flags=re.IGNORECASE | re.DOTALL)]
     if _no_section:
         issues.append(
-            f"Report has no keyword block headed '**<keyword> (<label>)**' for "
+            f"Report has no keyword block headed '**<keyword>**' for "
             f"{len(_no_section)} of {len(keyword_profiles)} keywords "
             f"({', '.join(_no_section)}), so their per-keyword checks could not "
             f"run. Give every keyword its own block with that heading.")

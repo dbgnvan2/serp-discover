@@ -24,6 +24,9 @@ EXIT_FAILED = 1
 # pipeline says so instead of printing a clean success (finding D-C-13).
 EXIT_PARTIAL = 2
 
+#: How a failed-query record names a query that raised mid-processing (FN.4).
+PROCESSING_ERROR = "processing error"
+
 # The one script whose exit code 1 means "ran, and found a difference".
 MISMATCH_SCRIPT = "validate_xlsx_vs_json.py"
 
@@ -60,7 +63,7 @@ CONFIG_PATH_KEYS = {"json": "output_json", "xlsx": "output_xlsx", "md": "output_
 
 
 def finish_run(written, paths, config_path="config.yml", input_csv=None,
-               incomplete_keywords=None, missing_blocks=None):
+               incomplete_keywords=None, missing_blocks=None, failed_queries=None):
     """End-of-run status for the audit. Returns the process exit code.
 
     All outputs written: record their paths, and the keyword file they came
@@ -85,6 +88,11 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
     ``strategic_flags``) that could not be built. The files are on disk but the
     report and brief read those blocks, so the run is partial too
     (finish_spec_v1.md#FN.7).
+
+    ``failed_queries`` is the run's failed-query records; those that raised
+    while being processed were dropped (FN.4). Their keyword may still have rows from another query,
+    and the database may hold some of their ranks, so the run is partial and
+    is not stamped as a rank-delta baseline.
     """
     missing = missing_outputs(written)
     if not missing:
@@ -137,7 +145,14 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
             f"{', '.join(missing_blocks)} (the build failed; see the warning "
             f"above). The outputs were kept and recorded; this run will not "
             f"be used as a rank-delta baseline.")
-    if incomplete_keywords or missing_blocks:
+    dropped_queries = [f["query"] for f in failed_queries or []
+                       if str(f.get("reason", "")).startswith(PROCESSING_ERROR)]
+    if dropped_queries:
+        logging.warning(
+            f"Run is partial: {len(dropped_queries)} query(ies) failed while "
+            f"being processed and were dropped: {', '.join(dropped_queries)}. "
+            f"This run will not be used as a rank-delta baseline.")
+    if incomplete_keywords or missing_blocks or dropped_queries:
         return EXIT_PARTIAL
     return EXIT_OK
 

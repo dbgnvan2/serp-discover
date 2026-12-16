@@ -2384,7 +2384,7 @@ def extract_analysis_data_from_json(
 
 
 
-def attach_derived_blocks(data, config, client_domain=None):
+def attach_derived_blocks(data, config, client_domain=None, raise_errors=False):
     """Write ``keyword_profiles`` and ``strategic_flags`` into ``data``.
 
     Spec: finish_spec_v1.md#FN.1 (review 2026-11-14 M11), #FN.7
@@ -2395,15 +2395,16 @@ def attach_derived_blocks(data, config, client_domain=None):
     computed only inside the brief step, while three readers looked for its
     ``content_priorities`` in the JSON and found nothing.
 
-    Returns the names of the blocks that could not be built (both on an
-    exception, with any stale copy removed); the caller reports them.
+    Returns the names of the blocks that could not be built; ``data`` is then
+    left as it was, so a refresh keeps the blocks it already had. With
+    ``raise_errors`` the original exception propagates instead.
     """
     try:
         extracted = _extract_for_profiles(data, config, client_domain)
-    except Exception as exc:
-        logging.warning(f"keyword_profiles / strategic_flags build failed: {exc}")
-        data.pop("keyword_profiles", None)
-        data.pop("strategic_flags", None)
+    except Exception:
+        if raise_errors:
+            raise
+        logging.exception("keyword_profiles / strategic_flags build failed")
         return ["keyword_profiles", "strategic_flags"]
     data["keyword_profiles"] = extracted.get("keyword_profiles", {}) or {}
     data["strategic_flags"] = extracted.get("strategic_flags", {}) or {}
