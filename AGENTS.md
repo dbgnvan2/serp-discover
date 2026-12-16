@@ -25,10 +25,13 @@ keyword feasibility via Domain Authority gap analysis.
 - **Activate venv first**: `source venv/bin/activate` before any Python
   command. Tests and scripts will fail in confusing ways without it.
 - **Run tests with**: `python3 -m pytest test_*.py tests/ -q`
-  (currently 1519 passing, 66 skipped). Judge the result by the **exit code**,
+  (CI on 2026-12-16: 2788 passed, 13 skipped). CI fails when more than
+  `SERP_MAX_SKIPPED` tests skip (set in `.github/workflows/tests.yml`); the 13
+  are tests that need the uncommitted `serp_data.db` or the sibling
+  `serp-compete` checkout. Judge the result by the **exit code**,
   not by grepping the summary line — `2 failed, 1227 passed` contains the word
-  "passed" (P24). Note: the skipped tests need gitignored fixture files
-  in `output/` that only exist after a real run. tkinter works in the venv, so
+  "passed" (P24). The run fixtures the report and brief tests read are
+  committed under `tests/fixtures/`. tkinter works in the venv, so
   the GUI tests run locally. Each GUI test window takes keyboard focus on
   macOS, so while the user is at the machine run with `SERP_NO_GUI_TESTS=1`
   (GUI tests skip) and run the GUI tests only when the user says so.

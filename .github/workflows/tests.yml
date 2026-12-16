@@ -43,4 +43,11 @@ jobs:
         #
         # Judged by the exit code, not by grepping the summary line:
         # "2 failed, 1394 passed" contains the word "passed" (P24).
+        #
+        # SERP_MAX_SKIPPED: the run fails if more tests skip than this
+        # (conftest.py, finish_spec_v1.md#FN.24). 13 on 2026-12-16: the tests
+        # that need the uncommitted serp_data.db or the sibling serp-compete
+        # checkout. Raise it only with the reason in the commit.
+        env:
+          SERP_MAX_SKIPPED: "13"
         run: xvfb-run -a python -m pytest test_*.py tests/ -q
