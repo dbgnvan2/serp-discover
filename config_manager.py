@@ -3235,7 +3235,7 @@ class ConfigManagerWindow:
         summary = (f"Saved {len(saved)} of {len(self.tabs)} files ({', '.join(saved)}); "
                    "the others are unchanged." if saved else "No changes to save.")
         if problems:
-            summary += "\n\nNot saved:\n" + "\n".join(f"- {p}" for p in problems)
+            summary += "\n\nNot saved or not checked:\n" + "\n".join(f"- {p}" for p in problems)
         messagebox.showinfo("Save", summary)
         self.log(f"[Config Manager] {summary}\n")
         return True

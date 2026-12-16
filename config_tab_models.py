@@ -10,7 +10,6 @@ Tests: tests/test_config_manager_save.py
 
 import copy
 import json
-import logging
 import os
 import subprocess
 import tempfile
@@ -174,34 +173,42 @@ CROSS_FILE_ARGS = {
 
 
 def cross_file_problems(tabs, dirty):
-    """The cross-file errors the edited data would write, or [].
+    """``(errors, skipped)`` for the edited data: errors block the save.
 
     Each file is taken from its tab, edits included; a file with no tab is read
-    from disk beside the others, so a missing tab is never checked as empty.
-    When one of the five cannot be read the check is skipped with a warning:
-    refusing would block every edit to the other four over a file the edit
-    never touched, and the unreadable file is already reported (cold review).
+    from disk beside the others. A file that cannot be read is left out and
+    named in ``skipped``: the checks between the files that did load still run,
+    and the checks that need the missing one are not run rather than run
+    against nothing. `classification_rules.json` defines the entity types the
+    other files are checked against, so without it those checks are skipped
+    too — an empty type list would flag every reference (cold review).
     """
     from config_validators import validate_cross_file_constraints
     if not any(t.file_name in CROSS_FILE_ARGS for t in dirty):
-        return []
-    if any(t.file_name in CROSS_FILE_ARGS and t.load_error for t in tabs):
-        logging.warning("Cross-file check skipped: a config file did not load.")
-        return []
-    data = {CROSS_FILE_ARGS[t.file_name]: t.get_edited_data()
-            for t in tabs if t.file_name in CROSS_FILE_ARGS}
+        return [], []
+    data, unread = {}, []
+    for t in tabs:
+        if t.file_name in CROSS_FILE_ARGS:
+            if t.load_error:
+                unread.append(t.file_name)
+            else:
+                data[CROSS_FILE_ARGS[t.file_name]] = t.get_edited_data()
     folder = os.path.dirname(dirty[0].file_path)
     for name, arg in CROSS_FILE_ARGS.items():
-        if arg in data:
+        if arg in data or name in unread:
             continue
         try:
             with open(os.path.join(folder, name), encoding="utf-8") as f:
                 data[arg] = json.load(f) if name.endswith(".json") else yaml.safe_load(f)
-        except (OSError, ValueError, yaml.YAMLError) as exc:
-            logging.warning("Cross-file check skipped: %s could not be read: %s", name, exc)
-            return []
+        except (OSError, ValueError, yaml.YAMLError):
+            unread.append(name)
+    if "classification_rules" not in data:
+        data.pop("intent_mapping", None)
+        data.pop("domain_overrides", None)
+    skipped = [f"cross-file check: {name} could not be read, so the checks "
+               "that need it were not run" for name in unread]
     _ok, errors, _warnings = validate_cross_file_constraints(**data)
-    return [f"cross-file check: {e}" for e in errors]
+    return [f"cross-file check: {e}" for e in errors], skipped
 
 
 def save_changed_tabs(tabs):
@@ -223,7 +230,9 @@ def save_changed_tabs(tabs):
         if not is_valid:
             blocked.extend(f"{tab.file_name}: {e}" for e in errors)
     if not blocked:
-        blocked.extend(cross_file_problems(tabs, dirty))
+        cross_errors, skipped = cross_file_problems(tabs, dirty)
+        blocked.extend(cross_errors)
+        problems.extend(skipped)
     if blocked:
         return (False, [], problems + blocked)
     saved = []

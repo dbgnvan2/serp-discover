@@ -135,5 +135,17 @@ def test_unreadable_file_does_not_block_other_saves():
     broken.load_error = "bad yaml"
     good = _Tab("domain_overrides.yml",
                 yaml.safe_load(_src("domain_overrides.yml")), dirty=True)
-    ok, saved, _problems = config_tab_models.save_changed_tabs([broken, good])
+    ok, saved, problems = config_tab_models.save_changed_tabs([broken, good])
     assert ok and good.saved
+    assert any("intent_mapping.yml could not be read" in p for p in problems)
+
+
+def test_loaded_files_are_still_checked_when_one_is_unreadable():
+    broken = _Tab("intent_mapping.yml", None)
+    broken.load_error = "bad yaml"
+    rules = json.loads(_src("classification_rules.json"))
+    bad = _Tab("domain_overrides.yml", {"x.ca": "not_a_type"}, dirty=True)
+    ok, _saved, problems = config_tab_models.save_changed_tabs(
+        [broken, bad, _Tab("classification_rules.json", rules)])
+    assert not ok and not bad.saved
+    assert any("not_a_type" in p for p in problems)
