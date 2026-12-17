@@ -1,6 +1,7 @@
 # Finishing serp-discover — spec and plan v1
 
-Drafted and approved 2026-12-16. Spec IDs: `FN.x`. Open work is tracked in `TODO.md`.
+Drafted and approved 2026-12-16. Built 2026-12-16: all 27 criteria done; commits per
+criterion in `docs/spec_coverage.md`. Spec IDs: `FN.x`. What it left out is in `TODO.md`.
 
 ## What "finished" means here
 

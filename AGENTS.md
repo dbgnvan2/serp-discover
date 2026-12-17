@@ -25,7 +25,7 @@ keyword feasibility via Domain Authority gap analysis.
 - **Activate venv first**: `source venv/bin/activate` before any Python
   command. Tests and scripts will fail in confusing ways without it.
 - **Run tests with**: `python3 -m pytest test_*.py tests/ -q`
-  (CI on 2026-12-16: 2788 passed, 13 skipped). CI fails when more than
+  (CI on 2026-12-16: 2793 passed, 13 skipped). CI fails when more than
   `SERP_MAX_SKIPPED` tests skip (set in `.github/workflows/tests.yml`); the 13
   are tests that need the uncommitted `serp_data.db` or the sibling
   `serp-compete` checkout. Judge the result by the **exit code**,
