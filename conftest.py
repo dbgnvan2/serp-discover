@@ -85,3 +85,16 @@ def _av_export_into_tmp(tmp_path, monkeypatch):
             out_dir = str(tmp_path)
         return real_export(db_path, out_dir, *rest, **kw)
     monkeypatch.setattr(pav, "_safe_write_av_export", _export)
+
+
+@pytest.fixture(autouse=True)
+def _no_dns_in_tests(monkeypatch):
+    """The enricher resolves each page's host before fetching it. Tests stand
+    a public address in for DNS so they never wait on a resolver; a test of
+    the check itself patches `url_enricher.resolve_host` again."""
+    try:
+        import url_enricher
+    except Exception:  # a module that cannot import is that test's failure
+        return
+    monkeypatch.setattr(url_enricher, "resolve_host",
+                        lambda host: ["93.184.216.34"])

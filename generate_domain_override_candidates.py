@@ -13,7 +13,7 @@ import yaml
 
 import domain_utils
 import link_recovery
-from classifiers import EntityClassifier
+from classifiers import EntityClassifier, resolve_overrides_path
 
 
 def load_json(path):
@@ -22,6 +22,7 @@ def load_json(path):
 
 
 def load_overrides(path):
+    path = resolve_overrides_path(path)
     if not os.path.exists(path):
         return {}
     with open(path, "r", encoding="utf-8") as f:

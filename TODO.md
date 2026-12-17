@@ -23,15 +23,3 @@ review findings not yet fixed. Each line says why it is not done.
 - **Async model-list fetch at GUI start.** `serp-me.py` fetches the model list
   before the window opens; a 3 s timeout bounds the wait. Fix: fetch after the
   window is shown and refill the combobox.
-
-## Review findings not fixed
-
-- **`EntityClassifier()` reads `domain_overrides.yml` relative to the working
-  directory** (`brief_data_extraction.py`, `citation_table.py` build it with no
-  path), so run from another directory every override is dropped without a
-  warning. Fix: resolve the default against the repo root. (Finish chunk 3.)
-- **The enricher's host check sees only canonical address literals.**
-  `url_enricher.refusal_reason` refuses `127.0.0.1` but not `2130706433` or
-  `127.1`, does not resolve names, and does not re-check redirects. Inputs are
-  Google results, so exposure is low. Fix: resolve and check every address;
-  follow redirects by hand. (Finish chunk 2.)

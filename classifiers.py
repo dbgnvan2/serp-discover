@@ -124,10 +124,26 @@ class ContentClassifier:
         return 'other', 0.5, ["fallback"]
 
 
+def resolve_overrides_path(path="domain_overrides.yml"):
+    """Where the domain-overrides file is. A relative *path* is the repo's
+    file, never one beside the working directory: run from elsewhere, every
+    override was dropped with no warning (finish chunk 3 review, 2026-12-16).
+    Every reader and writer of the file goes through this, so an approval is
+    written where the pipeline reads it."""
+    if os.path.isabs(path):
+        return path
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), path)
+
+
 class EntityClassifier:
     def __init__(self, override_file="domain_overrides.yml"):
         self.overrides = {}
-        if os.path.exists(override_file):
+        override_file = resolve_overrides_path(override_file)
+        self.override_file = override_file
+        if not os.path.exists(override_file):
+            print(f"Warning: domain overrides file {override_file} not found — "
+                  "no overrides applied.")
+        else:
             try:
                 with open(override_file, 'r') as f:
                     raw = yaml.safe_load(f) or {}

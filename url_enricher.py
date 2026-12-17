@@ -3,9 +3,11 @@ url_enricher.py
 Handles URL fetching, HTML parsing, and feature extraction.
 """
 import ipaddress
-from urllib.parse import urlparse
+import socket
+from urllib.parse import urljoin, urlparse
 
 import requests
+from requests.models import DEFAULT_REDIRECT_LIMIT, REDIRECT_STATI
 from bs4 import BeautifulSoup
 import re
 import time
@@ -59,15 +61,53 @@ def match_credential_tokens(text, tokens):
 _LOCAL_HOSTNAMES = {"localhost", "localhost.localdomain"}
 
 
+def resolve_host(host):
+    """The addresses *host* resolves to, or ``[]`` when it does not resolve.
+
+    Module-level so a test can stand in for DNS. A host that does not resolve
+    is not refused: the GET fails the same way and is filed as a retryable
+    network failure, which is what it is.
+    """
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except (OSError, UnicodeError):
+        return []
+    return [info[4][0] for info in infos]
+
+
+def _host_addresses(host):
+    """Every address *host* stands for, without DNS when it is an address.
+
+    `ipaddress` reads only canonical forms; `inet_aton` also reads the forms a
+    socket accepts for the same address (`127.1`, `2130706433`,
+    `0x7f000001`), which reached the network unrefused before.
+    """
+    try:
+        return [ipaddress.ip_address(host)]
+    except ValueError:
+        pass
+    try:
+        return [ipaddress.IPv4Address(socket.inet_aton(host))]
+    except (OSError, ValueError):
+        pass
+    addresses = []
+    for text in resolve_host(host):
+        try:
+            addresses.append(ipaddress.ip_address(text.split("%", 1)[0]))
+        except ValueError:
+            continue
+    return addresses
+
+
 def refusal_reason(url):
     """Why *url* is not a public web page this tool may fetch, or ``None``.
 
     A ranked result is a public http(s) page. A `file:` or `ftp:` URL, one
     with no host, or one naming this machine or a private address is not, and
     fetching it would read local or internal resources on the strength of a
-    link in a search result (finish_spec_v1.md#FN.11). Only literal addresses
-    are checked: a public name that resolves to a private address is not
-    looked up here.
+    link in a search result (finish_spec_v1.md#FN.11). A name is resolved and
+    every address it gives is checked. A name that resolves to a public
+    address at this check and a private one at the fetch is not caught.
     """
     try:
         parts = urlparse(url)
@@ -80,13 +120,51 @@ def refusal_reason(url):
         return "URL has no host"
     if host.lower() in _LOCAL_HOSTNAMES or host.lower().endswith(".localhost"):
         return f"host {host!r} is this machine"
-    try:
-        address = ipaddress.ip_address(host)
-    except ValueError:
-        return None
-    if not address.is_global:
-        return f"host {host} is a private or local address"
+    for address in _host_addresses(host):
+        if not address.is_global:
+            return f"host {host} is a private or local address ({address})"
     return None
+
+
+class RedirectRefused(Exception):
+    """A redirect pointed at a URL `refusal_reason` refuses."""
+
+
+def follow_redirects(send, url):
+    """``send(url)`` for *url* and each redirect after it, checking every hop.
+
+    *send* makes one request without following redirects and returns the
+    response (or ``None``). Redirects are followed here so each `Location` is
+    checked before it is requested; `requests` would follow them unchecked.
+    Cookies set by one hop are sent with the next, as `requests` does: a site
+    that redirects to itself with a consent cookie would otherwise loop
+    (cold review, 2026-12-16). Raises `RedirectRefused` for a refused hop and
+    `TooManyRedirects` past the limit `requests` itself uses.
+    """
+    jar = requests.cookies.RequestsCookieJar()
+    for _ in range(DEFAULT_REDIRECT_LIMIT + 1):
+        response = send(url, jar)
+        if response is None or response.status_code not in REDIRECT_STATI:
+            return response
+        location = response.headers.get("Location")
+        if not location:
+            return response
+        cookies = getattr(response, "cookies", None)
+        if cookies:
+            jar.update(cookies)
+        response.close()
+        try:
+            # Headers arrive decoded as latin-1; a UTF-8 Location is re-read
+            # the way `requests.Session.get_redirect_target` does.
+            location = location.encode("latin1").decode("utf8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            pass
+        url = urljoin(url, location)
+        refused = refusal_reason(url)
+        if refused:
+            raise RedirectRefused(f"redirected to {url}: {refused}")
+    raise requests.exceptions.TooManyRedirects(
+        f"more than {DEFAULT_REDIRECT_LIMIT} redirects")
 
 
 def read_capped(response, max_bytes):
@@ -181,9 +259,11 @@ class UrlEnricher:
             # costs nothing because the GET below is the real attempt. It is
             # deliberately not retried.
             try:
-                head_resp = requests.head(
-                    url, headers=self.headers,
-                    timeout=self._fetch_timeout(), allow_redirects=True)
+                head_resp = follow_redirects(
+                    lambda u, jar: requests.head(
+                        u, headers=self.headers, cookies=jar,
+                        timeout=self._fetch_timeout(), allow_redirects=False),
+                    url)
                 content_type = head_resp.headers.get(
                     'Content-Type', '').lower()
 
@@ -201,10 +281,12 @@ class UrlEnricher:
 
             # Looked up on the module at call time so the configured policy
             # (and a test's stand-in) is the one used.
-            response = http_retry.get_with_transient_retry(
-                "page fetch", url, self.headers,
-                batch_desc=url,
-                timeout=self._fetch_timeout(), stream=True)
+            response = follow_redirects(
+                lambda u, jar: http_retry.get_with_transient_retry(
+                    "page fetch", u, self.headers,
+                    batch_desc=u, timeout=self._fetch_timeout(),
+                    stream=True, allow_redirects=False, cookies=jar),
+                url)
             if response is None:
                 # Every attempt failed at the network layer. `http_retry` has
                 # already logged each one.
@@ -246,6 +328,11 @@ class UrlEnricher:
                 'content': content,
                 'is_pdf': False
             }
+        except RedirectRefused as e:
+            logging.warning(f"Not fetching {url}: {e}")
+            return {'url': url, 'status_code': None, 'headers': {},
+                    'content': None, 'is_pdf': False,
+                    'error': str(e), 'retryable': False}
         except http_retry.PERMANENT_REQUEST_ERRORS as e:
             # A URL requests cannot even form a request for, or a redirect
             # loop. `http_retry` re-raises these rather than retrying.

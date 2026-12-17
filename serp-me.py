@@ -16,7 +16,8 @@ from _version import __version__
 from yaml_io import save_yaml_preserving_comments
 
 from apply_domain_override_candidates import merge_overrides, write_overrides
-from classifiers import ENTITY_TYPE_DESCRIPTIONS, ENTITY_TYPES, EntityClassifier
+from classifiers import (ENTITY_TYPE_DESCRIPTIONS, ENTITY_TYPES, EntityClassifier,
+                         resolve_overrides_path)
 from generate_domain_override_candidates import (
     collect_candidates,
     load_json,
@@ -1315,7 +1316,7 @@ class SerpLauncherApp:
             messagebox.showinfo("Domain Override Review", str(exc))
             return
         json_path = os.path.join(os.getcwd(), paths["json"])
-        overrides_path = os.path.join(os.getcwd(), paths["overrides"])
+        overrides_path = resolve_overrides_path(paths["overrides"])
         started_at = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         self.log("\n" + "=" * 68 + "\n")
         self.log(f"[{started_at}] Starting: 2. Review Domain Overrides\n")
@@ -1363,7 +1364,7 @@ class SerpLauncherApp:
             self.log(f"Unable to auto-open domain review after pipeline: {exc}\n")
             return
         json_path = os.path.join(os.getcwd(), paths["json"])
-        overrides_path = os.path.join(os.getcwd(), paths["overrides"])
+        overrides_path = resolve_overrides_path(paths["overrides"])
         try:
             data = load_json(json_path)
             overrides = load_overrides(overrides_path)

@@ -7,7 +7,7 @@ import argparse
 import yaml
 
 from yaml_io import save_yaml_preserving_comments
-from classifiers import EntityClassifier
+from classifiers import EntityClassifier, resolve_overrides_path
 from generate_domain_override_candidates import (
     collect_candidates,
     load_json,
@@ -38,7 +38,8 @@ def merge_overrides(existing_overrides, high_confidence_candidates):
 def write_overrides(path, overrides):
     # Comment-preserving write (ruamel round-trip) — safe_dump stripped
     # domain_overrides.yml's header comments whenever candidates were applied.
-    save_yaml_preserving_comments(path, dict(sorted(overrides.items())))
+    save_yaml_preserving_comments(resolve_overrides_path(path),
+                                  dict(sorted(overrides.items())))
 
 
 def main():
@@ -50,6 +51,7 @@ def main():
     parser.add_argument("--min-rows", type=int, default=4)
     parser.add_argument("--min-keywords", type=int, default=2)
     args = parser.parse_args()
+    args.overrides = resolve_overrides_path(args.overrides)
 
     print(f"[1/5] Loading analysis JSON from {args.json}...", flush=True)
     data = load_json(args.json)
