@@ -30,6 +30,7 @@ import argparse
 import json
 import logging
 import os
+import report_paths
 import re
 import sys
 from datetime import datetime
@@ -914,7 +915,7 @@ def _derive_output_path(json_path: str) -> str:
     slug = re.sub(r"(?:_\d{8}_\d{4})?\.json$", "", slug)
     slug = slug or "report"
     timestamp = datetime.now().strftime("%Y%m%d_%H%M")
-    return f"feasibility_{slug}_{timestamp}.md"
+    return report_paths.report_path(f"feasibility_{slug}_{timestamp}.md")
 
 
 # ---------------------------------------------------------------------------

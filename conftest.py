@@ -1,8 +1,9 @@
-"""Test-session setup: no new files in output/, and no macOS chart backend.
+"""Test-session setup: no new files in the reports folder, and no macOS chart backend.
 
-Fail the test run if any test leaves a new file in the real output/ folder.
+Fail the test run if any test leaves a new file in the real reports folder
+(`SERP Reports/`, `report_paths.DEFAULT_REPORTS_DIR`).
 
-output/ holds the user's run results. A test that writes there mixes fixture
+It holds the user's run results. A test that writes there mixes fixture
 files into real results (ai_visibility_export_*.json did, every run, until
 2026-12-13). Tests write to a temp directory instead.
 """
@@ -18,7 +19,24 @@ os.environ["MPLBACKEND"] = "Agg"
 
 import pytest  # noqa: E402
 
-_OUTPUT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "output")
+import report_paths  # noqa: E402
+import yaml  # noqa: E402
+
+_REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
+
+
+def _configured_reports_dir() -> str:
+    """The folder config.yml names (`files.reports_dir`), so the guard
+    watches the folder real runs write to, not only the default."""
+    try:
+        with open(os.path.join(_REPO_ROOT, "config.yml"), encoding="utf-8") as f:
+            cfg = yaml.safe_load(f)
+    except (OSError, yaml.YAMLError):
+        cfg = None
+    return os.path.join(_REPO_ROOT, report_paths.resolve_reports_dir(cfg))
+
+
+_OUTPUT_DIR = _configured_reports_dir()
 
 
 def _listing() -> set[str]:
@@ -62,7 +80,7 @@ def pytest_sessionfinish(session, exitstatus):
     new = sorted(_listing() - before)
     if new:
         reporter = session.config.pluginmanager.get_plugin("terminalreporter")
-        message = ("Tests wrote into the real output/ folder (a pipeline run "
+        message = ("Tests wrote into the real reports folder (a pipeline run "
                    "at the same time would also cause this): " + ", ".join(new))
         if reporter:
             reporter.write_line(message, red=True)
@@ -72,7 +90,7 @@ def pytest_sessionfinish(session, exitstatus):
 @pytest.fixture(autouse=True)
 def _av_export_into_tmp(tmp_path, monkeypatch):
     """probe_ai_visibility.main() always writes the serp-compete export to
-    output/. Any test that runs main() gets it written to its own tmp_path;
+    the reports folder. Any test that runs main() gets it written to its own tmp_path;
     a test that passes its own directory is left as it is."""
     try:
         import probe_ai_visibility as pav
@@ -81,7 +99,7 @@ def _av_export_into_tmp(tmp_path, monkeypatch):
     real_export = pav._safe_write_av_export
 
     def _export(db_path, out_dir, *rest, **kw):
-        if out_dir == "output":
+        if out_dir == report_paths.reports_dir():
             out_dir = str(tmp_path)
         return real_export(db_path, out_dir, *rest, **kw)
     monkeypatch.setattr(pav, "_safe_write_av_export", _export)

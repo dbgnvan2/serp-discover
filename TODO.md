@@ -23,3 +23,11 @@ review findings not yet fixed. Each line says why it is not done.
 - **Async model-list fetch at GUI start.** `serp-me.py` fetches the model list
   before the window opens; a 3 s timeout bounds the wait. Fix: fetch after the
   window is shown and refill the combobox.
+- **`files.reports_dir` resolves against the current directory** (as `output/`
+  did), not the repo root like `database.path`. Started from elsewhere, the
+  GUI writes reports where serp-compete does not look. The launchers `cd` to
+  the repo first. Fixing it changes the GUI tests that run in a temp cwd.
+- **serp-compete hard-codes `SERP Reports`** in `orchestrator.py`,
+  `sov_analyzer.py` and `run_audit.sh`. Renaming the folder here leaves
+  compete reading stale files from the old one. Fix: read
+  `files.reports_dir` from serp-discover's `config.yml`.

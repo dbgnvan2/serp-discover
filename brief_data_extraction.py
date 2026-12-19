@@ -1164,7 +1164,7 @@ def _build_bing_visibility(bing_rows, root_keywords):
     }
 
 
-def find_latest_gsc_sidecar(directory="."):
+def find_latest_gsc_sidecar(directory=None):
     """Newest ``gsc_analysis_*.json`` sidecar written by run_gsc_analysis.py.
 
     Returns (path, data) or (None, None). Reads only a local JSON file —
@@ -1173,6 +1173,9 @@ def find_latest_gsc_sidecar(directory="."):
     Spec: seo_geo_deferred_spec_v1.md#G.4.
     """
     import glob as _glob
+    if directory is None:
+        import report_paths
+        directory = report_paths.reports_dir()
     candidates = _glob.glob(os.path.join(directory, "gsc_analysis_*.json"))
     if not candidates:
         return None, None

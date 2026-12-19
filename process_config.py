@@ -21,6 +21,7 @@ import os
 
 import db_connect
 import http_retry
+import report_paths
 
 #: `config.yml` beside this module — the repo root. Every loader's *default*
 #: config path, so the file a run reads does not depend on the directory the
@@ -52,4 +53,5 @@ def apply(cfg: dict | None) -> dict:
     policy = http_retry.apply_retry_policy(cfg)
     db_connect.apply_lock_timeout(cfg)
     db_connect.apply_database_path(cfg)
+    report_paths.apply_reports_dir(cfg)
     return policy

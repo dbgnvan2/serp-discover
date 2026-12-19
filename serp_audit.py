@@ -1,6 +1,7 @@
 import pandas as pd
 import time
 import os
+import report_paths
 import re
 import sys
 import random
@@ -132,11 +133,9 @@ def _resolve_output_names(input_csv):
     """
     slug = _derive_output_slug(input_csv)
     ts = datetime.now().strftime("%Y%m%d_%H%M")
-    return (
-        f"output/market_analysis_{slug}_{ts}.xlsx",
-        f"output/market_analysis_{slug}_{ts}.json",
-        f"output/market_analysis_{slug}_{ts}.md",
-    )
+    return tuple(
+        report_paths.report_path(f"market_analysis_{slug}_{ts}.{ext}")
+        for ext in ("xlsx", "json", "md"))
 
 
 OUTPUT_FILE, OUTPUT_JSON, OUTPUT_MD = _resolve_output_names(INPUT_FILE)

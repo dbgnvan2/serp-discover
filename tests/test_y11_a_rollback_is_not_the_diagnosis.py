@@ -333,6 +333,9 @@ _EXEMPT = {
     # the policies itself. Its first stated reason, that the path is never
     # config.yml, was simply wrong (the cold review of chunk Y12).
     ("brief_data_extraction", "load_yaml_config"),
+    # The test session's own guard: reads `files.reports_dir` only, to know
+    # which folder to watch. It runs no step and sets no policy.
+    ("conftest", "_configured_reports_dir"),
 }
 
 

@@ -5,6 +5,7 @@ import sys
 import threading
 import traceback
 import os
+import report_paths
 import csv
 import json
 import re
@@ -173,8 +174,8 @@ class SerpLauncherApp:
                     "  - Generates Market Analysis reports\n"
                     "  - Stores history in SQLite\n\n"
                     "OUTPUTS:\n"
-                    "  - output/market_analysis_<topic>_<ts>.json / .xlsx / .md\n"
-                    "  - output/competitor_handoff_<topic>_<ts>.json\n"
+                    "  - SERP Reports/market_analysis_<topic>_<ts>.json / .xlsx / .md\n"
+                    "  - SERP Reports/competitor_handoff_<topic>_<ts>.json\n"
                     "  - normalized/<ts>.serp_norm.json\n"
                     "  - the configured database (database.path) (updated)\n"
                     "  - diff_report.json (xlsx-vs-json validation)\n"
@@ -220,8 +221,8 @@ class SerpLauncherApp:
                     "(fallback) in .env. The Moz row allowance is read from the\n"
                     "account at runtime, not set here.\n\n"
                     "OUTPUTS:\n"
-                    "  - feasibility_<topic>_<ts>.md\n"
-                    "  - output/market_analysis_<topic>_<ts>.md (regenerated,\n"
+                    "  - SERP Reports/feasibility_<topic>_<ts>.md\n"
+                    "  - SERP Reports/market_analysis_<topic>_<ts>.md (regenerated,\n"
                     "    feasibility-ranked)"
                 )
             },
@@ -239,8 +240,8 @@ class SerpLauncherApp:
                     "  - PAA questions and competitor analysis\n\n"
                     "NOTE: Uses the LLM provider set under report_llm in config.yml.\n\n"
                     "OUTPUTS:\n"
-                    "  - content_opportunities_<topic>_<ts>.md\n"
-                    "  - advisory_briefing_<topic>_<ts>.md"
+                    "  - SERP Reports/content_opportunities_<topic>_<ts>.md\n"
+                    "  - SERP Reports/advisory_briefing_<topic>_<ts>.md"
                 )
             },
 
@@ -760,13 +761,17 @@ class SerpLauncherApp:
 
     def build_output_names(self, topic_slug):
         timestamp = datetime.now().strftime("%Y%m%d_%H%M")
+        folder = report_paths.resolve_reports_dir(self.load_config())
         return {
-            "output_xlsx": f"output/market_analysis_{topic_slug}_{timestamp}.xlsx",
-            "output_json": f"output/market_analysis_{topic_slug}_{timestamp}.json",
-            "output_md": f"output/market_analysis_{topic_slug}_{timestamp}.md",
-            "report_out": f"content_opportunities_{topic_slug}_{timestamp}.md",
-            "advisory_out": f"advisory_briefing_{topic_slug}_{timestamp}.md",
-            "feasibility_out": f"feasibility_{topic_slug}_{timestamp}.md",
+            key: report_paths.report_path(name, folder)
+            for key, name in (
+                ("output_xlsx", f"market_analysis_{topic_slug}_{timestamp}.xlsx"),
+                ("output_json", f"market_analysis_{topic_slug}_{timestamp}.json"),
+                ("output_md", f"market_analysis_{topic_slug}_{timestamp}.md"),
+                ("report_out", f"content_opportunities_{topic_slug}_{timestamp}.md"),
+                ("advisory_out", f"advisory_briefing_{topic_slug}_{timestamp}.md"),
+                ("feasibility_out", f"feasibility_{topic_slug}_{timestamp}.md"),
+            )
         }
 
     def find_latest_topic_output(self, prefix, topic_slug, extension):
@@ -774,8 +779,7 @@ class SerpLauncherApp:
             rf"^{re.escape(prefix)}_{re.escape(topic_slug)}(?:_\d{{8}}_\d{{4}})?{re.escape(extension)}$"
         )
         matches = []
-        # Check both cwd and output/ directory
-        search_dirs = [os.getcwd(), os.path.join(os.getcwd(), "output")]
+        search_dirs = [report_paths.resolve_reports_dir(self.load_config())]
         for sdir in search_dirs:
             if not os.path.exists(sdir): continue
             for name in os.listdir(sdir):
@@ -794,8 +798,7 @@ class SerpLauncherApp:
             rf"^{re.escape(prefix)}_.+?(?:_\d{{8}}_\d{{4}})?{re.escape(extension)}$"
         )
         matches = []
-        # Check both cwd and output/ directory
-        search_dirs = [os.getcwd(), os.path.join(os.getcwd(), "output")]
+        search_dirs = [report_paths.resolve_reports_dir(self.load_config())]
         for sdir in search_dirs:
             if not os.path.exists(sdir): continue
             for name in os.listdir(sdir):
@@ -1154,7 +1157,7 @@ class SerpLauncherApp:
                     f"{os.path.basename(run_context['keyword_file'])}: {added}\n"
                 )
             if script_info["file"] == "run_pipeline.py":
-                self.log("> Outputs: output/market_analysis_"
+                self.log("> Outputs: SERP Reports/market_analysis_"
                          f"{run_context['topic_slug']}_<time>.xlsx/.json/.md, named by the audit; "
                          "config.yml is updated only when the run succeeds\n")
             else:

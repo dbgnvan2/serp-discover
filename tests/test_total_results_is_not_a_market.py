@@ -18,7 +18,7 @@ import brief_prompts
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN_JSON = os.path.join(
-    REPO, "output",
+    REPO, "SERP Reports",
     "market_analysis_family-of-origin-seo-phrases_20261119_1442.json")
 
 

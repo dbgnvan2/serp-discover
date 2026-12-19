@@ -45,7 +45,7 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURE_JSON = os.path.join(
     REPO_ROOT, "tests", "fixtures", "market_analysis_reference_run.json")
 FULL_RUN_JSON = os.path.join(
-    REPO_ROOT, "output",
+    REPO_ROOT, "SERP Reports",
     "market_analysis_family_of_origin_work_20260826_2004.json")
 REAL_JSON = FULL_RUN_JSON if os.path.exists(FULL_RUN_JSON) else FIXTURE_JSON
 

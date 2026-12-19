@@ -5,6 +5,7 @@ Spec: serp_tool1_improvements_spec.md#I.5
 import json
 import os
 import re
+import report_paths
 import sys
 from collections import Counter
 from datetime import datetime
@@ -611,6 +612,11 @@ def model_footer(provider, model):
 
 def list_recommendations(data, args):
     config = load_yaml_config(args.config)
+    report_paths.apply_reports_dir(config)
+    args.report_out = args.report_out or report_paths.report_path(
+        "content_opportunities_report.md")
+    if getattr(args, "advisory_out", "x") is None:
+        args.advisory_out = report_paths.report_path("advisory_briefing.md")
     progress("[3/7] Resolving client context from YAML...")
     context = load_client_context_from_config(config)
 

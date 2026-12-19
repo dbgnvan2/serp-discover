@@ -152,18 +152,18 @@ def test_domain_review_uses_selected_topic(tmp_path, monkeypatch):
     serp_me = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(serp_me)
     monkeypatch.chdir(tmp_path)
-    (tmp_path / "output").mkdir()
+    (tmp_path / "SERP Reports").mkdir()
     (tmp_path / "config.yml").write_text(
-        "files:\n  output_json: output/market_analysis_other_20261201_0900.json\n"
-        "  output_xlsx: output/market_analysis_other_20261201_0900.xlsx\n")
+        "files:\n  output_json: SERP Reports/market_analysis_other_20261201_0900.json\n"
+        "  output_xlsx: SERP Reports/market_analysis_other_20261201_0900.xlsx\n")
     for name in ("market_analysis_other_20261201_0900.json",
                  "market_analysis_couples_20261130_0900.json",
                  "market_analysis_couples_20261130_0900.xlsx"):
-        (tmp_path / "output" / name).write_text("{}")
+        (tmp_path / "SERP Reports" / name).write_text("{}")
     (tmp_path / "keywords_couples.csv").write_text("couples counselling\n")
     monkeypatch.setattr(serp_me, "load_config_paths",
-                        lambda: {"json": "output/market_analysis_other_20261201_0900.json",
-                                 "xlsx": "output/market_analysis_other_20261201_0900.xlsx",
+                        lambda: {"json": "SERP Reports/market_analysis_other_20261201_0900.json",
+                                 "xlsx": "SERP Reports/market_analysis_other_20261201_0900.xlsx",
                                  "overrides": "domain_overrides.yml",
                                  "candidates_report": "domain_override_candidates.md"})
 

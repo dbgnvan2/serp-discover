@@ -327,7 +327,7 @@ steps 1.1-1.4 and feasibility is not one of them, so a pipeline run alone
 never fetches Domain Authority, however `DATAFORSEO_LOGIN` / `MOZ_TOKEN` are
 set in `.env`. Section 5c of the market report then says "Feasibility data
 unavailable for this run" and names this step. Run it against that run's
-`output/market_analysis_*.json` and the section fills in.
+`SERP Reports/market_analysis_*.json` and the section fills in.
 
 **Credentials:** `DATAFORSEO_LOGIN` + `DATAFORSEO_PASSWORD` (primary,
 pay-per-use) or `MOZ_TOKEN` (fallback). The Moz row allowance is read from
@@ -1239,7 +1239,11 @@ tool reports that it cannot compare them rather than guessing.
 
 ### Output Files
 
-For each run, Serp-Discover produces 7 files:
+For each run, Serp-Discover produces 7 files, all in the `SERP Reports/` folder.
+Keeping every report in one folder keeps the code folder clean and gives you one
+place to look for a run's results. The folder name is `files.reports_dir` in
+`config.yml`; serp-compete reads the handoff from the same folder, so if you
+rename it, change serp-compete's `orchestrator.handoff_source_dir` too.
 
 | File | What It Is | Who Reads It |
 |------|-----------|--------------|
@@ -1253,7 +1257,7 @@ For each run, Serp-Discover produces 7 files:
 
 > **Serp-Compete export (AI-visibility).** Separately, the standalone AI-visibility
 > probe (`probe_ai_visibility.py`) writes `ai_visibility_<topic>_<ts>.md`, and
-> `export_ai_visibility.py` writes `output/ai_visibility_export_<slug>_<ts>.json` —
+> `export_ai_visibility.py` writes `SERP Reports/ai_visibility_export_<slug>_<ts>.json` —
 > a schema-validated snapshot of the per-engine brand-mention and citation
 > leaderboards. **Why it matters:** Serp-Compete (Tool 2) consumes this file to
 > compute *competitive AI Share-of-Voice* — whose brand and sources the models

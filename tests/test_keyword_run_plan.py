@@ -118,10 +118,10 @@ def launcher(tmp_path, monkeypatch):
     monkeypatch.setattr(serp_me, "running_pipeline_processes", lambda *a, **k: [])
 
     (tmp_path / "config.yml").write_text("# keep\nfiles:\n  input_csv: old.csv\n"
-                                         "  output_json: output/old.json\n")
+                                         "  output_json: SERP Reports/old.json\n")
     (tmp_path / "keywords_topic.csv").write_text("alpha\n")
-    (tmp_path / "output").mkdir()
-    (tmp_path / "output" / "market_analysis_topic_20261114_0900.json").write_text("{}")
+    (tmp_path / "SERP Reports").mkdir()
+    (tmp_path / "SERP Reports" / "market_analysis_topic_20261114_0900.json").write_text("{}")
 
     root = tk.Tk()
     root.withdraw()

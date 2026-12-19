@@ -35,9 +35,9 @@ keyword feasibility via Domain Authority gap analysis.
   the GUI tests run locally. Each GUI test window takes keyboard focus on
   macOS, so while the user is at the machine run with `SERP_NO_GUI_TESTS=1`
   (GUI tests skip) and run the GUI tests only when the user says so.
-  `conftest.py` fails the run when a test leaves a new file in `output/`, and
+  `conftest.py` fails the run when a test leaves a new file in `SERP Reports/`, and
   sends the probe's serp-compete export to each test's `tmp_path`. A pipeline
-  run writing to `output/` during the test run also trips it.
+  run writing to `SERP Reports/` during the test run also trips it.
 - **Never `git add .`** — the repo accumulates output and draft files that
   must stay local. Only commit files intentionally changed for the current
   chunk.
@@ -95,7 +95,10 @@ Tests do not require API keys — all external calls are mocked.
 ## Output naming
 
 `market_analysis_{topic}_{YYYYMMDD_HHMM}.{json,xlsx,md}` plus
-`competitor_handoff_{topic}_{YYYYMMDD_HHMM}.json`.
+`competitor_handoff_{topic}_{YYYYMMDD_HHMM}.json`. Every run report (these,
+and the content-opportunities, advisory, feasibility, GSC and AI-visibility
+reports) is written to `files.reports_dir` (default `SERP Reports/`), never
+the repo root. serp-compete reads the handoff and AI-visibility export there.
 
 Topic slug derives from the keyword CSV filename (lowercase, spaces →
 underscores). The audit records

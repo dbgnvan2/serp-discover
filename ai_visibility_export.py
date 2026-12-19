@@ -8,7 +8,7 @@ Purpose:
     Serialize this repo's already-computed ``brand_mentions`` + ``ai_citations``
     rows for the latest probe run into a single, schema-validated JSON file that
     serp-compete consumes (it computes competitor *share* on top). Mirrors the
-    existing ``handoff_writer.build_competitor_handoff`` → ``output/*.json``
+    existing ``handoff_writer.build_competitor_handoff`` → ``SERP Reports/*.json``
     pattern so the two tools stay decoupled: Compete reads a versioned file, not
     this repo's SQLite.
 
@@ -40,6 +40,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import report_paths
 import re
 import sqlite3
 
@@ -271,7 +272,7 @@ def _ts_token(source_run_ts: str | None) -> str:
     return re.sub(r"[^0-9]", "", source_run_ts)[:12] or "00000000"
 
 
-def write_ai_visibility_export(export: dict | None, out_dir: str = "output",
+def write_ai_visibility_export(export: dict | None, out_dir: str | None = None,
                                client_slug: str = "client") -> str | None:
     """Write *export* to ``<out_dir>/ai_visibility_export_<slug>_<ts>.json``.
 
@@ -280,6 +281,7 @@ def write_ai_visibility_export(export: dict | None, out_dir: str = "output",
     """
     if export is None:
         return None
+    out_dir = out_dir or report_paths.reports_dir()
     os.makedirs(out_dir, exist_ok=True)
     ts = _ts_token(export.get("source_run_ts"))
     fname = f"ai_visibility_export_{client_slug}_{ts}.json"
@@ -289,7 +291,7 @@ def write_ai_visibility_export(export: dict | None, out_dir: str = "output",
     return path
 
 
-def export_latest(db_path: str, out_dir: str = "output", client_slug: str = "client",
+def export_latest(db_path: str, out_dir: str | None = None, client_slug: str = "client",
                   client_name: str | None = None, run_ts: str | None = None) -> str | None:
     """Convenience: build the latest export and write it. Returns the path or None."""
     export = build_ai_visibility_export(db_path, run_ts=run_ts, client_name=client_name)

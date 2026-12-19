@@ -68,8 +68,9 @@ def main():
     parser.add_argument("--out", help="Legacy single-brief output markdown path")
     parser.add_argument("--index", type=int, default=0, help="Legacy brief recommendation index")
     parser.add_argument("--list", action="store_true", help="Generate improved opportunity report")
-    parser.add_argument("--report-out", default="content_opportunities_report.md",
-                        help="Output markdown path for improved report mode")
+    parser.add_argument("--report-out", default=None,
+                        help="Output markdown path for improved report mode "
+                             "(default: files.reports_dir/content_opportunities_report.md)")
     parser.add_argument("--prompt-spec", default=MAIN_REPORT_PROMPT_DEFAULT,
                         help="Main report prompt directory (system.md + user_template.md) or legacy combined markdown spec")
     parser.add_argument("--advisory-prompt-dir", default=ADVISORY_PROMPT_DEFAULT,
@@ -89,8 +90,9 @@ def main():
                         help="Write the LLM report even if evidence validation flags unsupported claims")
     parser.add_argument("--advisory-briefing", action="store_true",
                         help="Run a second LLM pass to produce a strategic advisory briefing")
-    parser.add_argument("--advisory-out", default="advisory_briefing.md",
-                        help="Output path for the advisory briefing")
+    parser.add_argument("--advisory-out", default=None,
+                        help="Output path for the advisory briefing "
+                             "(default: files.reports_dir/advisory_briefing.md)")
     parser.add_argument("--advisory-model", default=None,
                         help="Advisory model (default: report_llm.advisory_model in config.yml)")
     args = parser.parse_args()

@@ -116,7 +116,7 @@ def test_d4_16_numbers_the_brief_restates_are_checked_against_the_data():
     import brief_data_extraction
     repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     fixture = os.path.join(
-        repo, "output",
+        repo, "SERP Reports",
         "market_analysis_family-of-origin-seo-phrases_20260828_1433.json")
     if os.path.exists(fixture):
         with open(fixture) as fh:

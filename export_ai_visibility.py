@@ -4,7 +4,7 @@
 Spec: discover AV-EXPORT (serp-compete/compete-spec.md#C1 dependency).
 
 Reads the already-stored ``brand_mentions`` / ``ai_citations`` tables (no
-re-probe, no cost) and writes ``output/ai_visibility_export_<slug>_<ts>.json``
+re-probe, no cost) and writes ``SERP Reports/ai_visibility_export_<slug>_<ts>.json``
 for serp-compete to consume. Run any time after a probe run:
 
     python3 export_ai_visibility.py --out output
@@ -68,7 +68,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--db", default=None,
                         help="SQLite database path (default: the configured "
                              "database.path)")
-    parser.add_argument("--out", default="output", help="Output directory")
+    parser.add_argument("--out", default=None,
+                        help="Output directory (default: files.reports_dir)")
     parser.add_argument("--config", default=None, help="Config path (for client slug/name)")
     args = parser.parse_args(argv)
 

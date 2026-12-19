@@ -35,6 +35,7 @@ import glob
 import json
 import logging
 import os
+import report_paths
 import re
 import sys
 from datetime import date, datetime, timedelta
@@ -299,7 +300,7 @@ def _latest_analysis_json(config: dict) -> str | None:
     configured = (config.get("files", {}) or {}).get("output_json")
     if configured and os.path.exists(configured):
         return configured
-    candidates = glob.glob("market_analysis_*.json") + glob.glob("output/market_analysis_*.json")
+    candidates = glob.glob(os.path.join(report_paths.reports_dir(), "market_analysis_*.json"))
     if not candidates:
         return None
     return max(candidates, key=os.path.getmtime)
@@ -310,7 +311,7 @@ def _derive_output_base(json_path: str) -> str:
     slug = re.sub(r"^market_analysis_", "", base)
     slug = re.sub(r"(?:_\d{8}_\d{4})?\.json$", "", slug) or "report"
     timestamp = datetime.now().strftime("%Y%m%d_%H%M")
-    return f"gsc_analysis_{slug}_{timestamp}"
+    return report_paths.report_path(f"gsc_analysis_{slug}_{timestamp}")
 
 
 # ---------------------------------------------------------------------------

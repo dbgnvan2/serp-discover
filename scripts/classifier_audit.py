@@ -4,8 +4,8 @@ Loads a fixture run's organic results and reports which URLs are classified
 as 'other', grouping them by domain and showing titles + snippets for review.
 
 Usage:
-    python scripts/classifier_audit.py output/market_analysis_<topic>_<ts>.json
-    python scripts/classifier_audit.py output/market_analysis_<topic>_<ts>.json --output docs/classifier_audit_<topic>.md
+    python scripts/classifier_audit.py "SERP Reports"/market_analysis_<topic>_<ts>.json
+    python scripts/classifier_audit.py "SERP Reports"/market_analysis_<topic>_<ts>.json --output docs/classifier_audit_<topic>.md
 """
 from __future__ import annotations
 

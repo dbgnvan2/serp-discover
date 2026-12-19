@@ -10,14 +10,14 @@ The tool scrapes Google search results (SERPs) for a keyword set, enriches and c
 
 ## What it produces
 
-For each keyword set you run, the tool writes:
+For each keyword set you run, the tool writes these files into the `SERP Reports/` folder (set by `files.reports_dir` in `config.yml`):
 
 | File | What it is |
 |------|-----------|
-| `output/market_analysis_<topic>_<timestamp>.json` | Full structured data — the source of truth for all downstream steps |
-| `output/market_analysis_<topic>_<timestamp>.xlsx` | Same data in Excel, one sheet per data type |
-| `output/market_analysis_<topic>_<timestamp>.md` | Markdown summary |
-| `output/competitor_handoff_<topic>_<timestamp>.json` | Validated competitor list for Tool 2 (serp-compete) |
+| `market_analysis_<topic>_<timestamp>.json` | Full structured data — the source of truth for all downstream steps |
+| `market_analysis_<topic>_<timestamp>.xlsx` | Same data in Excel, one sheet per data type |
+| `market_analysis_<topic>_<timestamp>.md` | Markdown summary |
+| `competitor_handoff_<topic>_<timestamp>.json` | Validated competitor list for Tool 2 (serp-compete) |
 | `content_opportunities_<topic>_<timestamp>.md` | LLM content brief — which pages to create and why |
 | `advisory_briefing_<topic>_<timestamp>.md` | Executive advisory — strategic framing and priorities |
 | `feasibility_<topic>_<timestamp>.md` | Domain Authority gap analysis — how hard each keyword is to rank for |
@@ -118,15 +118,15 @@ source venv/bin/activate
 python3 run_pipeline.py
 
 # Content brief only (after pipeline has run)
-python3 generate_content_brief.py --json output/market_analysis_<topic>_<timestamp>.json --list
+python3 generate_content_brief.py --json "SERP Reports"/market_analysis_<topic>_<timestamp>.json --list
 
 # Feasibility analysis only (free re-run — uses DA cache)
-python3 run_feasibility.py --json output/market_analysis_<topic>_<timestamp>.json
+python3 run_feasibility.py --json "SERP Reports"/market_analysis_<topic>_<timestamp>.json
 
 # Re-classify without re-fetching
 python3 refresh_analysis_outputs.py \
-  --json output/market_analysis_<topic>_<timestamp>.json \
-  --xlsx output/market_analysis_<topic>_<timestamp>.xlsx
+  --json "SERP Reports"/market_analysis_<topic>_<timestamp>.json \
+  --xlsx "SERP Reports"/market_analysis_<topic>_<timestamp>.xlsx
 
 # Export SQLite history to CSV
 python3 export_history.py
@@ -281,7 +281,7 @@ The validator hard-fails if the LLM report contradicts `serp_intent.primary_inte
 After every pipeline run, the tool writes:
 
 ```
-output/competitor_handoff_<topic>_<timestamp>.json
+SERP Reports/competitor_handoff_<topic>_<timestamp>.json
 ```
 
 This is the input file for **serp-compete** (Tool 2), which audits the top competitor pages in depth. The file is validated against `handoff_schema.json` (draft-07) before being written — if validation fails, no file is written and the error is logged. The `audit_targets` block in `config.yml` controls how many URLs are included and which domains to exclude.
@@ -335,7 +335,7 @@ After a pipeline run the GUI auto-opens a domain override checklist if candidate
 
 ```bash
 python3 generate_domain_override_candidates.py \
-  --json output/market_analysis_<topic>_<timestamp>.json \
+  --json "SERP Reports"/market_analysis_<topic>_<timestamp>.json \
   --overrides domain_overrides.yml \
   --out domain_override_candidates.md
 ```
@@ -344,8 +344,8 @@ After approving overrides, refresh the analysis without re-fetching:
 
 ```bash
 python3 refresh_analysis_outputs.py \
-  --json output/market_analysis_<topic>_<timestamp>.json \
-  --xlsx output/market_analysis_<topic>_<timestamp>.xlsx
+  --json "SERP Reports"/market_analysis_<topic>_<timestamp>.json \
+  --xlsx "SERP Reports"/market_analysis_<topic>_<timestamp>.xlsx
 ```
 
 ---
@@ -386,7 +386,7 @@ All tests run without API keys — external calls are mocked.
 
 ## Output file naming
 
-Files follow this convention:
+Files are written to `SERP Reports/` and follow this convention:
 
 ```
 market_analysis_<topic>_<YYYYMMDD_HHMM>.json

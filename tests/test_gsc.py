@@ -15,6 +15,7 @@ Spec: seo_geo_deferred_spec_v1.md#G.4 (decision gate D-3)
 """
 import json
 import os
+import report_paths
 import sqlite3
 import sys
 import tempfile
@@ -561,7 +562,8 @@ class TestEndToEndRun(unittest.TestCase):
 
     def test_output_base_matches_gitignored_glob(self):
         base = rga._derive_output_base("market_analysis_leila_20260504_2020.json")
-        self.assertTrue(base.startswith("gsc_analysis_leila_"))
+        self.assertEqual(os.path.dirname(base), report_paths.reports_dir())
+        self.assertTrue(os.path.basename(base).startswith("gsc_analysis_leila_"))
         with open(os.path.join(_REPO_ROOT, ".gitignore"), encoding="utf-8") as f:
             self.assertIn("gsc_analysis_*", f.read())
 

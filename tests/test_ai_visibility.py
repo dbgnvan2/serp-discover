@@ -16,6 +16,7 @@ Spec: seo_geo_deferred_spec_v1.md#G.1 (decision gate D-2)
 """
 import json
 import os
+import report_paths
 import sqlite3
 import tempfile
 import unittest
@@ -548,7 +549,8 @@ class TestReport(unittest.TestCase):
 
     def test_output_name_matches_gitignored_glob(self):
         path = pav._derive_output_path("market_analysis_leila_20260504_2020.json")
-        self.assertTrue(path.startswith("ai_visibility_leila_"))
+        self.assertEqual(os.path.dirname(path), report_paths.reports_dir())
+        self.assertTrue(os.path.basename(path).startswith("ai_visibility_leila_"))
         self.assertTrue(path.endswith(".md"))
 
 

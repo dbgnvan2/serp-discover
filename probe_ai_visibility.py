@@ -39,6 +39,7 @@ import glob
 import json
 import logging
 import os
+import report_paths
 import re
 import sqlite3
 import storage
@@ -337,7 +338,7 @@ def _latest_analysis_json(config: dict) -> str | None:
     configured = (config.get("files", {}) or {}).get("output_json")
     if configured and os.path.exists(configured):
         return configured
-    candidates = glob.glob("market_analysis_*.json") + glob.glob("output/market_analysis_*.json")
+    candidates = glob.glob(os.path.join(report_paths.reports_dir(), "market_analysis_*.json"))
     if not candidates:
         return None
     return max(candidates, key=os.path.getmtime)
@@ -348,7 +349,7 @@ def _derive_output_path(json_path: str) -> str:
     slug = re.sub(r"^market_analysis_", "", base)
     slug = re.sub(r"(?:_\d{8}_\d{4})?\.json$", "", slug) or "report"
     timestamp = datetime.now().strftime("%Y%m%d_%H%M")
-    return f"ai_visibility_{slug}_{timestamp}.md"
+    return report_paths.report_path(f"ai_visibility_{slug}_{timestamp}.md")
 
 
 # ---------------------------------------------------------------------------
@@ -2049,10 +2050,10 @@ def main(argv: list[str] | None = None) -> int:
     # AV-EXPORT: refresh the serp-compete consumption file from this run's stored
     # brand_mentions/ai_citations (pure read, no re-probe). The export is a
     # Compete-bound artifact like competitor_handoff_*.json, so it always lands in
-    # output/ regardless of where the human --out report goes. Guarded so an
+    # the reports folder regardless of where the human --out report goes. Guarded so an
     # export failure can never abort a paid probe run. Spec: discover AV-EXPORT.
     av_path = _safe_write_av_export(
-        db_path, "output", client_slug, analysis_cfg.get("client_name"), run_ts)
+        db_path, report_paths.reports_dir(), client_slug, analysis_cfg.get("client_name"), run_ts)
     if av_path:
         print(f"AI_VISIBILITY_EXPORT_OUT={av_path}")
 
