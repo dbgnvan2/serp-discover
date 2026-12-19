@@ -9,8 +9,8 @@ serp-compete looks. Paths recorded in config.yml are stored relative to the
 repo root (`to_config`) and read back with `from_config`, so the file stays
 the same on every machine.
 
-serp-compete reads the handoff and AI-visibility export from this folder
-(`orchestrator.handoff_source_dir` there); change both when renaming it.
+serp-compete reads this key from config.yml (its `config_io.discover_reports_dir`)
+and takes the handoff and AI-visibility export from the same folder.
 """
 
 import logging

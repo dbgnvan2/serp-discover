@@ -33,8 +33,8 @@ serpapi:
   related_questions_ai_max_calls: 5
 files:
   # Where every run report, brief and handoff is written. A relative path is
-  # taken from the repo root, wherever the tool is started. serp-compete reads its
-  # handoff and AI-visibility export from here: change both if you rename it.
+  # taken from the repo root, wherever the tool is started. serp-compete reads
+  # this key and takes its handoff and AI-visibility export from the same folder.
   reports_dir: SERP Reports
   input_csv: keywords_Couples Counselling Keywords.csv
   output_xlsx: SERP Reports/market_analysis_couples_counselling_keywords_20261219_0950.xlsx

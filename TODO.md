@@ -23,10 +23,6 @@ review findings not yet fixed. Each line says why it is not done.
 - **Async model-list fetch at GUI start.** `serp-me.py` fetches the model list
   before the window opens; a 3 s timeout bounds the wait. Fix: fetch after the
   window is shown and refill the combobox.
-- **serp-compete hard-codes `SERP Reports`** in `orchestrator.py`,
-  `sov_analyzer.py` and `run_audit.sh`. Renaming the folder here leaves
-  compete reading stale files from the old one. Fix: read
-  `files.reports_dir` from serp-discover's `config.yml`.
 - **Run outputs are recorded in the cwd's `config.yml`.** `pipeline_status.finish_run`
   and `run_pipeline.main` open `config.yml` relative to the current directory,
   while `serp_audit` reads the repo's. Run from elsewhere, the output paths

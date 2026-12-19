@@ -1242,8 +1242,8 @@ tool reports that it cannot compare them rather than guessing.
 For each run, Serp-Discover produces 7 files, all in the `SERP Reports/` folder.
 Keeping every report in one folder keeps the code folder clean and gives you one
 place to look for a run's results. The folder name is `files.reports_dir` in
-`config.yml`; serp-compete reads the handoff from the same folder, so if you
-rename it, change serp-compete's `orchestrator.handoff_source_dir` too.
+`config.yml`; serp-compete reads that setting and takes the handoff from the
+same folder, so a rename is followed there.
 
 | File | What It Is | Who Reads It |
 |------|-----------|--------------|
