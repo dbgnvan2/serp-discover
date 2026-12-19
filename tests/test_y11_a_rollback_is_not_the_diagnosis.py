@@ -316,6 +316,9 @@ _LOADERS = {
     ("report_llm", "load_settings"): None,
     ("run_gsc_analysis", "_load_config"): None,
     ("generate_insight_report", "_load_config"): None,
+    # Asks process_config.config_path() for the file rather than naming it,
+    # so the walk missed it until it learned that form.
+    ("keyword_enrich", "load_config"): None,
 }
 
 #: Functions that parse `config.yml` and legitimately set no policy, each with
@@ -342,7 +345,8 @@ _EXEMPT = {
 def _functions_parsing_the_config():
     """`(module, function)` for every module-level function that parses
     `config.yml`: it calls `yaml.safe_load` and either names the file or takes
-    a `config_path`/`config_file` to read it from.
+    a `config_path`/`config_file` to read it from, or asks
+    `process_config.config_path()` for it.
 
     The parameter half was added in review chunk Y12: a loader whose path
     arrives as an argument names no file, and `export_ai_visibility._load_config`
@@ -363,7 +367,10 @@ def _functions_parsing_the_config():
                 continue
             params = ({arg.arg for arg in node.args.args}
                       | {arg.arg for arg in node.args.kwonlyargs})
-            if "'config.yml'" in dumped or (params & config_params):
+            # A loader may also ask `process_config.config_path()` for the
+            # repo's file rather than name it (run_pipeline.main does).
+            if ("'config.yml'" in dumped or (params & config_params)
+                    or "attr='config_path'" in dumped):
                 found.add((module, node.name))
     return found
 

@@ -70,9 +70,12 @@ def run_command(cmd, description, allow_codes=(), timeout=DEFAULT_STEP_TIMEOUT_S
 
 def main():
     # Load Config
+    # The repo's own config.yml, which serp_audit reads and writes, not the
+    # cwd's: started from another directory the two used to differ.
+    config_file = process_config.config_path()
     config = {}
-    if os.path.exists("config.yml"):
-        with open("config.yml", "r") as f:
+    if os.path.exists(config_file):
+        with open(config_file, "r") as f:
             config = yaml.safe_load(f) or {}
     # This process now reads one of the policies it sets — the closing
     # summary names the database — so it applies them like every other
@@ -90,8 +93,8 @@ def main():
                              timeout=timeout)
 
     # Re-read config: serp_audit.py writes the actual output paths on completion.
-    if os.path.exists("config.yml"):
-        with open("config.yml", "r") as f:
+    if os.path.exists(config_file):
+        with open(config_file, "r") as f:
             config = yaml.safe_load(f) or {}
     files_cfg = config.get("files", {})
 

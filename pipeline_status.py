@@ -9,6 +9,8 @@ Tests: tests/test_pipeline_exit_codes.py
 
 import logging
 import os
+
+import process_config
 import report_paths
 
 import yaml
@@ -63,12 +65,13 @@ def missing_outputs(written):
 CONFIG_PATH_KEYS = {"json": "output_json", "xlsx": "output_xlsx", "md": "output_md"}
 
 
-def finish_run(written, paths, config_path="config.yml", input_csv=None,
+def finish_run(written, paths, config_path=None, input_csv=None,
                incomplete_keywords=None, missing_blocks=None, failed_queries=None):
     """End-of-run status for the audit. Returns the process exit code.
 
     All outputs written: record their paths, and the keyword file they came
-    from (``input_csv``), in config.yml. Any output missing:
+    from (``input_csv``), in config.yml — the repo's own unless *config_path*
+    names another, never the cwd's, which serp_audit does not read. Any output missing:
     the run failed, config.yml is left alone, and the outputs that were written
     are renamed ``<name>.failed`` so steps that pick the newest
     ``market_analysis_*.json`` do not use a partial run.
@@ -118,6 +121,7 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
             f"Run failed: output not written: {', '.join(missing)}. config.yml output paths "
             f"were left unchanged. Partial outputs kept as: {', '.join(set_aside) or 'none'}")
         return EXIT_FAILED
+    config_path = process_config.config_path(config_path)
     try:
         cfg = {}
         if os.path.exists(config_path):
@@ -127,7 +131,7 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
         for name, key in CONFIG_PATH_KEYS.items():
             cfg["files"][key] = report_paths.to_config(paths[name])
         if input_csv:
-            cfg["files"]["input_csv"] = input_csv
+            cfg["files"]["input_csv"] = report_paths.to_config(input_csv)
         save_yaml_preserving_comments(config_path, cfg)
         print(f"Updated {config_path}: output paths set to {paths['json']}")
     except Exception as e:

@@ -107,7 +107,7 @@ SHARED_CONFIG = load_shared_config()
 
 # The launcher names the keyword file in the environment; config.yml is the fallback.
 INPUT_FILE = (os.environ.get("SERP_INPUT_CSV", "").strip()
-              or CONFIG.get("files", {}).get("input_csv", "keywords.csv"))
+              or report_paths.from_config(CONFIG.get("files", {}).get("input_csv", "keywords.csv")))
 
 
 def _derive_output_slug(input_csv):
@@ -2172,7 +2172,7 @@ def _run(run_id):
     _incomplete = brief_validation.missing_serp_keywords(full_data)
     exit_code = pipeline_status.finish_run(outputs_written, {
         "json": OUTPUT_JSON, "xlsx": OUTPUT_FILE, "md": OUTPUT_MD, "handoff": _handoff_path},
-        input_csv=INPUT_FILE, incomplete_keywords=_incomplete,
+        config_path=CONFIG_PATH, input_csv=INPUT_FILE, incomplete_keywords=_incomplete,
         missing_blocks=missing_blocks, failed_queries=failed_queries)
 
     # Stamp only once every output is on disk, so a run that aborted part-way

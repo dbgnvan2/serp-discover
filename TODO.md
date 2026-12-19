@@ -23,10 +23,6 @@ review findings not yet fixed. Each line says why it is not done.
 - **Async model-list fetch at GUI start.** `serp-me.py` fetches the model list
   before the window opens; a 3 s timeout bounds the wait. Fix: fetch after the
   window is shown and refill the combobox.
-- **Run outputs are recorded in the cwd's `config.yml`.** `pipeline_status.finish_run`
-  and `run_pipeline.main` open `config.yml` relative to the current directory,
-  while `serp_audit` reads the repo's. Run from elsewhere, the output paths
-  go to a stray file and the probes read the previous run's JSON. Fix: use
-  `process_config.config_path()` (tests write a cwd config and need updating).
-  `files.input_csv`, `domain_overrides` and the candidates report are still
-  cwd-relative too.
+- **`files.domain_overrides` and `domain_override_candidates.md` are
+  cwd-relative** (`refresh_analysis_outputs.load_config_paths`), unlike the
+  output and keyword paths beside them, which resolve against the repo root.

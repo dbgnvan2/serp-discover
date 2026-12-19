@@ -8,6 +8,7 @@ import os
 
 import pytest
 
+import process_config
 import report_paths
 
 import pipeline_status as ps
@@ -143,6 +144,8 @@ def test_config_update_failure_exits_nonzero(tmp_path):
 
 def test_run_pipeline_fails_when_outputs_missing(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
+    # run_pipeline reads the repo's config.yml; the temp dir stands in for it.
+    monkeypatch.setattr(process_config, "DEFAULT_CONFIG_PATH", str(tmp_path / "config.yml"))
     (tmp_path / "config.yml").write_text(
         "files:\n  output_xlsx: gone.xlsx\n  output_json: gone.json\n")
     steps = []
@@ -159,6 +162,8 @@ def test_run_pipeline_fails_when_outputs_missing(tmp_path, monkeypatch, capsys):
 
 def test_run_pipeline_runs_every_step_when_outputs_exist(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
+    # run_pipeline reads the repo's config.yml; the temp dir stands in for it.
+    monkeypatch.setattr(process_config, "DEFAULT_CONFIG_PATH", str(tmp_path / "config.yml"))
     monkeypatch.setattr(report_paths, "REPO_ROOT", str(tmp_path))  # recorded paths resolve here
     (tmp_path / "a.xlsx").write_text("x")
     (tmp_path / "a.json").write_text(json.dumps({}))
