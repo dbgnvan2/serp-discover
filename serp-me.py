@@ -847,9 +847,9 @@ class SerpLauncherApp:
         configured_json = files_cfg.get("output_json")
         configured_xlsx = files_cfg.get("output_xlsx")
         configured_md = files_cfg.get("output_md")
-        config_json_path = os.path.join(os.getcwd(), configured_json) if configured_json else None
-        config_xlsx_path = os.path.join(os.getcwd(), configured_xlsx) if configured_xlsx else None
-        config_md_path = os.path.join(os.getcwd(), configured_md) if configured_md else None
+        config_json_path = report_paths.from_config(configured_json)
+        config_xlsx_path = report_paths.from_config(configured_xlsx)
+        config_md_path = report_paths.from_config(configured_md)
 
         if (
             os.path.basename(keyword_file) == "keywords.csv"

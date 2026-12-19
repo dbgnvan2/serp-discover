@@ -1185,7 +1185,8 @@ def load_priority_keywords_from_analysis(path):
 def get_ai_priority_keywords():
     if AI_PRIORITY_KEYWORDS_ENV:
         return set(AI_PRIORITY_KEYWORDS_ENV)
-    analysis_path = CONFIG.get("files", {}).get("output_json", "market_analysis_v2.json")
+    analysis_path = report_paths.from_config(
+        CONFIG.get("files", {}).get("output_json", "market_analysis_v2.json"))
     return load_priority_keywords_from_analysis(analysis_path)
 
 
@@ -1257,7 +1258,7 @@ def run_situational_probes(root_keywords, paa_rows, run_id):
 
     ordered = query_variants.situational_keyword_order(
         list(root_keywords), SITUATIONAL_KEYWORDS_MODE,
-        CONFIG.get("files", {}).get("output_json", ""))
+        report_paths.from_config(CONFIG.get("files", {}).get("output_json", "")))
     jobs = query_variants.generate_situational_probes(
         ordered, paa_rows,
         max_total=SITUATIONAL_MAX_PROBES_PER_RUN,

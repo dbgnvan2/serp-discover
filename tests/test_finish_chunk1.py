@@ -152,6 +152,7 @@ def test_domain_review_uses_selected_topic(tmp_path, monkeypatch):
     serp_me = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(serp_me)
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(serp_me.report_paths, "REPO_ROOT", str(tmp_path))
     (tmp_path / "SERP Reports").mkdir()
     (tmp_path / "config.yml").write_text(
         "files:\n  output_json: SERP Reports/market_analysis_other_20261201_0900.json\n"

@@ -88,6 +88,16 @@ def pytest_sessionfinish(session, exitstatus):
 
 
 @pytest.fixture(autouse=True)
+def _restore_reports_dir():
+    """A test that runs a config loader (process_config.apply) rebinds
+    report_paths.REPORTS_DIR; put it back so later tests write where the
+    session guard above is watching."""
+    saved = report_paths.REPORTS_DIR
+    yield
+    report_paths.REPORTS_DIR = saved
+
+
+@pytest.fixture(autouse=True)
 def _av_export_into_tmp(tmp_path, monkeypatch):
     """probe_ai_visibility.main() always writes the serp-compete export to
     the reports folder. Any test that runs main() gets it written to its own tmp_path;

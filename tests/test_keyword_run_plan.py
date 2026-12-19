@@ -110,6 +110,8 @@ def launcher(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(REPO)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(rc, "running_pipeline_processes", lambda *a, **k: [])
+    import report_paths
+    monkeypatch.setattr(report_paths, "REPO_ROOT", str(tmp_path))
     spec = importlib.util.spec_from_file_location("serp_me", os.path.join(REPO, "serp-me.py"))
     serp_me = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(serp_me)

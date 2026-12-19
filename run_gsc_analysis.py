@@ -297,7 +297,7 @@ def _load_config(config_path: str | None = None) -> dict:
 
 
 def _latest_analysis_json(config: dict) -> str | None:
-    configured = (config.get("files", {}) or {}).get("output_json")
+    configured = report_paths.from_config((config.get("files", {}) or {}).get("output_json"))
     if configured and os.path.exists(configured):
         return configured
     candidates = glob.glob(os.path.join(report_paths.reports_dir(), "market_analysis_*.json"))

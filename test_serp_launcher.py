@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest import mock
 
 import process_config
+import report_paths
 
 from tk_probe import tkinter_usable
 
@@ -73,14 +74,17 @@ class TestSerpLauncherResolution(unittest.TestCase):
             cwd = os.getcwd()
             try:
                 os.chdir(tmpdir)
+                # Reports live in <repo root>/SERP Reports; the temp dir stands in for the repo.
+                self.enterContext(mock.patch.object(report_paths, "REPO_ROOT", tmpdir))
                 Path("keywords.csv").write_text("estrangement\nestrangement grief\n", encoding="utf-8")
                 Path("keywords_estrangement.csv").write_text(
                     "estrangement\nestrangement grief\n",
                     encoding="utf-8",
                 )
-                Path("market_analysis_estrangement_20260311_1733.json").write_text("{}", encoding="utf-8")
-                Path("market_analysis_estrangement_20260311_1733.xlsx").write_text("", encoding="utf-8")
-                Path("market_analysis_estrangement_20260311_1733.md").write_text("", encoding="utf-8")
+                Path("SERP Reports").mkdir()
+                for ext in (".json", ".xlsx", ".md"):
+                    Path("SERP Reports", "market_analysis_estrangement_20260311_1733" + ext).write_text(
+                        "{}" if ext == ".json" else "", encoding="utf-8")
 
                 slug, latest_json, latest_xlsx, latest_md = app.resolve_existing_analysis_outputs(
                     os.path.join(tmpdir, "keywords.csv"),
@@ -105,6 +109,8 @@ class TestSerpLauncherResolution(unittest.TestCase):
                 self.enterContext(mock.patch.object(
                     process_config, "DEFAULT_CONFIG_PATH",
                     os.path.join(tmpdir, "config.yml")))
+                # Recorded output paths resolve against the repo root.
+                self.enterContext(mock.patch.object(report_paths, "REPO_ROOT", tmpdir))
                 Path("keywords.csv").write_text("estrangement\n", encoding="utf-8")
                 Path("config.yml").write_text(
                     "files:\n"

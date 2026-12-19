@@ -12,6 +12,7 @@ import db_connect
 import subprocess
 import sys
 import os
+import report_paths
 import yaml
 
 import pipeline_status
@@ -95,8 +96,8 @@ def main():
     files_cfg = config.get("files", {})
 
     # 2. Validate Data Consistency
-    xlsx_file = files_cfg.get("output_xlsx", "market_analysis_v2.xlsx")
-    json_file = files_cfg.get("output_json", "market_analysis_v2.json")
+    xlsx_file = report_paths.from_config(files_cfg.get("output_xlsx", "market_analysis_v2.xlsx"))
+    json_file = report_paths.from_config(files_cfg.get("output_json", "market_analysis_v2.json"))
     diff_file = "diff_report.json"
 
     # B4: the audit exited 0, so its outputs must exist. Missing files are a

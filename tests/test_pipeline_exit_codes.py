@@ -8,6 +8,8 @@ import os
 
 import pytest
 
+import report_paths
+
 import pipeline_status as ps
 import run_pipeline
 import serp_audit
@@ -157,6 +159,7 @@ def test_run_pipeline_fails_when_outputs_missing(tmp_path, monkeypatch, capsys):
 
 def test_run_pipeline_runs_every_step_when_outputs_exist(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(report_paths, "REPO_ROOT", str(tmp_path))  # recorded paths resolve here
     (tmp_path / "a.xlsx").write_text("x")
     (tmp_path / "a.json").write_text(json.dumps({}))
     (tmp_path / "config.yml").write_text("files:\n  output_xlsx: a.xlsx\n  output_json: a.json\n")

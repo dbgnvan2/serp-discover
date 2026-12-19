@@ -6,6 +6,7 @@ refetching SERP data.
 import argparse
 import json
 import os
+import report_paths
 
 import openpyxl
 import yaml
@@ -52,8 +53,8 @@ def load_config_paths(config_path=None):
     config = load_config(config_path)
     files_cfg = config.get("files", {})
     return {
-        "json": files_cfg.get("output_json", "market_analysis_v2.json"),
-        "xlsx": files_cfg.get("output_xlsx", "market_analysis_v2.xlsx"),
+        "json": report_paths.from_config(files_cfg.get("output_json", "market_analysis_v2.json")),
+        "xlsx": report_paths.from_config(files_cfg.get("output_xlsx", "market_analysis_v2.xlsx")),
         "overrides": files_cfg.get("domain_overrides", "domain_overrides.yml"),
         "candidates_report": "domain_override_candidates.md",
     }

@@ -35,13 +35,14 @@ class TestOutputSlugDerivation(unittest.TestCase):
         self.assertEqual(list(inspect.signature(serp_audit._resolve_output_names).parameters),
                          ["input_csv"])
         xlsx, json_path, md = serp_audit._resolve_output_names("keywords_estrangement.csv")
-        self.assertRegex(json_path, r"^SERP Reports/market_analysis_estrangement_\d{8}_\d{4}\.json$")
+        self.assertEqual(os.path.dirname(json_path), serp_audit.report_paths.reports_dir())
+        self.assertRegex(os.path.basename(json_path), r"^market_analysis_estrangement_\d{8}_\d{4}\.json$")
         self.assertEqual(xlsx[:-5], json_path[:-5])
         self.assertEqual(md[:-3], json_path[:-5])
 
     def test_resolve_generates_fresh_names_when_no_config(self):
         xlsx, json_path, md = serp_audit._resolve_output_names("Substance_Use.csv")
-        self.assertTrue(json_path.startswith("SERP Reports/market_analysis_substance_use_"))
+        self.assertTrue(os.path.basename(json_path).startswith("market_analysis_substance_use_"))
         self.assertTrue(json_path.endswith(".json"))
 
 

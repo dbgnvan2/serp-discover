@@ -9,6 +9,7 @@ Tests: tests/test_pipeline_exit_codes.py
 
 import logging
 import os
+import report_paths
 
 import yaml
 
@@ -124,7 +125,7 @@ def finish_run(written, paths, config_path="config.yml", input_csv=None,
                 cfg = yaml.safe_load(f) or {}
         cfg.setdefault("files", {})
         for name, key in CONFIG_PATH_KEYS.items():
-            cfg["files"][key] = paths[name]
+            cfg["files"][key] = report_paths.to_config(paths[name])
         if input_csv:
             cfg["files"]["input_csv"] = input_csv
         save_yaml_preserving_comments(config_path, cfg)
