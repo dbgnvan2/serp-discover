@@ -11,6 +11,7 @@ import os
 
 import metrics
 import db_connect
+import serp_provider
 import storage
 
 def _db_path():
@@ -96,7 +97,8 @@ def plot_history(keyword):
     # as the primary SERP but measures a different query, and an aborted run
     # has no complete set of rows. Without them a pivot's rank 1 plotted as if
     # the client had reached rank 1 for the keyword itself (review chunk Y4).
-    query = ("SELECT r.run_date, s.rank, s.domain" + PLOTTABLE_ROWS
+    query = ("SELECT r.run_date, s.rank, s.domain, r.search_provider"
+             + PLOTTABLE_ROWS
              + "      AND s.keyword_text = ?\n ORDER BY r.run_date ASC")
     # Each reason is counted on its own. Rows written before the
     # run-completion and query-label migrations carry NULL, which means
@@ -121,6 +123,12 @@ def plot_history(keyword):
         """, conn, params=(PRIMARY_QUERY_LABEL, PRIMARY_QUERY_LABEL,
                            keyword)).iloc[0]
         df = pd.read_sql(query, conn, params=(PRIMARY_QUERY_LABEL, keyword))
+    providers = df.pop("search_provider").fillna(serp_provider.SERPAPI)
+    if providers.nunique() > 1:
+        # One line per provider: the two services return different pages, so a
+        # joined line would show the switch as rank movement (DS.8).
+        df["domain"] = df["domain"] + " (" + providers.map(serp_provider.label) + ")"
+        print("  Runs from different search providers are drawn as separate lines.")
 
     stored = int(counts["stored"] or 0)
     reasons = []

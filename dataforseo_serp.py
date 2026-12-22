@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 from urllib.parse import urlparse
 
 import requests
@@ -118,31 +119,36 @@ class DataForSEOSearch:
 
     def _search(self, path, body):
         """``(items, result info, refusal)`` for one request."""
-        try:
-            response = requests.post(BASE_URL + path, auth=_auth(), json=[body],
-                                     timeout=self.timeout)
-        except requests.RequestException:
-            serp_provider.record_request(None)
-            raise
-        try:
-            data = response.json()
-        except ValueError:
-            data = None
-        if not isinstance(data, dict):
-            serp_provider.record_request(None)
-            raise DataForSEOTransientError(
-                f"DataForSEO answered HTTP {response.status_code} without JSON")
-        serp_provider.record_request(data.get("cost"))
-        refusal = _check(data.get("status_code"), data.get("status_message"))
-        if refusal:
-            return [], {}, refusal
-        # A task can fail under a top-level success.
-        task = (data.get("tasks") or [{}])[0] or {}
-        refusal = _check(task.get("status_code"), task.get("status_message"))
+        task, refusal = _post_task(path, body, self.timeout)
         if refusal:
             return [], {}, refusal
         info = (task.get("result") or [{}])[0] or {}
         return info.get("items") or [], info, None
+
+
+def _post_task(path, body, timeout):
+    """``(task, refusal)`` for one request; raises when a retry can help."""
+    try:
+        response = requests.post(BASE_URL + path, auth=_auth(), json=[body],
+                                 timeout=timeout)
+    except requests.RequestException:
+        serp_provider.record_request(None)      # it may still be charged
+        raise
+    try:
+        data = response.json()
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        serp_provider.record_request(None)
+        raise DataForSEOTransientError(
+            f"DataForSEO answered HTTP {response.status_code} without JSON")
+    serp_provider.record_request(data.get("cost"))
+    refusal = _check(data.get("status_code"), data.get("status_message"))
+    if refusal:
+        return {}, refusal
+    # A task can fail under a top-level success.
+    task = (data.get("tasks") or [{}])[0] or {}
+    return task, _check(task.get("status_code"), task.get("status_message"))
 
 
 # --- link resolution ---------------------------------------------------------
@@ -191,35 +197,26 @@ def _convert(urls) -> dict:
     """``{wrapped: destination}`` for those the converter could resolve.
 
     Uses the search's own time limit: on 2026-12-21 the converter took from 3
-    seconds to over 30, and the shared 30-second limit lost a whole keyword's
+    to over 110 seconds, and the shared 30-second limit lost a whole keyword's
     page addresses.
     """
-    def post(url, **kwargs):
+    attempts = http_retry.RETRY_ATTEMPTS
+    for attempt in range(1, attempts + 1):
         try:
-            return requests.post(url, auth=_auth(), **kwargs)
-        except requests.RequestException:
-            serp_provider.record_request(None)      # each attempt may be charged
-            raise
-    response = http_retry.post_with_transient_retry(
-        "DataForSEO link converter", BASE_URL + CONVERTER_PATH, None,
-        [{"goto_urls": urls}], f"{len(urls)} links",
-        timeout=serp_provider.timeout_seconds(), post=post)
-    if response is None:
-        return {}               # already logged, attempt by attempt
-    try:
-        data = response.json()
-        serp_provider.record_request(data.get("cost"))
-        task = (data.get("tasks") or [{}])[0] or {}
-        if task.get("status_code") != OK:
-            logging.warning("DataForSEO link converter failed: %s",
-                            task.get("status_message") or data.get("status_message")
-                            or "no answer")
+            task, refusal = _post_task(CONVERTER_PATH, {"goto_urls": urls},
+                                       serp_provider.timeout_seconds())
+        except requests.RequestException as exc:
+            logging.warning("DataForSEO link converter failed (attempt %d of %d): %s",
+                            attempt, attempts, exc)
+            if attempt < attempts:
+                time.sleep(http_retry.RETRY_BACKOFF_SECONDS * attempt)
+            continue
+        if refusal:
+            logging.warning("DataForSEO link converter refused: %s", refusal["error"])
             return {}
         return {row["goto"]: row["url"] for row in task.get("result") or []
-                if row.get("goto") and row.get("url")}
-    except (ValueError, AttributeError, TypeError, KeyError) as exc:
-        logging.warning("DataForSEO link converter answer was unreadable: %s", exc)
-        return {}
+                if isinstance(row, dict) and row.get("goto") and row.get("url")}
+    return {}
 
 
 # --- mapping to SerpAPI's field names ----------------------------------------

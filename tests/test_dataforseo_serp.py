@@ -92,6 +92,7 @@ def api(monkeypatch, tmp_path):
     monkeypatch.setattr(http_retry, "SERPAPI_RETRY_ATTEMPTS", 3)
     monkeypatch.setattr(serp_fetch.time, "sleep", lambda s: None)
     monkeypatch.setattr(serp_fetch, "CALL_COUNT", 0)
+    monkeypatch.setattr(dataforseo_serp.time, "sleep", lambda s: None)
     serp_provider.apply(CONFIG)
     serp_provider.reset_usage()
     yield fake
@@ -144,7 +145,6 @@ def test_ds1_the_converter_gets_the_long_time_limit(api, monkeypatch):
             raise requests.Timeout("slow")
         return api(url, **kwargs)
     monkeypatch.setattr(requests, "post", slow)
-    monkeypatch.setattr(http_retry.time, "sleep", lambda s: None)
     _fetch()
     assert set(seen) == {180.0}
     assert f"plus {len(seen)} request(s) whose cost" in serp_fetch.calls_line()
@@ -299,6 +299,21 @@ def test_ds7_resume_separates_providers(api):
     assert serp_checkpoint.call_key(params) != ours
 
 
+def test_ds7_resume_retries_links_the_converter_missed(api):
+    good, api.links = api.links, _task_error(50000)
+    _run(["a"])
+    assert api.paths().count(dataforseo_serp.CONVERTER_PATH) == http_retry.RETRY_ATTEMPTS
+    api.links, found, searches = good, [], len(api.searches())
+
+    def run(_run_id):
+        found.extend(_fetch("a")[0]["organic_results"])
+        return 0
+    serp_checkpoint.tracked_run("run2", "k.csv", {}, run,
+                                environ={serp_checkpoint.RESUME_ENV: "run1"})
+    assert len(api.searches()) == searches                     # not paid for again
+    assert any(r["link"].count("/") > 3 for r in found)        # pages, not only sites
+
+
 def test_ds7_no_credentials_written(api, caplog, tmp_path):
     caplog.set_level(logging.DEBUG)
     _run(["a"])
@@ -336,6 +351,27 @@ def test_ds8_no_delta_across_providers(tmp_path, monkeypatch):
     assert "different search provider" in metrics.get_volatility_metrics("r2")["msg"]
     add("r3", 2, None)                     # compared with r1, not with r2
     assert list(metrics.get_rank_deltas("r3").values()) == [3]
+
+
+def test_ds8_chart_separates_providers(tmp_path, monkeypatch):
+    import visualize_volatility as vv
+    db = str(tmp_path / "h.db")
+    monkeypatch.setattr(vv, "_db_path", lambda: db)
+    storage.SerpStorage(db)
+    with sqlite3.connect(db) as conn:
+        for run, day, provider, rank in (("r1", "2026-12-01", None, 3),
+                                         ("r2", "2026-12-02", "dataforseo", 9)):
+            conn.execute("INSERT INTO runs (run_id, run_date, completed_at, search_provider)"
+                         " VALUES (?, ?, ?, ?)", (run, day, day, provider))
+            conn.execute("INSERT INTO serp_results (run_id, keyword_text, domain, rank,"
+                         " result_type, query_label) VALUES (?, 'k', 'a.ca', ?, 'organic', 'A')",
+                         (run, rank))
+    labels = []
+    monkeypatch.setattr(vv.plt, "plot", lambda *a, **k: labels.append(k.get("label")))
+    for name in ("show", "savefig"):
+        monkeypatch.setattr(vv.plt, name, lambda *a, **k: None)
+    vv.plot_history("k")
+    assert sorted(labels) == ["a.ca (DataForSEO)", "a.ca (SerpAPI)"]
 
 
 def test_ds8_report_names_the_provider():

@@ -191,6 +191,9 @@ def fetch_with_status(params, *, timeout_seconds, client=None,
         # Recovered on the way out, not on the way in: the checkpoint keeps
         # SerpAPI's response as it arrived, so a resumed run and a fresh one
         # see the same recovered links.
+        if serp_provider.is_dataforseo():
+            # Links the converter could not resolve when this was stored.
+            dataforseo_serp.resolve_links(stored)
         link_recovery.recover_response(stored)
         return stored, STATUS_OK
     if _OUT_OF_FUNDS_RUN is not None and _OUT_OF_FUNDS_RUN is serp_checkpoint.ACTIVE:
