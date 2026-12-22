@@ -83,7 +83,18 @@ DataForSEO's free sandbox returns dummy data, so it can test the connection but 
   kept. The AI Overview, ads and related searches vary between identical requests.
 - **S0.4** Maps by location code returned 20 businesses for $0.002. Autocomplete accepts
   the city or the country; the country (2124) is used because SerpAPI's is country-wide.
-- **Estimated cost of a 17-keyword run: $0.23**, calculated from these prices. No full run made.
+- **Estimated cost of a 17-keyword run: $0.23**, calculated from these prices.
+
+### Full run, 2026-12-22 (run `20261222_082142`, Moz off)
+
+- 17 of 17 keywords fetched in 35 minutes; 68 requests, $0.2406. JSON and workbook agree.
+- 508 organic results, 29-30 per keyword. No Google wrapper links left; 2 results have only the
+  site's address because the link look-up failed.
+- Top-10 sites shared with the SerpAPI run of 2026-12-19 (3 keywords): 73%. With the SerpAPI run
+  of 2026-12-11: 26%. Those two SerpAPI runs share 46% with each other.
+- Fewer than SerpAPI on 2026-12-11: related searches 61 against 209, AI Overview citations 55
+  against 110. More: questions 102 against 68. Not a same-day comparison; DS.9 decides.
+- Total test spend so far: about $0.42 of the $1.00.
 
 ## Design
 

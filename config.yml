@@ -52,9 +52,9 @@ files:
   # this key and takes its handoff and AI-visibility export from the same folder.
   reports_dir: SERP Reports
   input_csv: keywords_Couples Counselling Keywords.csv
-  output_xlsx: SERP Reports/market_analysis_couples_counselling_keywords_20261219_0950.xlsx
-  output_json: SERP Reports/market_analysis_couples_counselling_keywords_20261219_0950.json
-  output_md: SERP Reports/market_analysis_couples_counselling_keywords_20261219_0950.md
+  output_xlsx: SERP Reports/market_analysis_couples_counselling_keywords_20261222_0821.xlsx
+  output_json: SERP Reports/market_analysis_couples_counselling_keywords_20261222_0821.json
+  output_md: SERP Reports/market_analysis_couples_counselling_keywords_20261222_0821.md
   domain_overrides: domain_overrides.yml
   # What a header row's first cell can be called, lowercased before
   # comparison. A keyword CSV may or may not have a header — six of this
