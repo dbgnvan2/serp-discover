@@ -1,6 +1,6 @@
 # Fetch search results from DataForSEO instead of SerpAPI — spec and plan v1
 
-Drafted 2026-12-21. Not approved. Not built. Spec IDs: `DS.x`.
+Drafted and approved 2026-12-21. Built except DS.9. Spec IDs: `DS.x`.
 Effort tier: Full (external calls, data path, report inputs).
 
 ## Problem
@@ -69,6 +69,22 @@ Results are written into this file before the build starts. S0.1 is free; the re
 The responses are saved, with account fields removed, as `tests/fixtures/dataforseo_*.json`.
 DataForSEO's free sandbox returns dummy data, so it can test the connection but not the mapping.
 
+### Results, 2026-12-21 (test spend about $0.17 of the $1.00)
+
+- **S0.2** 30 results with the AI Overview option: $0.009. Google returns most result
+  links as `google.com/goto` wrappers. DataForSEO's `resolve_goto_urls` option resolved
+  them but took 121–134 seconds per request. Its separate converter
+  (`appendix/goto_url_converter`, $0.001 per request of up to 100 links) resolves the same
+  links, so the app makes one search call and one converter call per keyword.
+- **Converter speed varies.** 3–5 seconds on links already looked up; 75–82 seconds for
+  three fresh keywords; one request passed 110 seconds. Smaller batches sent together did
+  not help. A 17-keyword run will therefore take roughly 30 minutes or more.
+- **S0.3** Questions returned: 4 with no expansion, 6 at depth 1, 15 at depth 4. Depth 1
+  kept. The AI Overview, ads and related searches vary between identical requests.
+- **S0.4** Maps by location code returned 20 businesses for $0.002. Autocomplete accepts
+  the city or the country; the country (2124) is used because SerpAPI's is country-wide.
+- **Estimated cost of a 17-keyword run: $0.23**, calculated from these prices. No full run made.
+
 ## Design
 
 `serp_fetch.fetch_with_status` already takes the search client as a parameter and uses only
@@ -80,7 +96,7 @@ returns a response in SerpAPI's shape. `parse_data` and everything after it do n
 
 | App asks for (`engine`) | DataForSEO endpoint | Mapped to |
 |---|---|---|
-| `google` | `serp/google/organic/live/advanced` | `organic_results`, `related_questions`, `related_searches`, `ai_overview`, `local_results.places`, `ads`, `answer_box`, `search_metadata.google_url`, `search_information.total_results` |
+| `google` | `serp/google/organic/live/advanced` | `organic_results`, `related_questions`, `related_searches`, `ai_overview`, `local_results.places`, `ads`, `answer_box`, `search_metadata.google_url` |
 | `google_maps` | `serp/google/maps/live/advanced` | `local_results` |
 | `google_autocomplete` | `serp/google/autocomplete/live/advanced` | `suggestions` |
 
@@ -104,13 +120,15 @@ returns a response in SerpAPI's shape. `parse_data` and everything after it do n
 ```yaml
 serp_provider: serpapi        # serpapi | dataforseo
 dataforseo_serp:
+  location_name: North Vancouver,British Columbia,Canada   # must equal serpapi.location
   location_code: 1001931      # North Vancouver, City (S0.1)
-  autocomplete_location_name: ""   # from S0.4
+  autocomplete_location_code: 2124
   depth: 30
+  maps_depth: 20
   people_also_ask_click_depth: 1
   load_async_ai_overview: true
   resolve_poisoned_results: true
-  timeout_seconds: 120
+  timeout_seconds: 180
 ```
 
 Language, country and device come from the existing `serpapi` block, so they are stated once.
@@ -161,8 +179,8 @@ Each step: tests first, commit, `learning-qa` pass over the diff, push. GUI test
 
 - **History.** Ranks from the two providers are not comparable. DS.8 prevents false movement;
   the first DataForSEO run shows no rank changes.
-- **`total_results`** comes from a different field and may be larger than SerpAPI's. The brief
-  validator treats a value above the requested count as measured, so S0.2 checks that figure.
+- **`total_results`** is not passed on. DataForSEO's figure was 75–117 for city searches,
+  which the brief validator would have accepted as a market size.
 - **A retry can be charged twice** if DataForSEO bills a request that timed out on our side.
   Existing retry limit applies; DS.11 cannot see the cost of a lost response and says so.
 - **Expanded questions** add rows, which can change question counts between runs.

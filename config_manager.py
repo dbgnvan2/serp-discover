@@ -307,6 +307,11 @@ HELP_BY_FIELD = {
         + ", ".join(sorted(VALID_ENTITY_TYPES))
     ),
     # Config.yml field help
+    "config.yml.serp_provider": "Who answers the search calls: 'serpapi' or 'dataforseo'.",
+    "config.yml.dataforseo_serp.location_name": "Must be the same text as serpapi.location; the run stops when they differ.",
+    "config.yml.dataforseo_serp.location_code": "DataForSEO's code for that place (1001931 is the City of North Vancouver).",
+    "config.yml.dataforseo_serp.depth": "Google results per keyword. Each 10 above the first 10 costs more.",
+    "config.yml.dataforseo_serp.timeout_seconds": "Seconds to wait for one DataForSEO search or link look-up.",
     "config.yml.serpapi.engine": "Search engine to use. 'google' for web search, 'google_maps' for maps.",
     "config.yml.serpapi.gl": "Geographic location code (e.g., 'ca' for Canada, 'us' for USA).",
     "config.yml.serpapi.location": "The market Google is asked about. Must name the same city as feasibility.non_profit_location, or the run measures one city and scores another. Use SerpAPI's own name for the place: https://serpapi.com/locations.json?q=<city>",

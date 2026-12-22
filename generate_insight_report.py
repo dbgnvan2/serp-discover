@@ -42,6 +42,7 @@ from datetime import datetime
 
 import yaml
 
+import serp_provider
 from _version import __version__
 import pattern_matching
 import query_variants
@@ -1636,7 +1637,9 @@ def generate_report(data, db_path=None, run_ts=None):
     # The build, not only the run: several figures changed meaning in the
     # 2026-11-04 review, so a reader comparing two reports needs to know
     # whether the same rules produced both. Version lives in `_version.py`.
-    report.append(f"**Run ID:** {run_id} | **Date:** {date} | **Tool version:** v{__version__}\n")
+    provider = (data.get("fetch_summary") or {}).get("search_provider")
+    searched = f" | **Search data:** {serp_provider.label(provider)}" if provider else ""
+    report.append(f"**Run ID:** {run_id} | **Date:** {date} | **Tool version:** v{__version__}{searched}\n")
 
     # 0. Executive Summary (RC.1)
     config = _load_config()

@@ -43,6 +43,7 @@ import brief_data_extraction
 from domain_utils import normalize_domain
 import feasibility as feasibility_module
 import link_recovery
+import serp_provider
 import timeouts
 from play_rendering import format_play_cell
 
@@ -216,6 +217,23 @@ def _serpapi_get(params, keyword, config):
     return resp
 
 
+def _pivot_search(params, keyword, config):
+    """One pivot search from the configured provider; raises when it failed.
+
+    Spec: dataforseo_serp_spec_v1.md#DS.10
+    """
+    if serp_provider.is_dataforseo():
+        import serp_fetch   # imports this module, so not at the top
+        data, status = serp_fetch.fetch_with_status(
+            params, timeout_seconds=serp_provider.timeout_seconds())
+        if data is None:
+            raise ConnectionError(serp_fetch.status_text(status))
+        return data
+    resp = _serpapi_get(params, keyword, config)
+    resp.raise_for_status()
+    return resp.json()
+
+
 def _fetch_pivot_local_pack(keyword: str, config: dict) -> tuple[list[dict], bool]:
     """Fetch Maps/local pack results for a pivot keyword via SerpAPI.
 
@@ -227,7 +245,7 @@ def _fetch_pivot_local_pack(keyword: str, config: dict) -> tuple[list[dict], boo
     if not REQUESTS_AVAILABLE:
         return [], False
     serpapi_key = os.environ.get("SERPAPI_KEY", "")
-    if not serpapi_key:
+    if not serp_provider.has_credentials():
         return [], False
     serpapi_cfg = config.get("serpapi", {})
     params = {
@@ -246,9 +264,7 @@ def _fetch_pivot_local_pack(keyword: str, config: dict) -> tuple[list[dict], boo
         "z": str(serpapi_cfg.get("maps_zoom", DEFAULT_MAPS_ZOOM)),
     }
     try:
-        resp = _serpapi_get(params, keyword, config)
-        resp.raise_for_status()
-        data = resp.json()
+        data = _pivot_search(params, keyword, config)
         return data.get("local_results", []), True
     except Exception as exc:
         logger.warning("Pivot Maps fetch failed for '%s': %s", keyword, _scrub_secrets(exc))
@@ -272,7 +288,7 @@ def _fetch_pivot_organic_urls(
     if not REQUESTS_AVAILABLE:
         return empty, False
     serpapi_key = os.environ.get("SERPAPI_KEY", "")
-    if not serpapi_key:
+    if not serp_provider.has_credentials():
         return empty, False
     serpapi_cfg = config.get("serpapi", {})
     params = {
@@ -285,9 +301,7 @@ def _fetch_pivot_organic_urls(
         "num": 10,
     }
     try:
-        resp = _serpapi_get(params, keyword, config)
-        resp.raise_for_status()
-        data = resp.json()
+        data = _pivot_search(params, keyword, config)
         # This fetch does not go through serp_audit's wrapper, so it has to
         # unwrap Google's redirect links itself (P5: the same fix on every
         # sibling call site).
@@ -632,8 +646,7 @@ def run_feasibility_analysis(
 
     # Pivot SERP validation — direct SerpAPI Maps call (no serp_audit import needed)
     if do_pivot_serp and pivot_jobs and REQUESTS_AVAILABLE:
-        serpapi_key = os.environ.get("SERPAPI_KEY", "")
-        if serpapi_key:
+        if serp_provider.has_credentials():
             logger.info("Fetching pivot Maps SERPs for %d Low Feasibility keywords...", len(pivot_jobs))
             for job in pivot_jobs:
                 pivot_kw = job["pivot_keyword"]
@@ -708,7 +721,8 @@ def run_feasibility_analysis(
                 }
                 results.append(pivot_row)
         else:
-            logger.warning("SERPAPI_KEY not set — skipping pivot SERP validation.")
+            logger.warning("%s not set — skipping pivot SERP validation.",
+                           serp_provider.credentials_name())
 
     return results
 

@@ -7,6 +7,7 @@ import os
 import logging
 
 import db_connect
+import serp_provider
 import storage
 
 def _db_path():
@@ -30,7 +31,8 @@ PRIMARY_QUERY_LABEL = "A"
 #: output. Rows written before the completed_at migration carry NULL, which
 #: means unknown — they are skipped, and the skip is counted and logged rather
 #: than passed off as "no history" (P2: surface, never silently drop).
-_RUNS_SQL = "SELECT run_id, run_date, completed_at FROM runs ORDER BY run_date DESC"
+_RUNS_SQL = ("SELECT run_id, run_date, completed_at, search_provider "
+             "FROM runs ORDER BY run_date DESC")
 
 _ORGANIC_SQL = """
     SELECT keyword_text, url, rank, sent_query
@@ -96,6 +98,23 @@ def _previous_completed_run(runs_df, current_date):
     return baseline["run_id"], len(between)
 
 
+def _same_provider_runs(runs_df, current_run_id):
+    """``(runs, note)``: only the runs answered by this run's search provider.
+
+    SerpAPI and DataForSEO return different pages for one search, so a change
+    of provider would read as rank movement (dataforseo_serp_spec_v1.md#DS.8).
+    Runs stored before the column was added all came from SerpAPI.
+    """
+    if "search_provider" not in runs_df:
+        return runs_df, ""
+    providers = runs_df["search_provider"].fillna(serp_provider.SERPAPI)
+    mine = providers[runs_df["run_id"] == current_run_id].iloc[0]
+    others = int((providers != mine).sum())
+    note = (f" {others} run(s) from a different search provider are not "
+            f"compared with this {serp_provider.label(mine)} run." if others else "")
+    return runs_df[providers == mine], note
+
+
 def _incomplete_history_msg(skipped):
     """Why there is no baseline, naming how many runs were passed over."""
     if skipped:
@@ -126,6 +145,7 @@ def _rank_frames(conn, runs_df, current_run_id):
                         f"so there is nothing to compare it against.")}
 
     current_date = current_run_date_row.iloc[0]['run_date']
+    runs_df, provider_note = _same_provider_runs(runs_df, current_run_id)
 
     # Find the previous *completed* run (D-C-22)
     prev_run_id, skipped = _previous_completed_run(runs_df, current_date)
@@ -135,7 +155,7 @@ def _rank_frames(conn, runs_df, current_run_id):
                 "Volatility: %d earlier run(s) skipped with no completion "
                 "record.", skipped)
         return {"status": "insufficient_history",
-                "msg": _incomplete_history_msg(skipped)}
+                "msg": _incomplete_history_msg(skipped) + provider_note}
     if skipped:
         logging.info(
             "Volatility: baseline is run %s; %d more recent run(s) skipped "
@@ -430,6 +450,7 @@ def get_rank_deltas(current_run_id, with_reason=False, with_excluded=False):
                                 f"table, so it has nothing to compare against.")
 
             current_date = current_run_date_row.iloc[0]['run_date']
+            runs_df, provider_note = _same_provider_runs(runs_df, current_run_id)
             # Previous *completed* run only (D-C-22).
             prev_run_id, skipped = _previous_completed_run(runs_df, current_date)
             if prev_run_id is None:
@@ -437,7 +458,7 @@ def get_rank_deltas(current_run_id, with_reason=False, with_excluded=False):
                     logging.warning(
                         "Rank deltas: no baseline; %d earlier run(s) have no "
                         "completion record.", skipped)
-                return _out({}, _incomplete_history_msg(skipped))
+                return _out({}, _incomplete_history_msg(skipped) + provider_note)
             if skipped:
                 logging.info(
                     "Rank deltas: baseline is run %s; %d more recent run(s) "

@@ -1,0 +1,826 @@
+{
+"version": "0.1.20261210",
+"status_code": 20000,
+"status_message": "Ok.",
+"time": "18.1659 sec.",
+"cost": 0.00915,
+"tasks_count": 1,
+"tasks_error": 0,
+"tasks": [
+{
+"status_code": 20000,
+"status_message": "Ok.",
+"time": "17.9503 sec.",
+"cost": 0.00915,
+"result_count": 1,
+"path": [
+"v3",
+"serp",
+"google",
+"organic",
+"live",
+"advanced"
+],
+"data": {
+"api": "serp",
+"function": "live",
+"se": "google",
+"se_type": "organic",
+"keyword": "couples therapy",
+"location_code": 1001931,
+"language_code": "en",
+"device": "desktop",
+"depth": 30,
+"load_async_ai_overview": true,
+"people_also_ask_click_depth": 1,
+"os": "windows"
+},
+"result": [
+{
+"keyword": "couples therapy",
+"type": "organic",
+"se_domain": "google.com",
+"location_code": 1001931,
+"language_code": "en",
+"check_url": "https://www.google.com/search?q=couples%20therapy&hl=en&gl=CA&ie=UTF-8&uule=w+CAIQIFISCUErI_lGcIZUEVrs-9RLy4Vv",
+"datetime": "2026-12-22 05:20:38 +00:00",
+"item_types": [
+"local_pack",
+"ai_overview",
+"people_also_ask",
+"organic",
+"related_searches"
+],
+"se_results_count": 100,
+"pages_count": 3,
+"items_count": 36,
+"items": [
+{
+"type": "local_pack",
+"rank_group": 1,
+"rank_absolute": 1,
+"page": 1,
+"position": "left",
+"title": "Urban Balance Wellness - Counselling North Vancouver",
+"description": "3095 Lonsdale Ave \nClosed · Opens 9 a.m. Tue \n\"The sessions helped me see things differently and understand myself better.\" \n",
+"domain": "google.com",
+"phone": "(604) 265-9409",
+"url": "https://google.com/goto?url=CAESVAHEIkXX9R1N1SuVtLewAKxzHw-ZB_QZ37LNK8vuYdZ7ed-NETt6zV1NBdlHVEh08GDuG06rVwrCDenwGXQ5OkCTWrVmmtRofbWVtfCIT_MZ5gE5ww",
+"is_paid": false,
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 34,
+"rating_max": 5
+},
+"cid": "15724299615878344298"
+},
+{
+"type": "local_pack",
+"rank_group": 2,
+"rank_absolute": 2,
+"page": 1,
+"position": "left",
+"title": "فرزیا شیرزاد",
+"description": "1940 Lonsdale Ave \nOpen 24 hours \n\"From the very first session, I felt heard, respected, and truly understood.\" \n",
+"domain": "google.com",
+"phone": "(778) 951-2457",
+"url": "https://google.com/goto?url=CAESVgHEIkXXaEh7z0Wu11L-f_GWIJM53Lt3vJvssy4l1Drs0K3Ic7AXtvtQP4SjOUQwKldVHQR06WoIsQQzVbiTTjI68FSNGZg5TWh5aiOMJdesNVtmHcXm",
+"is_paid": false,
+"rating": {
+"rating_type": "Max5",
+"value": 4.7,
+"votes_count": 27,
+"rating_max": 5
+},
+"cid": "18263735640004637696"
+},
+{
+"type": "local_pack",
+"rank_group": 3,
+"rank_absolute": 3,
+"page": 1,
+"position": "left",
+"title": "One Oak Counselling Ltd.",
+"description": "Burnaby, BC \nClosed · Opens 9 a.m. Tue \n\"I leave sessions feeling lighter, supported, and more grounded.\" \n",
+"domain": "google.com",
+"phone": "(604) 724-3542",
+"url": "https://google.com/goto?url=CAESWwHEIkXX5IYx9EB6YxMX9wCiapVmN10eLRN1aOUadJLruiefZ_y0swNDubDa0NBHqwZvkyI8kPaVc2MAabc6KRazRzNFTG-0nsngdoJjJ0SUxLs6EUAuX8nUnTs",
+"is_paid": false,
+"rating": {
+"rating_type": "Max5",
+"value": 4.9,
+"votes_count": 235,
+"rating_max": 5
+},
+"cid": "14284750142751368952"
+},
+{
+"type": "ai_overview",
+"rank_group": 1,
+"rank_absolute": 4,
+"page": 1,
+"position": "left",
+"asynchronous_ai_overview": true,
+"markdown": "**Urban Balance Wellness - Counselling North Vancouver** offers relationship and couples counselling alongside trauma-informed family and individual care, **فرزیا شیرزاد** focuses specifically on marriage and relationship counselling with long-term couples work, and **One Oak Counselling Ltd.** provides couples counselling—including pre-marital sessions and the **Gottman Method** —with **direct billing** and extended weekend hours.[[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMXR0OTJrZzloGAo)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMXR0OTJrZzloGAo)[[3]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWM2ZGI5OG5iGAo)Would you like to narrow this down by **in-person or online sessions** , a specific **therapy approach** , or **direct billing** options?",
+"items": [
+{
+"type": "ai_overview_element",
+"position": "left",
+"text": "Urban Balance Wellness - Counselling North Vancouver offers relationship and couples counselling alongside trauma-informed family and individual care, فرزیا شیرزاد focuses specifically on marriage and relationship counselling with long-term couples work, and One Oak Counselling Ltd. provides couples counselling—including pre-marital sessions and the Gottman Method —with direct billing and extended weekend hours.",
+"markdown": "**Urban Balance Wellness - Counselling North Vancouver** offers relationship and couples counselling alongside trauma-informed family and individual care, **فرزیا شیرزاد** focuses specifically on marriage and relationship counselling with long-term couples work, and **One Oak Counselling Ltd.** provides couples counselling—including pre-marital sessions and the **Gottman Method** —with **direct billing** and extended weekend hours.[[1]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMXR0OTJrZzloGAo)[[2]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMXR0OTJrZzloGAo)[[3]](https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWM2ZGI5OG5iGAo)",
+"references": [
+{
+"type": "ai_overview_reference",
+"position": "left",
+"source": "Google",
+"domain": "www.google.com",
+"url": "https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMXR0OTJrZzloGAo",
+"title": "Urban Balance Wellness - Counselling North Vancouver",
+"text": "Urban Balance Wellness, Counselling North Vancouver, is a private wellness practice dedicated to supporting people be their best s..."
+},
+{
+"type": "ai_overview_reference",
+"position": "left",
+"source": "Google",
+"domain": "www.google.com",
+"url": "https://www.google.com/searchviewer/10?svid=CCYSESoPCg0vZy8xMWM2ZGI5OG5iGAo",
+"title": "One Oak Counselling Ltd.",
+"text": "4388 Still Creek Dr #207, Burnaby, BC V5C 6C6 · At One Oak Counselling, we offer counselling from a diverse group of individuals w..."
+}
+]
+}
+]
+},
+{
+"type": "people_also_ask",
+"rank_group": 1,
+"rank_absolute": 5,
+"page": 1,
+"position": "left",
+"items": [
+{
+"type": "people_also_ask_element",
+"title": "What is the success rate of couples therapy?",
+"expanded_element": [
+{
+"type": "people_also_ask_ai_overview_expanded_element",
+"asynchronous_ai_overview": true
+}
+]
+},
+{
+"type": "people_also_ask_element",
+"title": "What is the 5 5 5 rule in couples therapy?",
+"expanded_element": [
+{
+"type": "people_also_ask_ai_overview_expanded_element",
+"asynchronous_ai_overview": true
+}
+]
+},
+{
+"type": "people_also_ask_element",
+"title": "What percentage of couples stay together after couples therapy?",
+"expanded_element": [
+{
+"type": "people_also_ask_ai_overview_expanded_element",
+"asynchronous_ai_overview": true
+}
+]
+},
+{
+"type": "people_also_ask_element",
+"title": "Is couples therapy real or scripted?",
+"expanded_element": [
+{
+"type": "people_also_ask_ai_overview_expanded_element",
+"asynchronous_ai_overview": true
+}
+]
+},
+{
+"type": "people_also_ask_element",
+"title": "Does Orna Guralnik have kids?",
+"seed_question": "Is couples therapy real or scripted?",
+"expanded_element": [
+{
+"type": "people_also_ask_ai_overview_expanded_element",
+"asynchronous_ai_overview": true
+}
+]
+},
+{
+"type": "people_also_ask_element",
+"title": "Do the couples get paid on couples therapy?",
+"seed_question": "Is couples therapy real or scripted?",
+"expanded_element": [
+{
+"type": "people_also_ask_ai_overview_expanded_element",
+"asynchronous_ai_overview": true
+}
+]
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 1,
+"rank_absolute": 6,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapists in North Vancouver, BC",
+"url": "https://google.com/goto?url=CAESmwEBxCJF14WMkbXIV1_CxcTWJYVIwFJVMznFY6kaOGuWpqgAwxH7UYyr-q3329ahOyqsHZk8ZQJZJ1ryGBr96pP5fxK5nQHQ_Mdw85Jsi9FtmCEwIYah_2iDar5tdu5rKswBKJMTpK26CXTBsviQb_CCcBBNqUQjqHFHjyYTeMbwJTeJzeMSzkp8jDZQRm-6YSeR0pO2Z6FhB-Xhng&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://www.psychologytoday.com › therapists › north-...",
+"website_name": "Psychology Today",
+"is_featured_snippet": false,
+"description": "Browse couples therapists in North Vancouver, BC who specialize in relationship issues, conflict resolution, and communication for couples.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 2,
+"rank_absolute": 7,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy | Stream now on Crave",
+"url": "https://google.com/goto?url=CAEScgHEIkXX9u2BYjbZcQzuiH7qAK_XaSlrS7qzvr_t3Gp4m63znq4Fxj4U2HakZBKfPBrx3nFj2puqV1BFda1YBOa3gvEdge9cWA2CqsXK_ABZf6yjZESA_0h8iTAsHzqp68dXNOGVPYv3JyI1u-P0a6nwNQ&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://www.crave.ca › series › couples-therapy-45772",
+"website_name": "Crave",
+"is_featured_snippet": false,
+"description": "World-class therapist Dr. Orna Guralnik guides couples through the minefield of honest confrontation with each other and with themselves.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 3,
+"rank_absolute": 8,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy | Expert Relationship Guidance in ...",
+"url": "https://google.com/goto?url=CAESbgHEIkXXL54Vqf80sVpEYSbP1LOiaBXjfFV9UPnmAujUirUyfc9AiX3JWoMgJ2-t842xl0TUZmNaPSb7HcX4A3fPEknX6vQRBcRlL6Kh3qertDSGDRUT8yEJgLztaBBdN7HuhlBKUg1vYQdErxaH&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://openspacecounselling.ca › ... › Meet Our Team",
+"website_name": "Open Space Counselling",
+"is_featured_snippet": false,
+"description": "Build a relationship filled with love through expert couples therapy in Vancouver. Specialized guidance for partners seeking deeper connection.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 4,
+"rank_absolute": 9,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Watch Couples Therapy on Paramount+",
+"url": "https://google.com/goto?url=CAEScgHEIkXXWwXtZWW0AYXMR4q6BFMlv5H7mqODpa60ST_BmPJP_kptAq-2dIXzR4FVbBxPxVmeNYeiQYAw9j-YijdM6fHL3sEe8hOORvWk9NOnuD2np0RPHHcqPPE3ndYP4RyjH9_JedrXiXtwVFuLi7Y_2Q&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://www.paramountplus.com › shows › couples-ther...",
+"website_name": "Paramount Plus",
+"is_featured_snippet": false,
+"description": "Far from reality-show caricatures, this true documentary brings viewers into the authentic experience of weekly therapy with couples.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 5,
+"rank_absolute": 10,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Couples & Marriage Counselling in North Vancouver, BC",
+"url": "https://google.com/goto?url=CAESmgEBxCJF10t4pzvZG6aQtvx6sHOaOatG8biWm5s8KYBL2-9FdLMzSNCH0jLVHRs0Jlre8KbZWAGL-lCLYxiZnb60mic4LIlaE89zHdMSiCpie2KUS3u1wTwJuOdMHCZGAGGhuWs1PGCnH64gFwnBXf1kvnlN8kA3yk4KS88Q9IJKJh166lQtZckptMVDKSzCNYNb3vJT-4xJiqnh&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://wellspringcounselling.ca › ... › North Vancouver",
+"website_name": "Wellspring Counselling & Psychotherapy",
+"is_featured_snippet": false,
+"description": "Online couples and marriage counselling for North Vancouver. Compare couples counsellors and start with a free 15-minute consultation at Wellspring.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 6,
+"rank_absolute": 11,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy (2019 TV series)",
+"url": "https://google.com/goto?url=CAESfAHEIkXXa7P5iLUVYxfZ-fC4HbvD1S1oNrpxNbPydvpDXUoCvc30kCLNphMZNRi6fswzZIX-DrANuHh8kv0_1pXUN2dLtwjeMGcVS2FMeXOWCMdfcpeVUcW1xk-ctuRy_ffFnqYczZ_Q24DoW2O1ekiE00euxX5LVw8QWYU&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://en.wikipedia.org › wiki › Couples_Therapy_(20...",
+"website_name": "Wikipedia",
+"is_featured_snippet": false,
+"description": "Couples Therapy is an American television series on the Showtime network. [2] [3] The series documents couples therapy sessions under the direction of Dr. Orna ...",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 7,
+"rank_absolute": 12,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Marriage & Couples Counselling Online",
+"url": "https://google.com/goto?url=CAESkwEBxCJF171pw0p7XqOHS1gt9tNCIEMD08OszKOTOz0Dtt2cyKsOJDyxzGOzpenmom-N4dRs1sDDGWudGsk0r8HMv5ieUBDTeMPPraaW50gflFTLXFdyfR5OkP0gcaCTiAl-3HxUC_UHtwjN1xNBm5x-QZWLv0yMUKHtH0ZI1thk_3SyC8Hxo1C27bsdg0CAs3TvJpo&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://counsellingbc.com › counsellors ›  couples coun...",
+"website_name": "CounsellingBC",
+"is_featured_snippet": false,
+"description": "Find a counsellor with specialized training in couples therapy. Offers individual, couples, & family therapy, couples heal, grow, and thrive in life.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 8,
+"rank_absolute": 13,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy | Marriage Counselling Fort Langley",
+"url": "https://google.com/goto?url=CAESfgHEIkXX74slrL_uQX2jEK_98FK4VotcqcykB8QkzucTHR9-cL8V5R3TBG8r_wU0u-Qcp0AD620dYCywUcJ9xaWHb6jAhGh_lMyiMeFd7IbN3YtrWw9T8LnPJJ9dfdDwZD7cs6wrkCTTOtuhA6uC3GQCz87XBCfP5P1OXGd_zQ&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://www.shorelinecounselling.ca › marriage-couples-...",
+"website_name": "Shoreline Counselling",
+"is_featured_snippet": false,
+"description": "Couples therapy and marriage counselling in Fort Langley to strengthen your relationships. Get expert support for your partnership at Shoreline Counselling.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 9,
+"rank_absolute": 14,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy (TV Series 2019– )",
+"url": "https://google.com/goto?url=CAESZAHEIkXXASXwA8bgP-McYhQBlk2H7JcA2kOCVV3pfUmYQaxUE67w3qcufWEQh6Y9rDEYaYRuUxcUcv5vFcS4oBprhSAxluYm0WhBHcN2Wkj7IHyIdc0kYLml7-alYxu3T5IKFqw&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://www.imdb.com › title",
+"website_name": "IMDb",
+"is_featured_snippet": false,
+"description": "Couples Therapy: With Orna Guralnik, Virginia Goldner, Kali Cyrus, Lauren Guilbeaux. COUPLES THERAPY unlocks a hidden world: other people's relationships.",
+"amp_version": false,
+"rating": {
+"rating_type": "Max5",
+"value": 4,
+"votes_count": 2658,
+"rating_max": 5
+}
+},
+{
+"type": "organic",
+"rank_group": 10,
+"rank_absolute": 15,
+"page": 1,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Counselling & Therapy in Vancouver",
+"url": "https://google.com/goto?url=CAESggEBxCJF19sR9Q9-ywVvjO2lP-P0dPoXJe6h6LEW12Hpz2QAF5qi3BQ2Q4VjERa_w8ubVE9UAyahBpKWKTPFdlqtZbBeCvPKMY_XN6UrYg8T6LNnY2FXdIsZ2-dNXskUTjm9piUZfN11tgtlxiZmDbVZqSlBsC_Cu0IVwZnVNPulSjRJ&gsessionid=_Ey4i-f2H3qlUrkSog0fmKII3WMFim0Bl8W3atBDov65WQ7H_UfL7Q",
+"breadcrumb": "https://counsellinggroup.org › services › couples-couns...",
+"website_name": "BCG Counselling Group",
+"is_featured_snippet": false,
+"description": "Nov 11, 2026 — Couples and marriage counselling in Vancouver with registered therapists. Meet in person or online, with subsidized sessions available.",
+"amp_version": false,
+"timestamp": "2026-11-11 00:00:00 +00:00"
+},
+{
+"type": "related_searches",
+"rank_group": 1,
+"rank_absolute": 16,
+"page": 1,
+"position": "left",
+"items": [
+"Counseling Coquitlam",
+"Counselling Port Coquitlam",
+"North counseling",
+"Wellness North Counselling",
+"Therapy Surrey",
+"Therapist Coquitlam"
+]
+},
+{
+"type": "organic",
+"rank_group": 11,
+"rank_absolute": 17,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy in North Vancouver | The Relationship Clinic",
+"url": "https://google.com/goto?url=CAESbAHEIkXX0CUMXqoja2JTBLyW80b7RxBntau52PGZ-tRvu6mKEKuFO41WOmxl0hR3q8xYYU4abA8qOu7UdNcuigBch37b79yIDVZ0r-yS7zhM4GiVqhKAbZWjLQg6zdQO4vyctsgrlgCkEY7f1A&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "https://relationshipclinic.ca › couples-therapy",
+"website_name": "relationshipclinic.ca",
+"is_featured_snippet": false,
+"description": "Reconnect with your partner through expert couples therapy in North Vancouver. In-person & virtual sessions. Compassionate, experienced support.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 12,
+"rank_absolute": 18,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy Official",
+"url": "https://google.com/goto?url=CAESaAHEIkXXNBOKxVlJZgeUqlj5VoWivWnNrwLigKMc6ZTL9_zoqKXcuHu3NsQ63OuonE-cEd1hS7259D33Nc1XPJW6FOeGlh0eSKhF34Kr-Pgw1WTF5o_CpYHuzzVumo2KGT8NqBbBxSuj&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "156K+ followers",
+"website_name": "YouTube · Couples Therapy Official",
+"is_featured_snippet": false,
+"description": "The Official YouTube page of the Showtime original series, Couples Therapy starring Dr. Orna Guralnik. Far from reality-show caricatures, ... Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAESuwEBxCJF15KUKsyhI74eEhum5Ys7M98thW6xYDulBe_Zv8oGM34VXC2Jqupn5lelCkDMvLug_lw9BNBvYTndPp3Dqup7PRuSQiX7NpU6SptfDpzmoT35q2lhN7HUz6yy7bv2nyyDcnFQtKjGT17SwPFxUmwWGq9e7NL9q4pqQLkXNuGgPPQuOFaCSfY2CnRO0Po9F09ljRoNWwq2_RlrXF-UhYTCBPd31kXfwgSy2GqznludW6Femy1sWUjI&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 13,
+"rank_absolute": 19,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "TOP 10 BEST Couples Therapy in North Vancouver, BC",
+"url": "https://google.com/goto?url=CAESkQEBxCJF10bFKMbUB4UC8nslT89n1OkNqHp7ciXIEcbm121fGJLIEghe86-DSqsZTj2tu_y1spMtFydXWJ7y1dK4FJ1VS-UX-tqWTzLB1lfkKcpGFDt5ByqutZXe6i-mqtsgLAXKbMTdTiryjqOy0d-huTeLPGJQEBEZkp34tdHjEiHF7fdCfbKIzNmJD21IXsiG&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "https://www.yelp.ca › Health & Medical",
+"website_name": "Yelp",
+"is_featured_snippet": false,
+"description": "Have you been feeling overwhelmed? We're here to support you with evening and weekend availabilities, so it suites your time and your needs. Read more",
+"amp_version": false,
+"rating": {
+"rating_type": "Max5",
+"value": 4.6,
+"votes_count": 134,
+"rating_max": 5
+},
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAES5QEBxCJF13HK8UUXmfQGE1pT_TtP_c3BD3veYkYmweehTJF8iqMhJzPIf5sN3NFjiuqf71u3jtybK877N4oDbR2lZCr7chcw4U_3X5542dZVeD2XNxqT2wVE6hrPU7TihfVWgP8hcjpoRLJBMmpXClGuhpJl5sRsFWuu7q59Lh2t1N2wWecvBtzCeQ4bfyS5ReoT7ERMWYLqpnjmsZIfLSBDegrGDEtC3S62dD7CqCi_AMbhaX48UzG6UNTCAqjCJinHElPYhGIRXuV3PaW3a2B1BDD_1vB7mefGIFAqQF-z2QRVkM3l&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 14,
+"rank_absolute": 20,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "Dr. Orna's Best Relationship Tips | Couples Therapy",
+"url": "https://google.com/goto?url=CAESaQHEIkXXkKfdj88wzYR5VvLji3HHm9FwbniHkzgx6xkqvWTEVjVTutnStAc7jadQiMFDD11JyBNWZEC2y-QOib6m7aXMLn_X0dFa0bZ5JnHhzWSxFzlfzi284gZY-ubd0XJC4nmcHDYJmQ&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "660.3K+ views  ·  1 year ago",
+"website_name": "YouTube · SHOWTIME",
+"is_featured_snippet": false,
+"description": "Need relationship help ? Whether you're having major issues with your partner or just looking for some sound advice, Dr. Orna has you covered ...",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 15,
+"rank_absolute": 21,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "How Does Couples Therapy Work?",
+"url": "https://google.com/goto?url=CAESfgHEIkXXuoz3kNl5a1DPO9NTu_U_xrWPwVHzU52oevFJWZgSPzcy3L9JuYgd67Ys2SEcKXSIw8FrTQjXndVXPKaSQRZKIQ7A-B0QSwNZvEEYvx5-18-V0K7kfIHvgDPF9t2bNQZO-2fHDvdu7r-0LyuIlo-7pbMyyuM2S6HLvw&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "https://www.psychologytoday.com › therapy-guide › c...",
+"website_name": "Psychology Today",
+"is_featured_snippet": false,
+"description": "KEY POINTS. Couples therapy can help partners improve communication, rebuild trust, manage conflict, and navigate major life changes. Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAESugEBxCJF1zjsZEx139fvBwAvr13RmvtojBwIQG7Q_JWSbgEETCozcEbE0PeDeioDVkm-uQTauiwB3rcoJ9FZ_pnF4OgrT5bk-2MEYdSR5RUFGRiVv5XW7aiZc-Vol7po_iVFlcyM4_8Kck5SuPQebPuCNKDA5Uqt60yAUnl8xcSshbmNgqHwmzfNRFE3q76gtFesgDEtILLbP0C5_tRkNJlaMaGnUbsBBtR2I2K0qLOUS6vvvA_43ROBO3E&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 16,
+"rank_absolute": 22,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Counselling in Coquitlam, BC: Therapy That Works.",
+"url": "https://google.com/goto?url=CAEShAEBxCJF1-9gC3fWl3epLMq_w41tyB4t-EPP9JJHOkuNrEgLYf3eqLj3JlYHCON_7ZN-R9yxzEUG_Yfn7kmmSWHPM3txSN9ULsVkTB3stgmGR7NauP1wv2aINHsqx6c2QJTWee6Vom2tKfEpN0r2uXVUheAzEvNG6wu-CkvuSmYRQkpGiz8&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "https://www.theravive.com › cities › couples-counselling...",
+"website_name": "Theravive",
+"is_featured_snippet": false,
+"description": "With training in the Gottman method, we work with couples helping them find new ways of repairing their relationship, and shifting their mindset to better ... Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAES3gEBxCJF1z6oMrzlXitZ8xbfl9qTmNZ2uyAvnTV0I88doa10zfPfIewJog0stVsSi3NyN_Jh6EAysAkjTonEPXoytsYfElZMyBw-EhGeUM8QbCfWCvTHV18MixXDANre-Y7rgcR7TZUBsXbVvQBfZrN1xUAK4hVGWa9wOPh7bCVZjDlMfyDEWY_wRMk79dS8OVrCXcTLArXwAX-IGs5lAp8BCGR1TYcpo7d5pRk2PnueCgkAFgBbtA5GP3-CJCNMzCxpT4ChAwL0tI98cS9IRNultpuxCN0RZ13s0A3b2A0&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 17,
+"rank_absolute": 23,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "The Gottman Method - About",
+"url": "https://google.com/goto?url=CAESbwHEIkXXuC6leK2pYvvJU1wR5QA1hImfzAadUhj0jVfHkr3Fr2JyeV2SeUdeaqDeaysW33jZhJyJMUpXey_jMvd1sTAHIdvify0lFpltVNvdUhcAdAZVuCYR1KmFpr0oSZ_hvxa62VgdqTo4yusQGA&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "https://www.gottman.com › Our Mission",
+"website_name": "The Gottman Institute",
+"is_featured_snippet": false,
+"description": "The goals of Gottman Method Couples Therapy are to disarm conflicting verbal communication, increase intimacy, respect, and affection, remove barriers that ... Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAESwwEBxCJF1y-8V4qg5cT_u8ncTlfdlfySURM23SDJKks-yinkkS1LcZTygylLbguhaL16yV6sbgS13cYvZh7k0hkcbEDDRm3bqBcuo5Q23lpzGEkTs5y3Rki-U_faLuCiXMqm-MfmrymHJW0JcakLcsl5tpf1cntmkO-4_LR8D115GxuLiduv6H1BE_9OS_iAFpgu9nw_Gn5XkajlgJbXYWs4OzX7cnKDKHJi5SHwIC_6Jsw1fH2qROt0FqxiFjkJs3BMOik&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 18,
+"rank_absolute": 24,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "Relationship and Marriage Counselling in North ...",
+"url": "https://google.com/goto?url=CAESrgEBxCJF1_TBoixtnB84bOW-g8qF6cKzPVJ_-JiLBp0M5-oAxut37CZihGW9bu9Au0KeQtoy8Ab9f1FHHaue4J8F3NB45saXFaRDnE_cCaOuh93xSzHNEEohYfQzyTUF7BeIGDY8o9eIXp2oDNreaP3WYdwVH79plYW9qF1ZvuOpBNOiV6WABhdEBO_4Yv5hu2U2ido56anNXEPaGIM-dC4P_1g5VhFgW96aMP1gsso&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "https://www.therapytribe.com › ... › North Vancouver",
+"website_name": "TherapyTribe",
+"is_featured_snippet": false,
+"description": "Find a licensed couples therapist in North Vancouver for relationship issues, marriage counseling, and premarital therapy. Compare profiles and book a ...",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 19,
+"rank_absolute": 25,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy | Breakthroughs and Breakdowns from ...",
+"url": "https://google.com/goto?url=CAESaQHEIkXXmp5cE-p1Sfa7HYZd_dXO9xI1P9JFnAFEKAT_mwAFhI_M8jZwIBlzcM9xI111VDimGQMr5ClhH-_TL2otGk-OOd1MPsSMKhVFdzrwboKrhaE9gjfT2QhP0ZUcws98avhtMGUkDg&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "693K+ views  ·  2 years ago",
+"website_name": "YouTube · SHOWTIME",
+"is_featured_snippet": false,
+"description": "Dr. Orna Guralnik guides the couples in Season 4 through difficult and healing conversations. All episodes of Couples Therapy are streaming ...",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 20,
+"rank_absolute": 26,
+"page": 2,
+"position": "left",
+"domain": "google.com",
+"title": "Couple therapy in the 2020s: Current status and emerging ...",
+"url": "https://google.com/goto?url=CAEScAHEIkXXZqZVCyRb-CI5pkklisbe-6T1vT5nb-5Fy-E01pJHVC8d-13MZdY3954xqCOoxw2NilZw7aa7IEGO-btlTunvzf_l_VDKVde6PNiA4Uq9Piu-paV4KSaI4MHD-zXHMSEya4pa4JQBTr1DcQQ&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"breadcrumb": "https://pmc.ncbi.nlm.nih.gov › articles › PMC10087549",
+"website_name": "PMC Home (.gov)",
+"is_featured_snippet": false,
+"description": "by J Lebow · 2022 · Cited by 277 — Research has shown couple therapy to be highly effective in improving relationship satisfaction in most couples in the short term (Bradbury & Bodenmann, 2020; ... Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAES0QEBxCJF183zpMEtzPylJ3qiCVC7--vyGIP1MLzx63gURMm5dxaYKIgbwJo-yEmLSoRskDBU93HYmNobKE1PO6tYWsMthpH8440NhU8CPO1CUOtvfe4KyDEaR_gPHW1uyL3nTfIk77oHGDiGy1jyhE6H86wWJUB6ValZ6An1jf1CXjjcIyPP82PCoGCDnAmdFmiW_FGCN35KHRIrGKrvAJ3D9PV1C_ZAHcaUa7rjHD71WJ_kajc8DsnDXmGTN5yoACEF4P3PxLoFOowI2r5KWp3IIg&gsessionid=ScuJ0gIQY0v77rQAIOq1R4lKoelBkVas3N6YU-zoLxvnRsDqXzqV3g",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 21,
+"rank_absolute": 27,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy",
+"url": "https://google.com/goto?url=CAESjAEBxCJF13ZPxV3J9Ba48GmX1y_iy1NcZSLsge8aijfjRgvVuoxFKsT4FZ1uNgYEySWonRSPSS72iSJeOm8mKfHXePTZbr_MbFqvf-H8LXcVHFHbdSSTpsj07N5DhBdnMn_SkAAdjDoi9Kscs6ftsFzbcDy9aECDkW14XjoVygCn5uaJ5TvZwM8j3VdDgg&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://tv.apple.com › show › couples-therapy",
+"website_name": "Apple TV",
+"is_featured_snippet": false,
+"description": "World-class therapist Dr. Orna Guralnik guides couples through the minefield of honest confrontation with each other and with themselves. Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAES7QEBxCJF1zVmvDtdCSbvY0GvLJu46XqDo0guxhdpg0Imwp2o3N6HfaFwzEJnyU7Cst83uaz96fMD0yeP8QpdxpO8m_5ApPUwotr4qyhRrZbDY39cR7Db3VwWXVzQZBypt0gdtG8s_Cd6hVXcy850ze2f7YPT-RIa4xzlAQSYMN7wDAeZUzgtVJ4bfWi_2-b62xnvEPf7YGDBhk-W4MA1kB6k_1HtXmY4LpEZ3F99jv3yJer4ZP-FznkjPnfKnDECQvWiGjcJx4h5OwaFGbJiVh23ICFV9VmPK9cXH8yofcJM_CtnnX-5jcmky6zwayY&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 22,
+"rank_absolute": 28,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Counselling Services in Vancouver Help Couples Resolve ...",
+"url": "https://google.com/goto?url=CAES6AEBxCJF1xNH0MfwDlm9sV7LnZHNlfM83aGlq78hiRjMcJV0qc_Piq5cbmX54hWGBUB42V0LYaCx7ap7u4n5HXsPLQu-csPUrdYgNyQWcrRrnWlvL85ZyGoI3WRNGaznkIxt2o4fddoFTp-RwSvdLFfWPh9V5tSgmUeMqjDQcBKtp0XrpPhoaIYgF-uzZXSJ5HGGn8x8qmqGOlpTxtEgCc53x6Mkt1L-kXFk9seN_-nbNhWvKjXcls6HF9bR5anAEVzsHAKMIzbdNLdo0BM4ti95JOTRoUskczvuZHiq93Axb8zuN5Z9S1xg&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.goodlifetherapy.ca › counselling-services-i...",
+"website_name": "goodlifetherapy.ca",
+"is_featured_snippet": false,
+"description": "The Good Life Therapy Centre offers trained therapists that provide marriage counselling, couples therapy, relationship intensives, addiction counselling, ... Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAESywIBxCJF182NPYnRHIzQKB9wMir6XsWgbS2lURQRYHOe2nIET4l9IrRmsTNjrzN19DoA-rK2NngOrK9Qfrv_WeQW7yDhPGXywC9yh0s2W8CRUtESVh0KXHLiemNtb_KHDM5Hx_QikXMlzf4BiGcnKXGdv7uwJJmPr50eQTpYJNCgj8ImEN8e9m-WeyDKSJtay-ACdQQ1G6TKHtxZZAc_AYXY7F4GrB616QSjghHuPuLtZu8TwI8_2MRTGfkv27CrdT_suB2qNuIN1kVrWTYcMSSz4q1RlbUE51uopAhCtUz3m_lafnjbcn2rehbjb0grz7kIOyvfe-lR8tZ5QIdnmQbM0RDKDm5TFrK4u8982iw1Vy5sRhnd1zdKgXWEjr7A6OxWyKkY4lyTGyX08iai1BfIat4IzjDgIBhoxkJXnUSakWkFxUl1KKQYtC1D&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 23,
+"rank_absolute": 29,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Counselling Vancouver | Marriage & ...",
+"url": "https://google.com/goto?url=CAESeAHEIkXXVph72nrCL_3r_o248CKHsewqU850EQOW6np4lWMnyKY_I7FA2fAdhb_n7fORw4s09vSlyLFJNXW3DtlF5BUlBKoygybkV3kcSadJv-lMZApkvwrm6vqhUJYrLQyxcmEwaVEIW-72F15itCOQb_3jAYa0BA&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.averytherapy.com › couples-counselling-va...",
+"website_name": "avery therapy centre",
+"is_featured_snippet": false,
+"description": "Couples counselling in Vancouver and online for partners stuck in the same argument, feeling distant or rebuilding trust after a betrayal. Book online.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 24,
+"rank_absolute": 30,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Couples and Relationship Counselling Vancouver",
+"url": "https://google.com/goto?url=CAEShAEBxCJF11PxLk8dldtV3E4y4e-hb6PjxjoSFtd_OAUn6BXks_pOik4WgPBS2y7zURXWTx_W3YqzYlPyFT9X8YwRmS-tz3vczP1XhrysX5HsEIfCDwe6OMJG5Ey0sRMp7lFRIcN9Zi2cgCD0TyegY14X5GExJlakxjM55UOfSnXdQ7SKvEg&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.blueskywellnessclinic.ca › marriage-and-rel...",
+"website_name": "Blue Sky Wellness Clinic",
+"is_featured_snippet": false,
+"description": "A trained therapist will guide you through discussions, exercises, and interventions designed to enhance your understanding of each other and your relationship ... Read more",
+"amp_version": false,
+"rating": {
+"rating_type": "Max5",
+"value": 4.8,
+"votes_count": 115,
+"rating_max": 5
+},
+"price": {
+"current": 180,
+"max_value": 220,
+"currency": "CAD",
+"is_price_range": true,
+"displayed_price": "$180.00 to $220.00"
+},
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAES7QEBxCJF1ynVusVEIOrGLrJmuvt8B2UTERhhYGDbWQbtnLBgIuECut4xzkU0JgNGhfifhAFfu6duGGnHrygcK3jtw7oe1FPcU8LZIh-aXLykbq200iz9nYH6IFEwR02z2ZkyZbpwnRUn6O6EBUQIy_wY7qS-rA62KAFecqndaGQev710zPYDljgfb6c2OmY0fo96aeldz0bpNgEamYFhrb5pohzVqH2L5vckouzNgsleWcBROaB-6Pk_Vm5KlwcZ1EqxWvd4wgM45GzBiM15mwCbtmU7iH7MK_UwxsbgdafMrLdVNYHtWIYQhiWptZc&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 25,
+"rank_absolute": 31,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Relationship Therapy",
+"url": "https://google.com/goto?url=CAEShAEBxCJF16xZsSDF9O8fa1sSPEWzSP3Ej7BvshiuPfoD2xFTluNxjoBQ9-c-ECAW2plUIwoIise0ntbt8DNP5K_nUbY0Z13wHnqt2SVHO-hb0GsqOyLQBgaxQ0gpfLrObP2oNPNbmiYezhPlMCXE9LG7pz3xVC0XjHJ_yuF7bOpx2GwB2Bc&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.therapyalberta.ca › library › specialties › re...",
+"website_name": "Therapy Alberta",
+"is_featured_snippet": false,
+"description": "What is Relationship Therapy? Relationship therapy helps you understand how you connect with other people. It starts from the idea that we are social beings. Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAES1AEBxCJF1_TJI1jOaJTmCS7uB7TRtbdiQRGJZZzi94sHRzJNfaJpC3gSTyCP7YrQL5Y168JUKkBb9hdpV7TZMpPF81sorvKcBSP4BMJ_wdG_bcUhraTv10gv3xls5eJDQUhouwGqE1HAvWwCNwwTtWGOjZnhzHyseQl4g9TQigofGRl1yQEg1vadsmTxhv-VjH_-6jbEk-3NO4bJCWZwgwcUd8OVL78m_aAyNy8P0IneUqVSIwVEOGSupIJ8V32F1wQJ0yz95f4tGIw_E2FXSy-8ZuBVpg&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 26,
+"rank_absolute": 32,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy In Canada",
+"url": "https://google.com/goto?url=CAESqQEBxCJF130FBGCa-D9EzdHrPk8skxxEx6xeUQP4bDgz5kYJxfRu8AZltA3Bnc-0gUcfy0yxWCRZ8RMq88kAVklIN-ea7w2JyDdwRpUL66cGFWWrlmk1sJXVCUo3UEY2rjrn-6R2iTjC9EhT3EwSzkjFxYbxlx0P9IDFOIwqg0XSIzlr8wOMMJDbLT14pHlXtmEf7bFF45FkYnhjyKLUBSEV3L9wy-guR3OB&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.betterhelp.com › Advice › relations",
+"website_name": "BetterHelp",
+"is_featured_snippet": false,
+"description": "Couples therapy is a type of counselling that helps people in a relationship improve communication, build trust, resolve conflict, and address issues more ... Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAESgAIBxCJF1xPIr8BXcMtZs-j20ViHCspKDEqskgkyVyeDcNK2j1_lAVyquezFyQn17cMSD64RA05nF9X38_FIfQBeLWM1RLc9VLoytREBCki0lKxNcmptRcV1WH_kZzchWK_VkzRfJGkzu-W41nmdntuFwsL3HeONkZ2_XEqihWxZ_30vrCmTpXfwdR7dM0qNJSppUOsfwAFNHFaucOnFQ33PYfIdTdnmtvnjPglosR04gYW26OsUK8ydGSB3qCuWgvvdHmo2EZTRqlvAZnpp53mMEFJE99dO2y0Ejx1JFL9-195iQsxpQRDOvER5-8y4M5356t1hUwIBLXgNWfUkwDRi&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 27,
+"rank_absolute": 33,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Couples counselling",
+"url": "https://google.com/goto?url=CAESoQEBxCJF10xfJ1nXwvCUqno8C5dE2IQp2t9rLhEkDemuOG4P3N8f3l-YWWuyDPKgeTY0ysPIoQAuznCdvjySOSrM_iMY7Hhth9M8Ln8PRE8DJE57Q0n11tEFdxGocnIeHFMETFul3WJXynyYFXDT6xUXCuwmeFFA202xuYQ4JN7kNuzAEApXITtYqDGLs15GN2O6NGEdINoNaKbrDlJUglWpWw&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.camh.ca › community-resource-sheets",
+"website_name": "The Centre for Addiction and Mental Health | CAMH",
+"is_featured_snippet": false,
+"description": "If you are having difficulties in an intimate relationship and efforts to resolve them with your partner aren't working, couples counselling is an option. Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAES-QEBxCJF1zmxfxBzyFb5_mC-Fw6Ay6OwAbdtPiajdl13XWzprDn68qibuy5KDPbLeubSkPBiVieimufkkn0--FkKAxljKigjHgvoVx56GGuC-uznk-lMA1fpgTEoWPGF28X4rdkF9Zq6hVmyM0KVrGiiRekSOsEWKOpp_ZhHqXCx_krqKXFr3hmbVMUCYD_j1FNZXYFs-NAaAu5G-9W5VX9sUxE_e251RWGHYHTlWFQyAfYx3CC7XrvgbhRCPKHCh9NBDED2sKakVL2QFuzmmF4zoscaNDxyfTVH5-QZt-JMP3-RHgjlt7p2r07BJSdZp4PvJmIFqZ_qNmA&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 28,
+"rank_absolute": 34,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Reignite Love with Couples Counselling in Vancouver",
+"url": "https://google.com/goto?url=CAESgwEBxCJF15YLsL2stx9eBW41GgE6GB3BsiHX3kAtKLUVq0FQra077QNgMTS3qcvuiozzydOx_qqtAN157e3YryNGI_HvJcFCcoSgUDNnvl4sVQSkk6Sw3tiVdyjsRTp1eK8ta38X9PPt7ceFnxozVeA4fd0Cn0b49JkTcmaj6YbEk1KxkA&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.nofearcounselling.com › Locations",
+"website_name": "No Fear Counselling",
+"is_featured_snippet": false,
+"description": "Transform your relationship with expert couples counselling in Vancouver at No Fear Counselling to improve communication and love together.",
+"amp_version": false
+},
+{
+"type": "organic",
+"rank_group": 29,
+"rank_absolute": 35,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Couples Therapy",
+"url": "https://google.com/goto?url=CAESigEBxCJF11RKvQ8RE5em2AeCN0vWG2D2G2OVyqfK9O_46EjiW84VUlvrO0_hTK3BbMiQnL-WnQAjcWJjrM3w8eTL0DW2sC5hxKCKGhpggQB3zbfpHm1ENSObM5jnfyQqQdYPH-7gYnhzVMiavM0dDub0oxqkph62TZbpPI4wuuxTLvwn864rn97A_tM&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.ualberta.ca › current-students › counselling",
+"website_name": "University of Alberta",
+"is_featured_snippet": false,
+"description": "People seek couples therapy for many reasons including issues with communication, trust, transitions/changes, infidelity, sex, loneliness and mental health ... Read more",
+"amp_version": false,
+"links": [
+{
+"type": "link_element",
+"title": "Read more",
+"url": "https://google.com/goto?url=CAES6AEBxCJF1yN0uH3Qk8colXUhASpfRzKx3XA3H71u6gPPCd5AVP_gPanTgOH68ZgTMnCCkR0pb3MLgqUjGANOEfZs7z0aJBMmznaChrvtOF_WsqrDk6OdkhcRgaMUXdHQqK9YGZbJ8ASIGLJqnvHzL27b6IBYm0D62FO7LE_73RFdCImv0sQp-6Y4BOuC2vFIVOxwH3n2taeCY3IxiU-hPirx9A-QBt51RgBDS5AbxwS6Ff6xAHIQbVdWFHxlZF7IijVgbZa2lsA4bGXvGCzCwIy_8evXPwVigWdQhCNslON7FAvGW41RmVbp&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"domain": "google.com"
+}
+]
+},
+{
+"type": "organic",
+"rank_group": 30,
+"rank_absolute": 36,
+"page": 3,
+"position": "left",
+"domain": "google.com",
+"title": "Everything You Need to Know About Couples Therapy",
+"url": "https://google.com/goto?url=CAESjwEBxCJF143_Jgfpq3rFWblXF_e5MemuMNGf1hR6GtimdlQX1JdTjrU_bB9mAxP5fsebw5Obz6fMibsidBtQGbA_tQJi5StgKR9ePuMLUenUmpVrVPkBvFz_Z0TOS7FCuTc6658pMJLNe9o9kFYXaiwgwLv4oMHcP3LY9aRe_WI5OSWlsKeYNwFO-CumXpSqlQ&gsessionid=ZhUcbCX7jgxQ0T6Go_lbygWr6wtodmZCQ0wBQTWfh11RrbWPR8-eQw",
+"breadcrumb": "https://www.talkspace.com › Blog › Relationships",
+"website_name": "Talkspace",
+"is_featured_snippet": false,
+"description": "Improving relationship satisfaction and conflict resolution between couples are the main goals of couples therapy or counseling. Read on to learn more.",
+"amp_version": false
+}
+]
+}
+]
+}
+]
+}

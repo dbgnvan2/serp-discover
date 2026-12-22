@@ -17,6 +17,7 @@ holes in it, not a wrong one.
 | | Variable | State on 2026-11-19 | What is missing from a run without it |
 |---|---|---|---|
 | ☑ | `SERPAPI_KEY` | present | nothing — SERP fetching works |
+| ☑ | `DATAFORSEO_LOGIN` / `DATAFORSEO_PASSWORD` | present | with `serp_provider: dataforseo`, SERP fetching; no `SERPAPI_KEY` is needed then |
 | ☑ | `DATAFORSEO_LOGIN` + `DATAFORSEO_PASSWORD` | present since 2026-11-21; answered 72 of 72 URLs that day | nothing — Domain Authority, the feasibility score and the DA-gap ranking all work. The primary pay-per-use provider |
 | ☐ | `MOZ_TOKEN` | present, **rows spent** (2026-11-21: 750 allotted, 769 used) | the fallback DA provider and all keyword demand (monthly volume). Authenticates fine; returns HTTP 403 `insufficient-quota` until the period resets |
 | ☑ | `ANTHROPIC_API_KEY` | exported in the shell; the registry fallback is `anthropic-2` (the `anthropic` entry answered HTTP 401 on 2026-11-22) | nothing — the Claude engine and the report run. Replace the dead `anthropic` key in `~/.config/llm/keys.json`: other tools may still read it |

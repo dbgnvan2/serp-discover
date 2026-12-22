@@ -19,9 +19,11 @@ import time
 
 import requests
 
+import dataforseo_serp
 import http_retry
 import link_recovery
 import serp_checkpoint
+import serp_provider
 from run_feasibility import _scrub_secrets  # requests errors carry api_key in the URL
 
 try:
@@ -75,23 +77,53 @@ STATUS_API_ERROR_PERSISTED = "api_error_persisted"
 STATUS_TRANSPORT_FAILED = "transport_failed"
 STATUS_INTERNAL_ERROR = "internal_error"
 STATUS_NO_BUDGET = "no_retry_budget"
+STATUS_OUT_OF_FUNDS = "out_of_funds"
+STATUS_NOT_ATTEMPTED = "not_attempted_out_of_funds"
+STATUS_NOT_SUPPORTED = "not_supported_by_provider"
 
 #: The words the run summary and the log use for each outcome. Editorial, and
 #: one home for them.
 STATUS_TEXT = {
     STATUS_OK: "SERP data returned",
     STATUS_CLIENT_ABSENT: "the SerpAPI client library is not installed",
-    STATUS_API_ERROR_SETTLED: "SerpAPI refused the request (settled, not retried)",
-    STATUS_API_ERROR_PERSISTED: "SerpAPI returned an error on every attempt",
+    STATUS_API_ERROR_SETTLED: "{provider} refused the request (settled, not retried)",
+    STATUS_API_ERROR_PERSISTED: "{provider} returned an error on every attempt",
     STATUS_TRANSPORT_FAILED: "every attempt failed at the network layer",
     STATUS_INTERNAL_ERROR: "a fault in this tool, not the network (not retried)",
     STATUS_NO_BUDGET: "the configured retry budget was not a positive number",
+    STATUS_OUT_OF_FUNDS: "the {provider} account is out of searches or funds",
+    STATUS_NOT_ATTEMPTED: ("not attempted: the {provider} account ran out of "
+                           "searches or funds earlier in this run"),
+    STATUS_NOT_SUPPORTED: "this search is not available from {provider}",
 }
 
 
 def status_text(status: str) -> str:
     """The sentence for one outcome, for a log line or a run summary."""
-    return STATUS_TEXT.get(status, status)
+    text = STATUS_TEXT.get(status, status).format(provider=serp_provider.label())
+    if status in (STATUS_API_ERROR_SETTLED, STATUS_OUT_OF_FUNDS) and _LAST_REFUSAL:
+        text += f": {_LAST_REFUSAL}"
+    return text
+
+
+#: The provider's own words for the last request it refused, for the run
+#: summary; cleared at the start of every fetch (DS.6).
+_LAST_REFUSAL = ""
+
+#: The run (its open call store) whose account ran out. Scoped to the store so
+#: a later run in the same process starts clean.
+_OUT_OF_FUNDS_RUN = None
+
+
+def _refused(reason, out_of_funds):
+    """Record a refusal a retry cannot fix; returns its status."""
+    global _LAST_REFUSAL, _OUT_OF_FUNDS_RUN
+    _LAST_REFUSAL = _scrub_secrets(reason)
+    logging.error(f"API Error (non-retryable, aborting): {_LAST_REFUSAL}")
+    if not out_of_funds:
+        return STATUS_API_ERROR_SETTLED
+    _OUT_OF_FUNDS_RUN = serp_checkpoint.ACTIVE
+    return STATUS_OUT_OF_FUNDS
 
 
 #: Paid calls this process has made. Read through `call_count()`.
@@ -128,7 +160,20 @@ def fetch_with_status(params, *, timeout_seconds, client=None,
 
     Spec: docs/review_2026-11-04/PLAN_Y8_a_bug_is_not_a_dead_network.md
     """
-    global CALL_COUNT
+    global CALL_COUNT, _LAST_REFUSAL
+    _LAST_REFUSAL = ""
+    if not serp_provider.is_known() or (
+            serp_provider.is_dataforseo()
+            and not dataforseo_serp.supports(params.get("engine"))):
+        logging.error("'%s' search for '%s' not run: not available from %s.",
+                      params.get("engine"), params.get("q", "N/A"),
+                      serp_provider.label())
+        return None, STATUS_NOT_SUPPORTED
+    if serp_provider.is_dataforseo():
+        # The callers pass SerpAPI's client; the configured provider wins.
+        client, available = dataforseo_serp.DataForSEOSearch, True
+        timeout_seconds = serp_provider.timeout_seconds()
+        params = serp_provider.request_params(params)
     client = GoogleSearch if client is None else client
     if not (SERPAPI_AVAILABLE if available is None else available):
         logging.error(
@@ -148,6 +193,8 @@ def fetch_with_status(params, *, timeout_seconds, client=None,
         # see the same recovered links.
         link_recovery.recover_response(stored)
         return stored, STATUS_OK
+    if _OUT_OF_FUNDS_RUN is not None and _OUT_OF_FUNDS_RUN is serp_checkpoint.ACTIVE:
+        return None, STATUS_NOT_ATTEMPTED
     max_attempts = http_retry.serpapi_retry_attempts()
     if max_attempts < 1:
         # `_read_budget` guarantees a positive budget, so this is reachable
@@ -201,6 +248,9 @@ def fetch_with_status(params, *, timeout_seconds, client=None,
         else:
             if "error" in results:
                 error_text = str(results["error"]).lower()
+                if results.get("error_settled"):   # by code, not by wording
+                    return None, _refused(results["error"],
+                                          results.get("error_out_of_funds"))
                 # Quota/auth errors never succeed on retry — fail fast
                 # instead of burning paid attempts (seo_geo_review C.6).
                 # A bad parameter is settled, not transient: retrying it
@@ -213,10 +263,8 @@ def fetch_with_status(params, *, timeout_seconds, client=None,
                     "missing query", "invalid parameter", "unrecognized",
                 )
                 if any(marker in error_text for marker in non_retryable):
-                    logging.error(
-                        f"API Error (non-retryable, aborting): {results['error']}"
-                    )
-                    return None, STATUS_API_ERROR_SETTLED
+                    return None, _refused(results["error"],
+                                          "out of searches" in error_text)
                 logging.error(f"API Error (attempt {attempt}): {results['error']}")
                 results = None
                 if attempt == max_attempts:
@@ -266,3 +314,8 @@ def fetch_with_status(params, *, timeout_seconds, client=None,
     return results, STATUS_OK
 
 
+def calls_line() -> str:
+    """The end-of-run count line, with DataForSEO's charge when it was used."""
+    line = serp_checkpoint.calls_line(call_count())
+    cost = serp_provider.cost_line()
+    return f"{line}\n{cost}" if cost else line

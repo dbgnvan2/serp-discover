@@ -43,11 +43,12 @@ from dotenv import load_dotenv  # noqa: E402
 import pattern_matching  # noqa: E402
 import process_config  # noqa: E402
 import serp_fetch  # noqa: E402
+import serp_provider  # noqa: E402
 import timeouts  # noqa: E402
 
 #: A signal switched off in config.yml: asked for nothing, spent nothing.
 STATUS_NOT_ENABLED = "not_enabled"
-#: Autocomplete never called — no SERPAPI_KEY.
+#: Autocomplete never called — the search provider has no credentials.
 STATUS_NOT_ATTEMPTED = "not_attempted"
 
 
@@ -166,7 +167,7 @@ def expand_autocomplete(phrases: list[str], cfg: dict,
     Both were ``[]`` before, which the shortlist rendered as nothing to say.
     """
     key = os.environ.get("SERPAPI_KEY", "")
-    if not key:
+    if not serp_provider.has_credentials():
         return {p: {"status": STATUS_NOT_ATTEMPTED, "suggestions": []} for p in phrases}
     serp_cfg = cfg.get("serpapi", {}) or {}
     timeout = timeouts.serpapi_timeout(cfg)

@@ -2407,6 +2407,28 @@ results. Now it costs only the searches that had not been made.
   not exist stops the run with an error rather than fetching everything at full price.
 - `raw/` is never cleaned up automatically. Delete old run folders by hand when it grows.
 
+### Using DataForSEO instead of SerpAPI
+
+**What it does:** set `serp_provider: dataforseo` in `config.yml` and every Google,
+Maps and autocomplete search is answered by DataForSEO. It needs
+`DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in `.env`. The reports, workbook and
+files keep the same format, and the report header names the provider.
+
+**Why it matters:** SerpAPI's free plan allows 250 searches a month, about two full
+runs. DataForSEO charges per request: about $0.23 for a 17-keyword run, estimated
+from single requests on 2026-12-21. The run prints what DataForSEO charged.
+
+**What is different:**
+- **It is slower.** Google hides result addresses, and looking them up took from a
+  few seconds to more than 110 seconds per keyword. Allow 30 minutes or more for
+  17 keywords.
+- The first run after a change of provider shows no rank changes, because the two
+  services return different pages and comparing them would show false movement.
+- Bing checks and the AI Overview probe without a location are not run.
+- When the account runs out of funds, the remaining keywords are recorded as not
+  attempted. Add funds and resume the run. SerpAPI's "out of searches" now does
+  the same.
+
 ### "SerpAPI rate limited or timed out"
 **Cause:** SerpAPI has temporarily blocked requests (too many calls from same IP), or a call
 did not answer within `serpapi.timeout_seconds` (60 by default). A call that times out is

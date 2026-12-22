@@ -45,6 +45,9 @@ Two columns decide what rank history may be measured against what. Both were
 added by review chunk D1 (findings D-C-22, D-C-01); rows written before that
 carry NULL in both, which means *unknown* — not "completed" and not "primary".
 
+- **`runs.search_provider`** — `serpapi` or `dataforseo`; NULL on runs stored
+  before 2026-12-21, which all used SerpAPI. Rank deltas and volatility compare
+  only runs with the same provider.
 - **`runs.completed_at`** — NULL until the run has written every output.
   `storage.save_run` is called before the first fetch, so a `runs` row exists
   even for a run that aborts on keyword 1; only `storage.mark_run_completed`,

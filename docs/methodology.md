@@ -31,6 +31,20 @@ finish_spec_v1.md#FN.9). Maps is fetched when
 Google shows a local pack or `app.always_fetch_maps` is true (default).
 *Spec: query_location_fix_spec_v1.md.*
 
+**Search provider.** `config.yml serp_provider` selects SerpAPI or DataForSEO.
+`dataforseo_serp.py` maps DataForSEO's answer to SerpAPI's field names, so every
+later step is the same. Differences that affect the figures:
+
+- Rank is `rank_group`, the position among organic results, as in SerpAPI.
+- No `total_results` is passed on: for city searches the figure was 75–117,
+  a count of results and not a market size.
+- Google's wrapped links are sent to DataForSEO's converter, which returns the
+  real page address. If it fails, the site is still recovered (below) but the
+  page is not, and the run's parsing warnings say so.
+- `runs.search_provider` records who answered. Rank changes and volatility are
+  only calculated between runs from the same provider; the report names the
+  provider in its header.
+
 **Rank semantics (pagination).** SerpAPI restarts `position` at 1 on every
 paginated page, so page 2 of a three-page fetch reports positions 1..10 for
 results that sit at 11..20 on the SERP. `_merge_google_pages` therefore

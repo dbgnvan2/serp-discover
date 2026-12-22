@@ -21,6 +21,7 @@ import time
 from datetime import datetime
 
 import query_variants
+import serp_provider
 from brief_data_extraction import _domain_from_link, _is_client_domain
 
 
@@ -143,5 +144,9 @@ def run_bing_checks(root_keywords, run_id, *, enabled, num, location,
         })
         time.sleep(request_delay)
 
+    if serp_provider.is_dataforseo():
+        print(f"Bing check: not run for {len(root_keywords)} root keywords "
+              "(it needs SerpAPI; serp_provider is dataforseo)")
+        return rows
     print(f"Bing check: {calls_made} SerpAPI calls ({len(root_keywords)} root keywords)")
     return rows

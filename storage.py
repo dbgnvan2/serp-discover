@@ -28,6 +28,7 @@ from datetime import datetime
 import feasibility
 from domain_utils import normalize_domain
 import db_connect
+import serp_provider
 
 logger = logging.getLogger(__name__)
 
@@ -217,7 +218,7 @@ class SerpStorage:
         # means "unknown", not "A" and not "completed" — metrics.py counts and
         # reports what it skipped rather than guessing.
         for table, columns in [
-            ("runs", [("completed_at", "TEXT")]),
+            ("runs", [("completed_at", "TEXT"), ("search_provider", "TEXT")]),
             ("serp_results", [("query_label", "TEXT")]),
             # D2a coverage/provenance. Rows written before this keep NULL,
             # which means "not recorded", never "0 of 0" (finding F9).
@@ -307,12 +308,13 @@ class SerpStorage:
             # UPSERT rather than INSERT OR REPLACE: REPLACE deletes the row and
             # re-inserts it, which would wipe a completed_at already set.
             conn.execute(
-                """INSERT INTO runs (run_id, run_date, params_hash)
-                   VALUES (?, ?, ?)
+                """INSERT INTO runs (run_id, run_date, params_hash, search_provider)
+                   VALUES (?, ?, ?, ?)
                    ON CONFLICT(run_id) DO UPDATE SET
                        run_date = excluded.run_date,
-                       params_hash = excluded.params_hash""",
-                (run_id, run_date, params_hash))
+                       params_hash = excluded.params_hash,
+                       search_provider = excluded.search_provider""",
+                (run_id, run_date, params_hash, serp_provider.name()))
 
     def mark_run_completed(self, run_id, completed_at=None):
         """Stamp ``runs.completed_at``: this run wrote all of its outputs.

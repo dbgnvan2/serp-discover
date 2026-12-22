@@ -45,6 +45,7 @@ DATAFORSEO_PASSWORD=your_dataforseo_password
 ```
 
 - **SerpAPI** — required for all SERP fetches
+- **DataForSEO** — can answer the SERP fetches instead: set `serp_provider: dataforseo` in `config.yml`
 - **Anthropic** — `ANTHROPIC_API_KEY` is used for the content brief only when no `report_llm.provider` is set and the shared key file is absent; otherwise the brief uses the provider in `~/.config/llm/keys.json` named under `report_llm` in `config.yml`
 - **DataForSEO** — required for Domain Authority feasibility scoring (pay-per-use, ~$0.002/domain, cached 30 days)
 

@@ -30,6 +30,7 @@ import brief_validation
 import brief_data_extraction
 import serp_checkpoint
 import serp_fetch
+import serp_provider
 import link_recovery
 import timeouts
 from run_feasibility import (  # requests errors carry api_key in the URL
@@ -157,6 +158,7 @@ SERPAPI_TIMEOUT_SECONDS = timeouts.serpapi_timeout(CONFIG)  # T1: the client def
 REQUEST_DELAY_SECONDS = float(CONFIG.get("serpapi", {}).get("request_delay_seconds", 0.2))
 AI_FALLBACK_WITHOUT_LOCATION = bool(
     CONFIG.get("serpapi", {}).get("ai_fallback_without_location", True)
+    and not serp_provider.is_dataforseo()  # asks about another market (DS, decision 3)
 )
 RELATED_QUESTIONS_AI_FOLLOWUP = bool(
     CONFIG.get("serpapi", {}).get("related_questions_ai_followup", True)
@@ -1357,16 +1359,12 @@ def main():
 
 
 def _run(run_id):
-    if not SERPAPI_AVAILABLE:
-        logging.error(
-            "Missing dependency: google-search-results (serpapi client). Run: pip install -r requirements.txt"
-        )
+    _problem = serp_provider.preflight(
+        CONFIG, serpapi_installed=SERPAPI_AVAILABLE, serpapi_key=API_KEY)
+    if _problem:
+        logging.error(_problem)
         return pipeline_status.EXIT_FAILED
-
-    if not API_KEY:
-        logging.error(
-            "SERPAPI_KEY environment variable not set. Please run: export SERPAPI_KEY='your_key'")
-        return pipeline_status.EXIT_FAILED
+    print(f"--- Search provider: {serp_provider.label()} ---")
 
     print(f"--- STARTING RUN: {run_id} --- keyword file: {INPUT_FILE} "
           f"({'SERP_INPUT_CSV' if os.environ.get('SERP_INPUT_CSV', '').strip() else 'config.yml'})")
@@ -2161,7 +2159,7 @@ def _run(run_id):
     except Exception as e:
         logging.error(f"Error saving Markdown report: {e}")
 
-    print(serp_checkpoint.calls_line(serp_fetch.call_count()))
+    print(serp_fetch.calls_line())
 
     # B3: fail the run unless every output was written; only then point
     # config.yml at the new files (run_pipeline.py and the refresh step read it).

@@ -64,13 +64,14 @@ keyword feasibility via Domain Authority gap analysis.
 
 ## Required env vars (in `.env`)
 
-- `SERPAPI_KEY` — required for SERP fetching.
+- `SERPAPI_KEY` — required for SERP fetching when `serp_provider` is
+  `serpapi`.
 - `ANTHROPIC_API_KEY` — used by the Claude engine in `probe_ai_visibility.py`, and by
   content brief generation only when `report_llm.provider` is empty and the shared key
   file is absent. The brief's provider and models are set under `report_llm` in
   `config.yml`; its key is read from `~/.config/llm/keys.json` (never from `.env`).
 - `DATAFORSEO_LOGIN` + `DATAFORSEO_PASSWORD` — primary DA provider
-  (pay-per-use).
+  (pay-per-use), and SERP fetching when `serp_provider` is `dataforseo`.
 - `MOZ_TOKEN` — fallback DA provider, and the credential for the full Moz
   Data API (`api.moz.com/jsonrpc`). The account is the **Starter Medium**
   API plan, *not* the free tier. The real row allowance is read at runtime
@@ -309,6 +310,12 @@ Editorial content currently lives in:
   the bands decide which queries count as ranking comparably, and a client whose
   pages sit deeper wants different ones. Both were Python constants (added
   review chunk Y4)
+- `config.yml` `serp_provider` / `dataforseo_serp.*` — who answers the search
+  calls (SerpAPI or DataForSEO) and what DataForSEO is asked for: the market's
+  location code, results per keyword, question click depth. `location_name` must
+  equal `serpapi.location`, or the run stops: the code is what is sent, so an old
+  code would measure the previous market under the new one's name
+  (added 2026-12-21, dataforseo_serp_spec_v1.md)
 - `config.yml` `database.path` — where the SQLite history database lives.
   Editorial: a user may keep the history outside the repo, on another volume or
   under a per-client directory. It was the bare literal `"serp_data.db"` at 24

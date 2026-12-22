@@ -392,3 +392,11 @@ in the spec do not exist on this API, and the spec's quota estimate for keyword 
 | FN.20–FN.21, FN.25–FN.27 Docs, dev requirements, TODO | done | this commit |
 
 What the plan left out, with reasons, is in `TODO.md`.
+
+## DataForSEO search results (`dataforseo_serp_spec_v1.md`)
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| DS.1–DS.8, DS.10–DS.12 | done | `tests/test_dataforseo_serp.py`, one or more `test_ds<N>_*` each |
+| DS.9 live comparison | not done | needs SerpAPI searches; the allowance resets 2026-12-24 |
+| DS.13 SerpAPI behaviour unchanged | done when the full suite passes | existing tests, unmodified |

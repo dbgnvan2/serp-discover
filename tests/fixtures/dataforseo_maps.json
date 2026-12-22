@@ -1,0 +1,829 @@
+{
+"version": "0.1.20261210",
+"status_code": 20000,
+"status_message": "Ok.",
+"time": "6.3014 sec.",
+"cost": 0.002,
+"tasks_count": 1,
+"tasks_error": 0,
+"tasks": [
+{
+"status_code": 20000,
+"status_message": "Ok.",
+"time": "6.1655 sec.",
+"cost": 0.002,
+"result_count": 1,
+"path": [
+"v3",
+"serp",
+"google",
+"maps",
+"live",
+"advanced"
+],
+"data": {
+"api": "serp",
+"function": "live",
+"se": "google",
+"se_type": "maps",
+"keyword": "couples therapy",
+"location_code": 1001931,
+"language_code": "en",
+"device": "desktop",
+"depth": 20,
+"os": "windows"
+},
+"result": [
+{
+"keyword": "couples therapy",
+"type": "maps",
+"se_domain": "google.com",
+"location_code": 1001931,
+"language_code": "en",
+"check_url": "https://google.ca/maps/search/couples+therapy/@49.3199816,-123.0724139,13z?hl=en&gl=CA&uule=w+CAIQIFISCUErI_lGcIZUEVrs-9RLy4Vv",
+"datetime": "2026-12-22 05:20:53 +00:00",
+"item_types": [
+"maps_paid_item",
+"maps_search"
+],
+"se_results_count": 0,
+"items_count": 22,
+"items": [
+{
+"type": "maps_paid_item",
+"rank_group": 1,
+"rank_absolute": 1,
+"title": "Anxiety and Relationship Counsellor",
+"rating": {
+"rating_type": "Max5",
+"value": 4.8,
+"votes_count": 19
+}
+},
+{
+"type": "maps_paid_item",
+"rank_group": 2,
+"rank_absolute": 2,
+"title": "CLEAR COUNSELLING",
+"rating": {
+"rating_type": "Max5",
+"value": 4.6,
+"votes_count": 19
+}
+},
+{
+"type": "maps_search",
+"rank_group": 1,
+"rank_absolute": 3,
+"domain": "www.bachcounselling.com",
+"title": "Bach Counselling Group",
+"url": "http://www.bachcounselling.com/",
+"contributor_url": "https://maps.google.com/maps/contrib/100622642780933052947",
+"book_online_url": "https://bachcounselling.janeapp.com/locations/bcg-north-van-office/book?rwg_token=ALcMQYaJ9tDMWSkpffZKh5TxoI-t3cjdgAtejGFCe1TbnpZVF1yWkc7_IiST7bK9MN__AuUqfcfgPo8sMdY6vxHTAXpluu-xuw%3D%3D",
+"rating": {
+"rating_type": "Max5",
+"value": 4.7,
+"votes_count": 42
+},
+"snippet": "145 15th St W #303, North Vancouver, BC V7M 1R9",
+"address": "145 15th St W #303, North Vancouver, BC V7M 1R9",
+"address_info": {
+"address": "145 15th St W #303",
+"city": "North Vancouver",
+"zip": "V7M 1R9",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJN6JKEjhwhlQR6Ft7jBP68Og",
+"phone": "+1604-904-0898",
+"total_photos": 15,
+"category": "Counselor",
+"cid": "16785190773078055912",
+"latitude": 49.3219681,
+"longitude": -123.074434,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"Every time I finished my sessions with Claudine I felt lighter and lighter.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 2,
+"rank_absolute": 4,
+"domain": "authenticcounselling.ca",
+"title": "Authentic Counselling - North Vancouver",
+"url": "https://authenticcounselling.ca/",
+"contributor_url": "https://maps.google.com/maps/contrib/105506685070384281229",
+"rating": {
+"rating_type": "Max5",
+"value": 4.8,
+"votes_count": 26
+},
+"snippet": "224 Esplanade W #500, North Vancouver, BC V7M 1A4",
+"address": "224 Esplanade W #500, North Vancouver, BC V7M 1A4",
+"address_info": {
+"address": "224 Esplanade W #500",
+"city": "North Vancouver",
+"zip": "V7M 1A4",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJM6ksLQpxhlQRVqundFlKkow",
+"total_photos": 9,
+"category": "Psychotherapist",
+"cid": "10129240259979357014",
+"latitude": 49.313164799999996,
+"longitude": -123.0834074,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"With Marie-Piers guidance and care my partner and I have never been closer.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 3,
+"rank_absolute": 5,
+"domain": "www.shelleyhardy.ca",
+"title": "Shelley Hardy Counselling",
+"url": "https://www.shelleyhardy.ca/",
+"contributor_url": "https://maps.google.com/maps/contrib/106796037797662787937",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 1
+},
+"snippet": "Avita Health and Massage Therapy Center, 1200 Lonsdale Ave, North Vancouver, BC V7M 3H6",
+"address": "Avita Health and Massage Therapy Center, 1200 Lonsdale Ave, North Vancouver, BC V7M 3H6",
+"address_info": {
+"address": "Avita Health and Massage Therapy Center, 1200 Lonsdale Ave",
+"city": "North Vancouver",
+"zip": "V7M 3H6",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJ98iD6LFxhlQR66_btW2BBak",
+"total_photos": 2,
+"category": "Mental health service",
+"cid": "12179283075495866347",
+"latitude": 49.3192113,
+"longitude": -123.07189969999999,
+"is_claimed": true,
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 4,
+"rank_absolute": 6,
+"domain": "www.alexandracounselling.ca",
+"title": "Alexandra Kozikova Counselling",
+"url": "https://www.alexandracounselling.ca/",
+"contact_url": "https://calendly.com/alexandrakozikova2024/30min",
+"contributor_url": "https://maps.google.com/maps/contrib/113007146013560327974",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 4
+},
+"snippet": "135 13th St E, North Vancouver, BC V7L 0J8",
+"address": "135 13th St E, North Vancouver, BC V7L 0J8",
+"address_info": {
+"address": "135 13th St E",
+"city": "North Vancouver",
+"zip": "V7L 0J8",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJryLoFE1xhlQRS5a0KxjCr_4",
+"phone": "+1778-814-7725",
+"total_photos": 8,
+"category": "Counselor",
+"cid": "18352100415626319435",
+"latitude": 49.319716299999996,
+"longitude": -123.07094839999999,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"What she did for me in a single session was incredible.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 5,
+"rank_absolute": 7,
+"domain": "www.familyservices.bc.ca",
+"title": "Family Services of the North Shore",
+"url": "http://www.familyservices.bc.ca/",
+"contributor_url": "https://maps.google.com/maps/contrib/104898484548293604407",
+"rating": {
+"rating_type": "Max5",
+"value": 4.9,
+"votes_count": 7
+},
+"snippet": "1111 Lonsdale Ave #203, North Vancouver, BC V7M 2H4",
+"address": "1111 Lonsdale Ave #203, North Vancouver, BC V7M 2H4",
+"address_info": {
+"address": "1111 Lonsdale Ave #203",
+"city": "North Vancouver",
+"zip": "V7M 2H4",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJdx4t5RluhlQRus63K4BshhI",
+"phone": "+1604-988-5281",
+"total_photos": 1,
+"category": "Non-profit organization",
+"cid": "1334873637307010746",
+"latitude": 49.3182316,
+"longitude": -123.0728693,
+"is_claimed": true,
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 6,
+"rank_absolute": 8,
+"domain": "www.corequest.ca",
+"title": "Corequest Counselling - Trevor Warren, MA, RCC #1955",
+"url": "https://www.corequest.ca/",
+"contact_url": "https://trevorwarren.acuityscheduling.com/schedule.php",
+"contributor_url": "https://maps.google.com/maps/contrib/104004677491956915599",
+"rating": {
+"rating_type": "Max5",
+"value": 4.6,
+"votes_count": 15
+},
+"snippet": "1940 Lonsdale Ave #210, North Vancouver, BC V7M 2K2",
+"address": "1940 Lonsdale Ave #210, North Vancouver, BC V7M 2K2",
+"address_info": {
+"address": "1940 Lonsdale Ave #210",
+"city": "North Vancouver",
+"zip": "V7M 2K2",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJwba3rj5whlQRyubXbkpo8RY",
+"phone": "+1604-980-2673",
+"total_photos": 3,
+"category": "Counselor",
+"cid": "1653217207118194378",
+"latitude": 49.3269515,
+"longitude": -123.0724774,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"My husband and I did a 3 day immersion with Trevor.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 7,
+"rank_absolute": 9,
+"domain": "mialogie.com",
+"title": "Mia Logie Counselling",
+"url": "http://mialogie.com/",
+"contributor_url": "https://maps.google.com/maps/contrib/116137360227393658518",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 1
+},
+"snippet": "1940 Lonsdale Ave suite 210-211, North Vancouver, BC V7M 2K2",
+"address": "1940 Lonsdale Ave suite 210-211, North Vancouver, BC V7M 2K2",
+"address_info": {
+"address": "1940 Lonsdale Ave suite 210-211",
+"city": "North Vancouver",
+"zip": "V7M 2K2",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJhZ5xNH5vhlQR_5TxebxQdtw",
+"phone": "+1778-280-6968",
+"total_photos": 9,
+"category": "Marriage or relationship counselor",
+"cid": "15885973506025952511",
+"latitude": 49.3268975,
+"longitude": -123.0716563,
+"is_claimed": true,
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 8,
+"rank_absolute": 10,
+"domain": "francesbrowncounselling.com",
+"title": "Frances Brown Counselling",
+"url": "https://francesbrowncounselling.com/",
+"contact_url": "https://francesbrowncounselling.janeapp.com/#staff_member/1",
+"contributor_url": "https://maps.google.com/maps/contrib/117652095096757049629",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 5
+},
+"snippet": "1940 Lonsdale Ave 210 & 211, North Vancouver, BC V7M 2K2",
+"address": "1940 Lonsdale Ave 210 & 211, North Vancouver, BC V7M 2K2",
+"address_info": {
+"address": "1940 Lonsdale Ave 210 & 211",
+"city": "North Vancouver",
+"zip": "V7M 2K2",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJl3wI8MdzhlQRMY8Knd9iUrw",
+"phone": "+1604-219-2690",
+"total_photos": 27,
+"category": "Marriage or relationship counselor",
+"cid": "13570017339772669745",
+"latitude": 49.3268592,
+"longitude": -123.0716162,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"With Fran and a lot of hard work, we not only made it, we’re thriving.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 9,
+"rank_absolute": 11,
+"domain": "www.lisaottersteincounselling.ca",
+"title": "Lisa Otterstein Counseling Services",
+"url": "https://www.lisaottersteincounselling.ca/",
+"contributor_url": "https://maps.google.com/maps/contrib/109657659454669730410",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 13
+},
+"snippet": "1433 Lonsdale Ave Unit 233, North Vancouver, BC V7L 3E2",
+"address": "1433 Lonsdale Ave Unit 233, North Vancouver, BC V7L 3E2",
+"address_info": {
+"address": "1433 Lonsdale Ave Unit 233",
+"city": "North Vancouver",
+"zip": "V7L 3E2",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJ7S5-EzhwhlQRk_PsoRmB9nY",
+"phone": "+1604-551-0783",
+"total_photos": 8,
+"category": "Counselor",
+"cid": "8572180887837143955",
+"latitude": 49.321389499999995,
+"longitude": -123.0726591,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"Lisa's sessions have been so insightful and beneficial!\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 10,
+"rank_absolute": 12,
+"domain": "www.aveccounselling.com",
+"title": "Avec Counselling",
+"url": "https://www.aveccounselling.com/",
+"contact_url": "https://calendar.google.com/calendar/u/0/appointments/schedules/AcZssZ2-wMD7fdPzcrRvYzc2QXMswvozBjJrxnUwGVXjKrhZ8tmXvqhHnaZrCnz74iVIYviVcEPV5Mm9",
+"contributor_url": "https://maps.google.com/maps/contrib/116348876576467832295",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 2
+},
+"snippet": "224 Esplanade W, North Vancouver, BC V7M 3H8",
+"address": "224 Esplanade W, North Vancouver, BC V7M 3H8",
+"address_info": {
+"address": "224 Esplanade W",
+"city": "North Vancouver",
+"zip": "V7M 3H8",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJxYp3lZD53CER6Hrg5zB04Zs",
+"phone": "+1778-650-6272",
+"total_photos": 4,
+"category": "Marriage or relationship counselor",
+"cid": "11232386699036228328",
+"latitude": 49.3129314,
+"longitude": -123.0829514,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"Fatima didn’t just help our relationship—she saved it.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 11,
+"rank_absolute": 13,
+"domain": "illuminate-online.com",
+"title": "Illuminate Counselling",
+"url": "https://illuminate-online.com/",
+"contributor_url": "https://maps.google.com/maps/contrib/100570755517225461878",
+"book_online_url": "https://illuminate-online.janeapp.com/locations/illuminate-counselling/book?rwg_token=ALcMQYYgdi6KjowGXNSLjmxJO9vGbbPmrFh3BDDjIMIm006le1J-vwgn31s0iEwKxGpK4GbFMPHHEnwT_-O2SWHltz0lPJ2LLQ%3D%3D",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 9
+},
+"snippet": "224 Esplanade W Ste 503, North Vancouver, BC V7M 3H8",
+"address": "224 Esplanade W Ste 503, North Vancouver, BC V7M 3H8",
+"address_info": {
+"address": "224 Esplanade W Ste 503",
+"city": "North Vancouver",
+"zip": "V7M 3H8",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJ7Vy-fipxhlQRXx9VDncR1qo",
+"phone": "+1778-886-9946",
+"total_photos": 9,
+"category": "Counselor",
+"cid": "12310045834503069535",
+"latitude": 49.3131151,
+"longitude": -123.08346639999999,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"Thank you for providing a safe space Alexandra!\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 12,
+"rank_absolute": 14,
+"domain": "freziashirzad.com",
+"title": "فرزیا شیرزاد",
+"url": "https://freziashirzad.com/",
+"contact_url": "https://freziashirzad.com/contact/",
+"contributor_url": "https://maps.google.com/maps/contrib/111667542268378505406",
+"rating": {
+"rating_type": "Max5",
+"value": 4.7,
+"votes_count": 27
+},
+"snippet": "1940 Lonsdale Ave, North Vancouver, BC V7M 2K1",
+"address": "1940 Lonsdale Ave, North Vancouver, BC V7M 2K1",
+"address_info": {
+"address": "1940 Lonsdale Ave",
+"city": "North Vancouver",
+"zip": "V7M 2K1",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJV7i2O3dxhlQRADQelszSdf0",
+"phone": "+1778-951-2457",
+"total_photos": 3,
+"category": "Marriage or relationship counselor",
+"cid": "18263735640004637696",
+"latitude": 49.327028299999995,
+"longitude": -123.0716623,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"From the very first session, I felt heard, respected, and truly understood.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 13,
+"rank_absolute": 15,
+"domain": "urbanbalance.ca",
+"title": "Urban Balance Wellness - Counselling North Vancouver",
+"url": "https://urbanbalance.ca/",
+"contact_url": "https://urbanbalance.janeapp.com/",
+"contributor_url": "https://maps.google.com/maps/contrib/100134028709772001987",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 34
+},
+"snippet": "3095 Lonsdale Ave, North Vancouver, BC V7N 3J6",
+"address": "3095 Lonsdale Ave, North Vancouver, BC V7N 3J6",
+"address_info": {
+"address": "3095 Lonsdale Ave",
+"city": "North Vancouver",
+"zip": "V7N 3J6",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJ_zudwtpxhlQRam49kjDvN9o",
+"phone": "+1604-265-9409",
+"total_photos": 6,
+"category": "Family counselor",
+"cid": "15724299615878344298",
+"latitude": 49.3373126,
+"longitude": -123.0721725,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"The sessions helped me see things differently and understand myself better.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 14,
+"rank_absolute": 16,
+"domain": "sarahwilsonwellness.com",
+"title": "Sarah Wilson Wellness Counsellor North Vancouver",
+"url": "http://sarahwilsonwellness.com/",
+"contributor_url": "https://maps.google.com/maps/contrib/116118785224898147564",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 1
+},
+"snippet": "145 W 17th St #200, North Vancouver, BC V7M 3G4",
+"address": "145 W 17th St #200, North Vancouver, BC V7M 3G4",
+"address_info": {
+"address": "145 W 17th St #200",
+"city": "North Vancouver",
+"zip": "V7M 3G4",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJe2HTujlwhlQRO96mydNt-pM",
+"phone": "+1604-980-4538",
+"total_photos": 1,
+"category": "Counselor",
+"cid": "10662955824141753915",
+"latitude": 49.3239058,
+"longitude": -123.07444579999999,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"Wonderful lady who is always there for her clients.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 15,
+"rank_absolute": 17,
+"domain": "willowth.ca",
+"title": "Willowth counseling",
+"url": "https://willowth.ca/",
+"contributor_url": "https://maps.google.com/maps/contrib/114681205358932500494",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 24
+},
+"snippet": "224 Esplanade W Unit 542, North Vancouver, BC V7M 3H8",
+"address": "224 Esplanade W Unit 542, North Vancouver, BC V7M 3H8",
+"address_info": {
+"address": "224 Esplanade W Unit 542",
+"city": "North Vancouver",
+"zip": "V7M 3H8",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJP0SGWQBxhlQRrY-qXSdF-Lc",
+"phone": "+1604-265-6028",
+"total_photos": 15,
+"category": "Counselor",
+"cid": "13256421538542555053",
+"latitude": 49.3130567,
+"longitude": -123.0835051,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"The sessions felt focused and meaningful rather than just talking.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 16,
+"rank_absolute": 18,
+"domain": "www.martinpinaud.ca",
+"title": "Pinaud Psychological Services",
+"url": "https://www.martinpinaud.ca/",
+"contributor_url": "https://maps.google.com/maps/contrib/101844454824745547882",
+"rating": {
+"rating_type": "Max5",
+"value": 4.3,
+"votes_count": 29
+},
+"snippet": "224 Esplanade W 5th floor, North Vancouver, BC V7M 3H8",
+"address": "224 Esplanade W 5th floor, North Vancouver, BC V7M 3H8",
+"address_info": {
+"address": "224 Esplanade W 5th floor",
+"city": "North Vancouver",
+"zip": "V7M 3H8",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJpSyIaktwhlQRV-TG_h53LQw",
+"phone": "+1604-812-3634",
+"total_photos": 31,
+"category": "Counselor",
+"cid": "877488477414286423",
+"latitude": 49.3131151,
+"longitude": -123.08346639999999,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"Martin is extremely knowledgeable and instinctual.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 17,
+"rank_absolute": 19,
+"domain": "vitalsynergy.ca",
+"title": "Vital Synergy Mind Fitness Inc.",
+"url": "https://vitalsynergy.ca/?utm_medium=organic&utm_source=google&utm_campaign=gbp&utm_content=website-link",
+"contributor_url": "https://maps.google.com/maps/contrib/111944740547405303147",
+"rating": {
+"rating_type": "Max5",
+"value": 4.7,
+"votes_count": 25
+},
+"snippet": "258 W 4th St, North Vancouver, BC V7M 1H7",
+"address": "258 W 4th St, North Vancouver, BC V7M 1H7",
+"address_info": {
+"address": "258 W 4th St",
+"city": "North Vancouver",
+"zip": "V7M 1H7",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJp84SRUtwhlQRBVLQiAFQvyg",
+"phone": "+1604-770-3038",
+"total_photos": 6,
+"category": "Counselor",
+"cid": "2936153449589395973",
+"latitude": 49.3166679,
+"longitude": -123.081391,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"Nicklas is intuitive, personable and well equipped.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 18,
+"rank_absolute": 20,
+"domain": "www.avidacounselling.com",
+"title": "Avida Counselling",
+"url": "https://www.avidacounselling.com/",
+"contact_url": "https://avidacounselling.janeapp.com/",
+"contributor_url": "https://maps.google.com/maps/contrib/103710212886635310468",
+"rating": {
+"rating_type": "Max5",
+"value": 5,
+"votes_count": 10
+},
+"snippet": "233 W 1st St #140, North Vancouver, BC V7M 1B3",
+"address": "233 W 1st St #140, North Vancouver, BC V7M 1B3",
+"address_info": {
+"address": "233 W 1st St #140",
+"city": "North Vancouver",
+"zip": "V7M 1B3",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJC_2oi0jMh0kRxAGhZDUWmFs",
+"phone": "+1778-223-7174",
+"total_photos": 12,
+"category": "Mental health service",
+"cid": "6600049672488812996",
+"latitude": 49.313456099999996,
+"longitude": -123.08314879999999,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"I felt completely heard and supported throughout our session.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 19,
+"rank_absolute": 21,
+"domain": "avacounsellingservices.ca",
+"title": "Ava Counselling Services",
+"url": "http://avacounsellingservices.ca/",
+"contact_url": "https://calendly.com/avacounselling123/counselling",
+"contributor_url": "https://maps.google.com/maps/contrib/116297645943838545963",
+"rating": {
+"rating_type": "Max5",
+"value": 4.9,
+"votes_count": 54
+},
+"snippet": "1940 Lonsdale Ave, North Vancouver, BC V7M 2K1",
+"address": "1940 Lonsdale Ave, North Vancouver, BC V7M 2K1",
+"address_info": {
+"address": "1940 Lonsdale Ave",
+"city": "North Vancouver",
+"zip": "V7M 2K1",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJdyJa4I1xhlQRDISIePxumA8",
+"phone": "+1604-967-2244",
+"total_photos": 2,
+"category": "Counselor",
+"cid": "1123770137661965324",
+"latitude": 49.327028299999995,
+"longitude": -123.0716623,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"During the sessions I had with Vida she helped me through so much.\""
+}
+],
+"is_directory_item": false
+},
+{
+"type": "maps_search",
+"rank_group": 20,
+"rank_absolute": 22,
+"domain": "desireeblume.com",
+"title": "Desiree Blume and Associates Counselling",
+"url": "http://desireeblume.com/",
+"contributor_url": "https://maps.google.com/maps/contrib/100678795611421372623",
+"rating": {
+"rating_type": "Max5",
+"value": 4.4,
+"votes_count": 7
+},
+"snippet": "1940 Lonsdale Ave, North Vancouver, BC V7M 2K1",
+"address": "1940 Lonsdale Ave, North Vancouver, BC V7M 2K1",
+"address_info": {
+"address": "1940 Lonsdale Ave",
+"city": "North Vancouver",
+"zip": "V7M 2K1",
+"region": "British Columbia",
+"country_code": "CA"
+},
+"place_id": "ChIJ6SXofXhxhlQR8KKvlornxxs",
+"phone": "+1778-988-3374",
+"total_photos": 12,
+"category": "Counselor",
+"cid": "2001823141809070832",
+"latitude": 49.3267629,
+"longitude": -123.0716812,
+"is_claimed": true,
+"local_justifications": [
+{
+"type": "user_review",
+"text": "\"Desiree has helped me very much.\""
+}
+],
+"is_directory_item": false
+}
+]
+}
+]
+}
+]
+}

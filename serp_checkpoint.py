@@ -21,6 +21,8 @@ import os
 import re
 import time
 
+import serp_provider
+
 RAW_DIR = "raw"
 RESUME_ENV = "SERP_RESUME_RUN_ID"
 DEFAULT_RESUME_MAX_AGE_HOURS = 24.0
@@ -173,7 +175,7 @@ class CallStore:
                          "calls were not finished, and their tokens expire. Fetching it again.")
             return None
         self.reused += 1
-        logging.info(f"Served from run {self.resume_run_id} (no SerpAPI call): "
+        logging.info(f"Served from run {self.resume_run_id} (no {serp_provider.label()} call): "
                      f"{params.get('engine')} '{params.get('q', '')}'")
         self._save_quietly(params, record["key"], record["response"], record["saved_at"])
         return copy.deepcopy(record["response"])
@@ -281,15 +283,19 @@ def fetch_summary(run_summary):
     if ACTIVE:
         ACTIVE.failed_queries = (len(run_summary.get("failed") or [])
                                  + len(run_summary.get("pivot_failed") or []))
-    return {**run_summary, **summary()}
+    return {**run_summary, **summary(), "search_provider": serp_provider.name()}
+
+
+def _calls_name():
+    return serp_provider.label() if serp_provider.is_dataforseo() else "SerpApi"
 
 
 def calls_line(new_calls):
     """The end-of-run count line. Keeps the old wording when nothing was reused."""
     reused = summary()["reused_calls"]
     if not reused:
-        return f"--- Total SerpApi Calls: {new_calls} ---"
-    return f"--- Reused {reused} stored responses; made {new_calls} new SerpAPI calls ---"
+        return f"--- Total {_calls_name()} Calls: {new_calls} ---"
+    return f"--- Reused {reused} stored responses; made {new_calls} new {serp_provider.label()} calls ---"
 
 
 # --- run state ---------------------------------------------------------------
