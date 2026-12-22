@@ -12,6 +12,9 @@ Effort tier: Full (external calls, data path, report inputs).
   summary says "SerpAPI refused the request" and does not say why.
 - DataForSEO credentials are already in `.env`, used for Domain Authority only.
 
+- No reason for choosing SerpAPI is recorded in the git history or docs. It was in the first
+  working version (2026-02-11); DataForSEO was added on 2026-03-30, for Domain Authority.
+
 ## Outcome
 
 One config value selects who answers the search calls. Reports, workbook, JSON,
@@ -50,6 +53,11 @@ Results are written into this file before the build starts. S0.1 is free; the re
 - **S0.1** Free: read the account balance (`/v3/appendix/user_data`), and look up the exact
   `location_name` for North Vancouver in the Google locations list. If the city is absent,
   stop and ask: a different location changes what is measured.
+  **Done 2026-12-21.** Balance $43.47. Account limit reads 10 per day in total (taken to be
+  dollars). `North Vancouver,British Columbia,Canada` exists, the same name `config.yml` uses,
+  but twice: City (code 1001931) and Municipality (code 9105106). The app will send the code
+  1001931, because the name alone is ambiguous. The account price list shows $0.002 per Live
+  Google request; whether the poisoned-results check adds to it is settled by S0.2.
 - **S0.2** One Google Live request for "couples therapy" at depth 30 with the AI Overview
   option. Record the `cost` returned, the item types, and the real field names. The docs
   were read partly through a summary, so this response is the authority for the mapping.
@@ -96,7 +104,7 @@ returns a response in SerpAPI's shape. `parse_data` and everything after it do n
 ```yaml
 serp_provider: serpapi        # serpapi | dataforseo
 dataforseo_serp:
-  location_name: ""           # exact name from S0.1
+  location_code: 1001931      # North Vancouver, City (S0.1)
   autocomplete_location_name: ""   # from S0.4
   depth: 30
   people_also_ask_click_depth: 1
