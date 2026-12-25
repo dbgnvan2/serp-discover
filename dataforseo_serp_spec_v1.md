@@ -1,6 +1,6 @@
 # Fetch search results from DataForSEO instead of SerpAPI — spec and plan v1
 
-Drafted and approved 2026-12-21. Built except DS.9. Spec IDs: `DS.x`.
+Drafted and approved 2026-12-21. Built. DS.9 was run 2026-12-24; the choice of default is open. Spec IDs: `DS.x`.
 Effort tier: Full (external calls, data path, report inputs).
 
 ## Problem
@@ -93,8 +93,8 @@ DataForSEO's free sandbox returns dummy data, so it can test the connection but 
 - Top-10 sites shared with the SerpAPI run of 2026-12-19 (3 keywords): 73%. With the SerpAPI run
   of 2026-12-11: 26%. Those two SerpAPI runs share 46% with each other.
 - Fewer than SerpAPI on 2026-12-11: related searches 61 against 209, AI Overview citations 55
-  against 110. More: questions 102 against 68. Not a same-day comparison; DS.9 decides.
-- Total test spend so far: about $0.42 of the $1.00.
+  against 110. More: questions 102 against 68. Not a same-day comparison; DS.9 (`docs/dataforseo_comparison.md`) is.
+- Total test spend to 2026-12-24, DS.9 included: about $0.49 of the $1.00.
 
 ## Design
 
