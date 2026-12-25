@@ -1,6 +1,6 @@
 # Page plan: which pages to improve, which to write — spec and plan v1
 
-Drafted 2026-12-25. Not approved. Not built. Spec IDs: `PP.x`. Effort tier: Full.
+Drafted and approved 2026-12-25. Step 0 in progress; not built. Spec IDs: `PP.x`. Effort tier: Full.
 Follows `dataforseo_serp_spec_v1.md` and `docs/dataforseo_comparison.md`.
 
 ## Problem
@@ -12,14 +12,10 @@ Follows `dataforseo_serp_spec_v1.md` and `docs/dataforseo_comparison.md`.
 | G3 | Search Console is read by search, not by page. | `gsc_client._fetch_all_rows` asks for `query` only, so no report can say which page appears for a search. |
 | G4 | Provider choice is all or nothing. | One `serp_provider` setting. A SerpAPI run costs about 97 of 250 monthly searches; what it adds is related searches and AI Overview sources. |
 
-What a read-only check on 2026-12-25 found (Search Console, Canada, all devices, 90 days):
-
-- 96 pages with impressions. The sitemaps list 85 posts and 17 pages.
-- No page or post address names couples or marriage counselling. The home page is what appears,
-  low down: "couples therapist north vancouver" 26th, "relationship counselling north vancouver" 24th.
-- Existing pages near page one: "self differentiation" 9th (116 impressions, 1 click), "family
-  systems therapy" 21st (190), "family of origin therapy" 17th (58). These are improvements the
-  tool cannot currently suggest.
+A read-only Search Console check on 2026-12-25 showed that the data supports this: it returns
+which page appears for each search, no page address names couples or marriage counselling, and
+several existing pages sit just outside page one for other topics. The figures are client data
+and are kept out of this public repository.
 
 ## Outcome
 
@@ -106,6 +102,9 @@ intent. Domain Authority is shown when `run_feasibility.py` has run. No traffic 
 **Two providers.** Depth never adds or changes a rank. Every item from it is marked "SerpAPI,
 date". If SerpAPI has no searches left, the page plan is still written and says so.
 
+**Private data.** Reports and caches with Search Console figures go to `SERP Reports/` and the
+database, both gitignored. Test fixtures use invented figures and searches.
+
 ## Acceptance criteria and tests
 
 All in `tests/test_page_plan.py` unless named.
@@ -157,9 +156,9 @@ first live report.
   setting). The report prints its date and provider; compare plans before dropping a page idea.
 - **Word matching misses a page** that covers a topic under another name. S0.1 checks this now;
   every "write" item shows the closest existing page so you can overrule it.
-- **Few impressions.** Most couples searches had under 10. Such figures are printed as counts.
-- **Impressions are not the right audience.** `/emotional-process-on-vacation/` had 2,732 and no
-  clicks, some from holiday searches. Exclusions are yours to edit.
+- **Few impressions.** Some searches have only a handful. Such figures are printed as counts.
+- **Impressions are not the right audience.** A page can appear often for an unrelated search.
+  Exclusions are yours to edit.
 
 ## Not in v1
 
