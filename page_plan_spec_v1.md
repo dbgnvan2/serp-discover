@@ -1,6 +1,6 @@
 # Page plan: which pages to improve, which to write — spec and plan v1
 
-Drafted and approved 2026-12-25. Step 0 in progress; not built. Spec IDs: `PP.x`. Effort tier: Full.
+Drafted and approved 2026-12-25. Step 0 done, waiting for the user's check; not built. Spec IDs: `PP.x`. Effort tier: Full.
 Follows `dataforseo_serp_spec_v1.md` and `docs/dataforseo_comparison.md`.
 
 ## Problem
@@ -58,6 +58,21 @@ Steps 2–4 make no paid call and can be repeated on any saved run.
   another name. Record the page count and any page Search Console knows but the sitemap omits.
 - S0.2 Run the grouping and match by hand on the 2026-12-22 run. **You check the resulting
   lists before the report is built.** If they look wrong, the rules change first.
+
+### Step 0 results, 2026-12-25
+
+- 149 addresses read, all answered. 11 are known to Search Console but not in the sitemap;
+  most are old addresses that redirect, so their figures must be added to the page they lead to.
+- No couples, marriage or premarital counselling page exists under another name.
+- Draft lists written to `SERP Reports/page_plan_draft_20261225.md` (private). **Waiting for your check.**
+- Rule changes the trial showed are needed, subject to that check:
+  1. A page's kind matters. The podcast episode "Marriage with Phil Klever" matched "marriage
+     counselling" by title. Podcast, team, training and event pages can be linked from a topic
+     page but are not the topic's page.
+  2. A match needs the topic's whole subject, not one word ("trust" matched the intake page).
+  3. Topics that differ only by place, and whose place you serve, become one page. That joins
+     "couples counselling", "couples counselling vancouver" and "marriage counselling bc".
+  4. A page known by its old address counts under its new one.
 
 ## Design
 
