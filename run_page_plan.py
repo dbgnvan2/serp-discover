@@ -24,7 +24,6 @@ from datetime import date, datetime, timedelta
 import db_connect
 import gsc_client
 import page_plan
-import profile_questions
 import report_paths
 import run_gsc_analysis
 import serp_depth
@@ -63,14 +62,6 @@ def fetch_search_console(config: dict, rules: dict, db_path: str) -> dict:
             "end": end.isoformat(), "filters": gsc_client.filters_text(filters)}
 
 
-def client_cities(domain: str) -> list[str]:
-    """The cities in this client's profile (client_profiles.yml), or none."""
-    for profile in profile_questions.load_client_profiles().values():
-        if str(profile.get("domain") or "").lower() == domain.lower():
-            return profile_questions._cities(profile)
-    return []
-
-
 def _run_date(data: dict) -> str:
     rows = data.get("overview") or [{}]
     return str(rows[0].get("Created_At") or "date not recorded")[:10]
@@ -86,7 +77,7 @@ def build(data: dict, config: dict, rules: dict, search_console: dict,
           site: dict, source: str) -> dict:
     domain = (config.get("analysis_report") or {}).get("client_domain") or ""
     plan = page_plan.Plan(data, site, search_console, rules, domain,
-                          client_cities(domain))
+                          page_plan.client_cities(domain))
     return {
         "schema_version": 1, "source_run": os.path.basename(source),
         "generated_at": datetime.now().isoformat(timespec="seconds"),

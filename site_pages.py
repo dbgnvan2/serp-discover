@@ -110,8 +110,8 @@ def describe(enricher, got: dict) -> dict:
 
 
 def _init_table(conn) -> None:
-    conn.execute(f"CREATE TABLE IF NOT EXISTS {CACHE_TABLE} "
-                 "(url TEXT PRIMARY KEY, fetched_at TEXT, data TEXT)")
+    conn.execute(f"CREATE TABLE IF NOT EXISTS {CACHE_TABLE} ("
+                 "url TEXT PRIMARY KEY, fetched_at TEXT, data TEXT)")
 
 
 def _cached(db_path, urls, max_age_days) -> dict:

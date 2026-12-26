@@ -19,6 +19,8 @@ from urllib.parse import urlsplit
 
 import yaml
 
+import profile_questions
+
 import feasibility
 import intent_verdict
 from pattern_matching import SERP_VOCAB
@@ -30,6 +32,12 @@ CONTENT = "content"
 _QUESTION = re.compile(r"^(what|why|how|when|who|is|are|can|does|do|should)\b")
 
 
+SECTIONS = (
+    "grouping", "places_served", "concepts", "ignore_words",
+    "general_pages", "page_kinds", "decision", "owner_questions",
+    "search_console", "improve", "questions", "depth", "page_types", "lines")
+
+
 def load_rules(path: str = RULES_FILE) -> dict:
     """The rules file. Unlike a wording file it has no fallback: a plan made
     with thresholds nobody chose would look like a plan (P6)."""
@@ -37,6 +45,9 @@ def load_rules(path: str = RULES_FILE) -> dict:
         rules = yaml.safe_load(f)
     if not isinstance(rules, dict):
         raise ValueError(f"{path} is not a mapping")
+    lost = [name for name in SECTIONS if not rules.get(name)]
+    if lost:
+        raise ValueError(f"{path} has no {', '.join(lost)}")
     return rules
 
 
@@ -159,6 +170,26 @@ def build_topics(data: dict, rules: dict, subject: Subject) -> tuple[list, list]
                                   if n["shared"] >= cfg["could_be_one_page"]],
         })
     return topics, missing
+
+
+def client_cities(domain: str) -> list[str]:
+    """The cities in this client's profile (client_profiles.yml), or none."""
+    for profile in profile_questions.load_client_profiles().values():
+        if str(profile.get("domain") or "").lower() == domain.lower():
+            return profile_questions._cities(profile)
+    return []
+
+
+def topics_in_order(data: dict, order: list, domain: str) -> list[list]:
+    """*order* as topics, each led by its best phrase and placed where that
+    phrase was. A phrase with no results shares nothing and stands alone."""
+    rules = load_rules()
+    topics, _ = build_topics(data, rules, Subject(rules, client_cities(domain)))
+    group_of = {p: n for n, topic in enumerate(topics) for p in topic["phrases"]}
+    grouped = {}
+    for phrase in order:
+        grouped.setdefault(group_of.get(phrase, phrase), []).append(phrase)
+    return list(grouped.values())
 
 
 # --- the client's pages ------------------------------------------------------

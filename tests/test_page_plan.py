@@ -124,6 +124,13 @@ def test_pp2_threshold_and_missing(rules):
     assert topics[0]["could_be_one_with"] == [{"main_phrase": "beta", "shared": 4}]
 
 
+def test_pp2_a_rules_file_with_a_lost_section_is_refused(tmp_path):
+    path = tmp_path / "rules.yml"
+    path.write_text("grouping: {shared_pages: 4}\n")
+    with pytest.raises(ValueError, match="has no .*lines"):
+        page_plan.load_rules(str(path))
+
+
 # --- PP.3: the client's pages ------------------------------------------------
 
 class FakeEnricher(site_pages.UrlEnricher):

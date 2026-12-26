@@ -457,6 +457,7 @@ EDITORIAL_SOURCE_FILES = (
     ("brief_validation_rules.yml", "yaml", "Brief Validation",
      "brief_validation:load_validation_rules"),
     ("schema_recommendations.yml", "yaml", "Schema Recommendations", None),
+    ("page_plan_rules.yml", "yaml", "Page Plan", "page_plan:load_rules"),
 )
 
 
@@ -538,6 +539,8 @@ NOT_EDITORIAL = {
         "drift",
     "ai_visibility_export_schema.json":
         "a contract between the producer and its consumer, as above",
+    "page_plan_schema.json":
+        "the shape of the page plan's JSON, checked by its tests",
     "diff_report.json": ("a generated artefact, rewritten by every run, and "
                          "untracked, so the tracked-file inventory does not "
                          "reach it either"),

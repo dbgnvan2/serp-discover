@@ -170,6 +170,14 @@ HELP_BY_FILE = {
         "NOT HERE: the minimum DA for a verdict is a threshold, not wording. It "
         "is config.yml technical.min_da_for_verdict."
     ),
+    "page_plan_rules.yml": (
+        "PAGE PLAN: what the page plan report decides by, and its wording.\n\n"
+        "HOLDS: how many shared results make two searches one topic, the places "
+        "you serve, words that mean the same, general pages, searches to leave "
+        "out, questions the report puts to you, and the SerpAPI limits.\n\n"
+        "WHY IT MATTERS: the grouping number decides how many pages you are told "
+        "to write."
+    ),
     "gsc_messages.yml": (
         "SEARCH CONSOLE WORDING: the words for each of the three outcomes of a "
         "Search Console fetch — measured, measured-and-absent (GSC answered, and "

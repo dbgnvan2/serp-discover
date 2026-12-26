@@ -323,7 +323,7 @@ class UrlEnricher:
                         'retryable': False}
             return {
                 'url': url,
-                'final_url': response.url,  # after redirects (PP.3)
+                'final_url': getattr(response, 'url', None) or url,  # after redirects (PP.3)
                 'status_code': response.status_code,
                 'headers': dict(response.headers),
                 'content': content,
