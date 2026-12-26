@@ -232,6 +232,11 @@ Editorial content currently lives in:
   `unreachable` are two facts: every attempt failed at the network layer after
   the retries, versus no request could be made at all (added review chunk Y2). The ONLY home for these words; `enrichment.status_text` reads them
   (added review chunk D2c / D-C-20)
+- `page_plan_rules.yml` — the page plan report's judgements and all its wording:
+  the shared-pages number that makes phrases one topic, places served, words that
+  mean the same, general pages and page kinds that are never a topic's page,
+  excluded searches, and `owner_questions` (matters the report asks instead of
+  deciding). No fallback in code: a missing file stops the report (PP, 2026-12-26)
 - `gsc_messages.yml` — Google Search Console fetch-outcome vocabulary: the
   `label` / `cell` / `coverage` words for each of the three states
   (`measured` / `measured_absent` / `not_reached`, the `gsc_client.STATUS_*`

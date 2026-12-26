@@ -1,6 +1,6 @@
 # Page plan: which pages to improve, which to write — spec and plan v1
 
-Drafted and approved 2026-12-25. Step 0 done, waiting for the user's check; not built. Spec IDs: `PP.x`. Effort tier: Full.
+Drafted and approved 2026-12-25. Step 0 lists and the four rule changes approved 2026-12-26. Spec IDs: `PP.x`. Effort tier: Full.
 Follows `dataforseo_serp_spec_v1.md` and `docs/dataforseo_comparison.md`.
 
 ## Problem
@@ -64,8 +64,8 @@ Steps 2–4 make no paid call and can be repeated on any saved run.
 - 149 addresses read, all answered. 11 are known to Search Console but not in the sitemap;
   most are old addresses that redirect, so their figures must be added to the page they lead to.
 - No couples, marriage or premarital counselling page exists under another name.
-- Draft lists written to `SERP Reports/page_plan_draft_20261225.md` (private). **Waiting for your check.**
-- Rule changes the trial showed are needed, subject to that check:
+- Draft lists written to `SERP Reports/page_plan_draft_20261225.md` (private). Approved 2026-12-26.
+- Rule changes the trial showed are needed:
   1. A page's kind matters. The podcast episode "Marriage with Phil Klever" matched "marriage
      counselling" by title. Podcast, team, training and event pages can be linked from a topic
      page but are not the topic's page.
@@ -119,6 +119,13 @@ date". If SerpAPI has no searches left, the page plan is still written and says 
 
 **Private data.** Reports and caches with Search Console figures go to `SERP Reports/` and the
 database, both gitignored. Test fixtures use invented figures and searches.
+
+**Differences from the design, found while building.**
+- A page whose text mentions the topic's distinctive word 5 or more times is also "your decision".
+- `owner_questions` in the rules file lists matters only you can settle (for example, whether a
+  service is offered); a matching topic goes to "your decision".
+- Search Console rows are not cached: it is one or two free requests per run.
+- A search whose page is a podcast or training page goes to "your decision", not "improve".
 
 ## Acceptance criteria and tests
 

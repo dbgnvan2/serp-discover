@@ -370,9 +370,24 @@ class GscClient:
     # Internal: API
     # ------------------------------------------------------------------
 
-    def _fetch_all_rows(self, start_date: str,
-                        end_date: str) -> tuple[dict[str, dict], bool]:
-        """Pull every query row for the property, paginated.
+    def get_page_query_rows(self, start_date: str,
+                            end_date: str) -> tuple[list[dict], bool]:
+        """Every (page, search) row for the property, and whether it is all of
+        them. Not cached: it is one or two free requests per run.
+
+        Spec: page_plan_spec_v1.md (PP.4)
+        """
+        results, complete = self._fetch_all_rows(
+            start_date, end_date, dimensions=("page", "query"))
+        return [{"page": page, "query": query, **stats}
+                for (page, query), stats in results.items()], complete
+
+    def _fetch_all_rows(self, start_date: str, end_date: str,
+                        dimensions: tuple = ("query",)) -> tuple[dict, bool]:
+        """Pull every row for the property, paginated.
+
+        Keyed by the lower-cased query, or by ``(page, query)`` when
+        *dimensions* is ``("page", "query")``.
 
         Returns ``(rows, complete)``. ``complete`` is True only when the loop
         ended because the API served an EMPTY page — that is, when the whole
@@ -397,7 +412,7 @@ class GscClient:
             payload = {
                 "startDate": start_date,
                 "endDate": end_date,
-                "dimensions": ["query"],
+                "dimensions": list(dimensions),
                 "rowLimit": ROW_LIMIT,
                 "startRow": start_row,
             }
@@ -442,10 +457,12 @@ class GscClient:
             before = len(results)
             for row in rows:
                 keys = row.get("keys") or []
-                if not keys:
+                if len(keys) < len(dimensions):
                     continue
-                query = str(keys[0]).strip().lower()
-                results[query] = {
+                query = str(keys[-1]).strip().lower()
+                key = (query if len(dimensions) == 1
+                       else (*map(str, keys[:-1]), query))
+                results[key] = {
                     "clicks": int(row.get("clicks") or 0),
                     "impressions": int(row.get("impressions") or 0),
                     "ctr": float(row.get("ctr") or 0.0),

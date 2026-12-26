@@ -1,0 +1,66 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "page_plan_<topic>_<timestamp>.json (page_plan_spec_v1.md PP.16)",
+  "type": "object",
+  "required": ["schema_version", "source_run", "generated_at", "provider", "run_date", "phrases", "topics", "site", "search_console", "improve", "write", "decide", "decide_searches", "skip", "not_grouped", "dropped_searches"],
+  "definitions": {
+    "search": {
+      "type": "object",
+      "required": ["page", "search", "position", "impressions", "clicks"],
+      "properties": {
+        "page": {"type": "string"}, "search": {"type": "string"},
+        "position": {"type": "number"}, "impressions": {"type": "integer"},
+        "clicks": {"type": "integer"}
+      }
+    },
+    "strings": {"type": "array", "items": {"type": "string"}},
+    "topic": {
+      "type": "object",
+      "required": ["main_phrase", "phrases", "reason", "page"],
+      "properties": {
+        "main_phrase": {"type": "string"}, "reason": {"type": "string"},
+        "phrases": {"$ref": "#/definitions/strings"}, "page": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "properties": {
+    "schema_version": {"const": 1},
+    "phrases": {"type": "integer"}, "topics": {"type": "integer"},
+    "site": {
+      "type": "object",
+      "required": ["status", "reason", "known", "attempted", "read", "unread"],
+      "properties": {"status": {"enum": ["read", "failed"]}}
+    },
+    "search_console": {"type": "object", "required": ["reason", "complete", "start", "end", "filters"]},
+    "improve": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["page", "topic", "title", "searches", "searches_total", "impressions", "changes", "page_read", "also_shown"],
+        "properties": {
+          "searches": {"type": "array", "items": {"$ref": "#/definitions/search"}},
+          "changes": {"$ref": "#/definitions/strings"},
+          "also_shown": {"$ref": "#/definitions/strings"}
+        }
+      }
+    },
+    "write": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["main_phrase", "phrases", "page_type", "questions", "questions_left_out", "length", "link_from", "link_from_new", "closest_page", "impressions", "reason"],
+        "properties": {
+          "phrases": {"$ref": "#/definitions/strings"},
+          "questions": {"$ref": "#/definitions/strings"},
+          "link_from": {"$ref": "#/definitions/strings"},
+          "general_searches": {"type": "array", "items": {"$ref": "#/definitions/search"}}
+        }
+      }
+    },
+    "decide": {"type": "array", "items": {"$ref": "#/definitions/topic"}},
+    "skip": {"type": "array", "items": {"$ref": "#/definitions/topic"}},
+    "decide_searches": {"type": "array", "items": {"type": "object", "required": ["search", "page", "reason", "position", "impressions", "clicks"]}},
+    "not_grouped": {"$ref": "#/definitions/strings"},
+    "dropped_searches": {"type": "object", "required": ["excluded", "brand", "numbers"]}
+  }
+}

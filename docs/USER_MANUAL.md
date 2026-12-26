@@ -2132,6 +2132,40 @@ you also need per-engine targeting.** It needs at least two engines enabled; wit
 one engine it simply says "transfer not measurable (single engine)". As always, a
 single run is a snapshot — read the trend.
 
+#### The page plan (page_plan_*.md)
+
+**What it is:** one report with two lists, pages to improve and pages to write.
+Run it after any pipeline run. It makes no paid call and takes about a minute
+the first time, while it reads your site:
+
+```
+python run_page_plan.py
+```
+
+**How it decides.** Phrases whose Google results share 4 or more of the top 10
+pages are one topic, because one page can rank for all of them. Topics that
+differ only by a place you serve are joined. Each topic is then compared with
+the pages on your own site:
+
+| What it finds | Where the topic goes |
+|---|---|
+| One of your pages is about the topic | Pages to improve |
+| Two or more are | Your decision: choose one |
+| A page about something else ranks, appears in Google or discusses it | Your decision: extend it or write a new one |
+| Only general pages (home, counselling), or nothing | Pages to write |
+
+"Pages to improve" also lists pages that Search Console shows at positions 5 to
+30 for other searches. These are close to page one, so a small change can matter.
+
+**What to check.** Every "write" item names the closest page you already have;
+if that page does cover the topic, the tool matched words and missed it. If
+your sitemap cannot be read, nothing is listed as "write", because a page may
+exist. The report holds your Search Console figures, so keep it private.
+
+**Changing its judgement.** Edit `page_plan_rules.yml`: the grouping number,
+places you serve, words that mean the same, general pages, searches to leave
+out, and questions it should put to you.
+
 #### The Search Console sponge analysis (standalone: gsc_analysis_*.md)
 
 **What it is:** a standalone script (`python run_gsc_analysis.py`) that

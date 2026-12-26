@@ -1,0 +1,123 @@
+# page_plan_rules.yml - the judgements and wording behind the page plan report.
+# Edit this file to change what the report recommends; no Python needed.
+# Spec: page_plan_spec_v1.md (PP.x). Read by page_plan.py and run_page_plan.py.
+
+grouping:
+  # How many of the first `top_results` pages two phrases must share to be one
+  # topic. On the 2026-12-22 run: 3 gave 5 topics, 4 gave 6, 5 gave 8.
+  shared_pages: 4
+  top_results: 10
+  # Topics whose main phrases share this many are marked "could be one page".
+  could_be_one_page: 2
+
+# Places the client serves. Topics that differ only by one of these are one page.
+# The client profile's own cities (client_profiles.yml) are added to this list.
+places_served: [bc, british columbia, north shore, metro vancouver]
+
+# Words that mean the same thing when a phrase is compared with a page.
+# `broad: true` marks a subject every counselling page shares, so a phrase made
+# only of broad words is a service, and any other word is what makes it distinct.
+concepts:
+  couples:
+    broad: true
+    words: [couple, couples, marriage, marriages, marital, spouse, spouses, relationship, relationships]
+  counselling:
+    broad: true
+    words: [counselling, counseling, counsellor, counsellors, counselor, counselors, therapy, therapies, therapist, therapists]
+  communication:
+    words: [communication, communicate, communicating]
+  premarital:
+    words: [premarital, pre-marital, prenuptial]
+# Never part of a phrase's subject.
+ignore_words: [issue, issues, problem, problems, best, top, online]
+
+# Pages about the whole practice. Never the page for one topic; new pages are
+# linked from them, in this order.
+general_pages: [/counselling/, /, /about/contact/, /contact-us/, /counselling-intake-affordable/]
+
+# What kind of page an address is; first match wins, anything else is `content`.
+# Only `content` pages can be a topic's page.
+page_kinds:
+  - {kind: podcast episode, pattern: '^/s\d+(e\d|-)|-with-|podcast'}
+  - {kind: team page, pattern: '^/team[-_]members/'}
+  - {kind: training page, pattern: '^/(training|training-2|clinical-training|public-training|ministry-training|training[-_]categories)(/|$)'}
+  - {kind: event page, pattern: '^/(conference|presentation)/'}
+  - {kind: site page, pattern: '^/(privacy|donation|newsletter|news-posts|crisis|mental-health-crisis|locations\.kml|bowen-family-systems-blog)'}
+
+decision:
+  # Times shown in Search Console before a page counts as appearing for a topic.
+  min_impressions_related_page: 10
+  # Mentions of the distinctive word before a page counts as discussing a topic.
+  min_mentions_related_page: 5
+  # How deep a ranking of the client's own page counts.
+  max_rank: 30
+
+# Phrases or searches the owner has to settle. `ask` is printed as written.
+owner_questions:
+  - {match: premarital, ask: "Do you offer premarital counselling? If yes, write a page; if no, drop the phrase."}
+  - {match: internal family systems, ask: "Internal Family Systems is a different therapy from Bowen's. Write a page explaining the difference, or leave it?"}
+
+search_console:
+  country: ca
+  device: all
+  lookback_days: 90
+  # Google publishes these figures about two to three days late.
+  lag_days: 3
+
+improve:
+  min_position: 5
+  max_position: 30
+  min_impressions: 30
+  max_searches_per_page: 6
+  # Searches containing any of these are not about the client's work.
+  exclude_searches: [helping, help is better, vacation, holiday]
+  # A search naming the client is looking for the client, not a topic.
+  brand_searches: [living systems, livingsystems]
+
+questions:
+  max_per_topic: 8
+  exclude: [' rule ', 'top 3', '10 signs']
+
+# How long the reading of the client's own pages is reused.
+site_cache_days: 7
+# At most this many of the client's pages are read; the report says when it bites.
+max_site_pages: 400
+
+page_types:
+  service: "a service page"
+  article: "an article that leads to your counselling page"
+
+lines:
+  title: "# Page plan: {topic}"
+  sources: "Searches: {provider}, {run_date}, {phrases} phrases in {topics} topics. Your site: {read} of {known} addresses read. Search Console: {gsc}."
+  shown: "\"Shown\" is how many times your page appeared in Google results in that period."
+  private: "This report holds your Search Console figures. Keep it out of the public repository."
+  gsc_ok: "{start} to {end}, {filters}"
+  gsc_incomplete: "{start} to {end}, {filters}, INCOMPLETE: the fetch stopped early, so counts are low and pages may be missing"
+  gsc_missing: "not read ({reason}), so this report cannot show which of your pages appear in Google, or list pages to improve from it"
+  site_missing: "Your site could not be read ({reason}). No topic below is listed as \"write\", because a page may already exist."
+  pages_unread: "{count} of your pages could not be read and may cover a topic: {pages}"
+  pages_capped: "Only the first {read} of {known} addresses were read (max_site_pages)."
+  none: "None found."
+  not_grouped: "No results were saved for these phrases, so they are not in the plan: {phrases}"
+  off_topic: "The results for this search are mostly outside your field ({share} of the top 10)."
+  existing_page: "`{page}` is about this topic."
+  several_pages: "{count} of your pages are about this topic: {pages}. Choose one to build on, then combine or link the others."
+  related_ranks: "`{page}` ({kind}) ranks {rank} for \"{phrase}\" but is not about it. Extend it, or write a new page?"
+  related_shown: "`{page}` ({kind}) appears in Google for this topic (shown {impressions}) but is not about it. Extend it, or write a new page?"
+  related_discusses: "`{page}` already discusses {word} ({mentions} mentions). Extend it, or write a new page?"
+  wrong_kind: "Google shows a {kind} for this search. Write a page for this search, or leave it?"
+  no_page: "None of your pages is about this topic."
+  site_unknown: "Your site could not be read, so it is not known whether a page exists."
+  home_appears: "Your general page `{page}` appears instead: \"{search}\" at {position} (shown {impressions})."
+  closest: "Closest existing page: `{page}` ({kind})."
+  could_be_one: "Google shows some of the same pages for \"{other}\" ({shared} of {top}). These could be one page."
+  change_words: "The title and main heading do not say: {words}."
+  change_absent: "The page never uses: {words}."
+  change_question: "People search \"{search}\" (shown {impressions}). No heading on the page answers it. Add it as a heading with a short answer."
+  change_length: "The page has {words} words. The {count} ranking pages that were read have {low} to {high}, middle {middle}."
+  change_schema: "Ranking pages mark up {types} (at least half of those read); yours does not."
+  change_author: "No author is shown. {count} of {read} ranking pages read show one."
+  change_none: "No difference was found by the checks this report makes."
+  compared: "Compared with {read} of {total} ranking pages; the rest could not be read."
+  dropped: "Left out: {excluded} searches on your exclusion list, {brand} naming you, {numbers} that are only numbers."
