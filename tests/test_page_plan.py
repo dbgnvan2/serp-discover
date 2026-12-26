@@ -131,6 +131,25 @@ def test_pp2_a_rules_file_with_a_lost_section_is_refused(tmp_path):
         page_plan.load_rules(str(path))
 
 
+# --- PP.12: section 1 of the market report ------------------------------------
+
+def test_pp12_section1_topics():
+    import generate_insight_report as gir
+    intent = {"serp_intent": {}, "recommended_play": {}}
+    profiles = {"alpha": {**intent, "paa_questions": ["Why alpha?"]},
+                "beta": {**intent, "paa_questions": ["Why beta?", "Why alpha?"]},
+                "gamma": intent, "unread": intent}
+    data = _data({"alpha": _links("a"), "beta": _links("a", 4) + _links("b", 6),
+                  "gamma": _links("c"), "unread": []}, profiles=profiles)
+    text = "\n".join(gir._render_content_plan(data, ["beta", "gamma", "alpha", "unread"]))
+    # The best phrase leads its topic, in the order section 0 set.
+    assert [line for line in text.splitlines() if line.startswith("### ")] == [
+        "### Option 1 — beta", "### Option 2 — gamma", "### Option 3 — unread"]
+    assert "4 searches were analysed" in text and "there are 3 pages" in text
+    assert text.count("**Also covers:**") == 1 and "**Also covers:** `alpha`" in text
+    assert text.count("Why alpha?") == 1 and "Why beta?" in text
+
+
 # --- PP.3: the client's pages ------------------------------------------------
 
 class FakeEnricher(site_pages.UrlEnricher):
@@ -434,3 +453,31 @@ def test_report_states_its_sources_and_gaps(rules):
     for part in ("DataForSEO, 2026-01-02", "INCOMPLETE", "could not be read (no sitemap",
                  "/x/", "first 400 of 500", "not in the plan: empty"):
         assert part in report, part
+
+
+# --- PP.15 -------------------------------------------------------------------
+
+def test_pp15_default_provider(monkeypatch):
+    import serp_provider
+    import yaml
+    with open(os.path.join(ROOT, "config.yml"), encoding="utf-8") as f:
+        config = yaml.safe_load(f)
+    monkeypatch.setenv("DATAFORSEO_LOGIN", "x")
+    monkeypatch.setenv("DATAFORSEO_PASSWORD", "x")
+    try:
+        serp_provider.apply(config)
+        assert serp_provider.name() == serp_provider.DATAFORSEO
+        # A run needs no SerpAPI key.
+        assert serp_provider.preflight(config, serpapi_installed=False,
+                                       serpapi_key=None) is None
+    finally:
+        serp_provider.apply(None)
+    with open(os.path.join(ROOT, "docs/config_reference.md"), encoding="utf-8") as f:
+        assert "`serp_provider` (ships as `dataforseo`" in f.read()
+
+
+def test_no_test_can_reach_a_paid_service():
+    import socket
+    for host in ("api.dataforseo.com", "serpapi.com"):
+        with pytest.raises(RuntimeError, match="mock the call"):
+            socket.getaddrinfo(host, 443)

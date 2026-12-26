@@ -1284,7 +1284,7 @@ The main report. It opens with what to write and works backwards to the evidence
 | Section | What it gives you |
 |---|---|
 | 0. Executive Summary | The single best keyword, the first thing to write, and how many ranked results could be classified |
-| **1. What To Write** | The ranked content plan — one numbered option per keyword |
+| **1. What To Write** | The ranked content plan — one numbered option per topic |
 | 1b. Market Overview | Which search-page features appeared, and on how many keywords |
 | 2. The 'Anxiety Loop' | Real questions searchers ask, to use as page headings |
 | 3. The Words Competitors Use | Vocabulary already on the results page |
@@ -1383,7 +1383,11 @@ The wording lives in `serp_vocab.yml` under `classification_coverage`.
 
 ##### Section 1 — What To Write
 
-One numbered **Option** per analysed keyword, best first. The order is the same
+One numbered **Option** per topic, best first. A topic is a group of searches that
+one page can answer, because Google shows several of the same pages for them (the
+page plan uses the same grouping). **Also covers** lists the topic's other searches:
+use them in the page, but do not write a page for each. This section does not look at
+the pages you already have; the page plan does. The order is the same
 ranking the Executive Summary uses, so Option 1 is always the keyword named at
 the top of the report — the two can never disagree.
 
@@ -2456,10 +2460,11 @@ results. Now it costs only the searches that had not been made.
   not exist stops the run with an error rather than fetching everything at full price.
 - `raw/` is never cleaned up automatically. Delete old run folders by hand when it grows.
 
-### Using DataForSEO instead of SerpAPI
+### DataForSEO and SerpAPI
 
-**What it does:** set `serp_provider: dataforseo` in `config.yml` and every Google,
-Maps and autocomplete search is answered by DataForSEO. It needs
+**What it does:** `serp_provider: dataforseo` in `config.yml`, the setting since
+2026-12-26, has DataForSEO answer every Google, Maps and autocomplete search. Set it
+to `serpapi` to use SerpAPI for the whole run. DataForSEO needs
 `DATAFORSEO_LOGIN` and `DATAFORSEO_PASSWORD` in `.env`. The reports, workbook and
 files keep the same format, and the report header names the provider.
 

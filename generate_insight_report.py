@@ -58,6 +58,7 @@ import commodity_score
 import demand_dashboard
 import enrichment
 import intent_verdict
+import page_plan
 import thresholds_provenance
 from domain_utils import normalize_domain
 
@@ -968,7 +969,7 @@ def _keyword_is_local(keyword: str, profile: dict, city: str | None = None) -> b
 
 
 def _render_content_plan(data: dict, order: list) -> list:
-    """Render §1, the ranked list of pages to write.
+    """Render §1, the ranked list of pages to write, one per topic.
 
     Purpose: Turn the analysis into "here is the content you should create".
     Spec:    report_content_direction_spec.md#CD.1
@@ -986,14 +987,22 @@ def _render_content_plan(data: dict, order: list) -> list:
             "recommend writing.*\n")
         return out
 
+    # One page can rank for searches that share results, so an option is a
+    # topic, not a search (page_plan_spec_v1.md#PP.12).
+    domain = (_load_config().get("analysis_report") or {}).get("client_domain") or ""
+    topics = page_plan.topics_in_order(data, order, domain)
     out.append(
-        f"{len(order)} search{'es' if len(order) != 1 else ''} were analysed, so "
-        f"there {'are' if len(order) != 1 else 'is'} {len(order)} "
-        f"page{'s' if len(order) != 1 else ''} to consider below, best first. "
+        f"{len(order)} search{'es' if len(order) != 1 else ''} were analysed. "
+        f"Searches that one page can answer are put together, so there "
+        f"{'are' if len(topics) != 1 else 'is'} {len(topics)} "
+        f"page{'s' if len(topics) != 1 else ''} to consider below, best first. "
         "Each block says what kind of page to write and what has to be in it. "
+        "This section does not look at the pages you already have: "
+        "`run_page_plan.py` does. "
         "The sections after this one are the evidence behind these calls.\n")
 
-    for position, keyword in enumerate(order, start=1):
+    for position, topic in enumerate(topics, start=1):
+        keyword = topic[0]
         profile = profiles.get(keyword) or {}
         feas_record = feas_map.get(keyword) or {}
         serp_intent = profile.get("serp_intent") or {}
@@ -1008,6 +1017,9 @@ def _render_content_plan(data: dict, order: list) -> list:
         out.append(
             f"- **Why this one:** {_why_this_keyword(feas_record, profile)}")
         out.append(f"- **Target search:** `{keyword}`")
+        if len(topic) > 1:
+            out.append("- **Also covers:** "
+                       + ", ".join(f"`{other}`" for other in topic[1:]))
 
         strategy = play_obj.get("strategy_text")
         if strategy:
@@ -1041,7 +1053,10 @@ def _render_content_plan(data: dict, order: list) -> list:
                 "this keyword, so there is no pre-computed instruction here. "
                 "Section 5b shows what was and was not measured.")
 
-        questions = [q for q in (profile.get("paa_questions") or []) if str(q).strip()]
+        questions = list(dict.fromkeys(
+            q for phrase in topic
+            for q in ((profiles.get(phrase) or {}).get("paa_questions") or [])
+            if str(q).strip()))
         if questions:
             out.append("- **Questions to use as headings:**")
             for question in questions[:5]:

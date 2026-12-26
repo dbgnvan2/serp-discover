@@ -73,7 +73,7 @@ Each option block carries, all derived from data already in the JSON:
 | ID | Criterion | Test |
 |---|---|---|
 | CD.1.1 | `## 1. What To Write` renders, positioned after §0 and before §1b | `tests/test_report_content_direction.py::test_cd1_1_content_plan_section_placement` |
-| CD.1.2 | Exactly one option block per analysed keyword — exact count, not a floor | `::test_cd1_2_exact_one_option_per_keyword` |
+| CD.1.2 | Exactly one option block per topic (per keyword until page_plan_spec_v1.md PP.12) — exact count, not a floor | `::test_cd1_2_exact_one_option_per_topic` |
 | CD.1.3 | Option order matches `_rank_keywords()`; Option 1's keyword == Exec Summary's best keyword | `::test_cd1_3_option_order_matches_exec_summary` |
 | CD.1.4 | Each option renders all seven fields | `::test_cd1_4_option_carries_all_fields` |
 | CD.1.5 | Fewer than 3 keywords produces fewer than 3 options with no invented filler | `::test_cd1_5_no_padding_below_three` |

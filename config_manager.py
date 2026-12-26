@@ -176,7 +176,7 @@ HELP_BY_FILE = {
         "you serve, words that mean the same, general pages, searches to leave "
         "out, questions the report puts to you, and the SerpAPI limits.\n\n"
         "WHY IT MATTERS: the grouping number decides how many pages you are told "
-        "to write."
+        "to write. Section 1 of the market report uses the same grouping."
     ),
     "gsc_messages.yml": (
         "SEARCH CONSOLE WORDING: the words for each of the three outcomes of a "

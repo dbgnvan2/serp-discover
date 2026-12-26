@@ -1,5 +1,7 @@
 """Test-session setup: no new files in the reports folder, and no macOS chart backend.
 
+Also: no test can reach a paid service, and each starts on SerpAPI.
+
 Fail the test run if any test leaves a new file in the real reports folder
 (`SERP Reports/`, `report_paths.DEFAULT_REPORTS_DIR`).
 
@@ -8,6 +10,7 @@ files into real results (ai_visibility_export_*.json did, every run, until
 2026-12-13). Tests write to a temp directory instead.
 """
 import os
+import socket
 
 # matplotlib's default macOS backend runs its own Cocoa event loop. A test
 # that draws a chart with it (test_y4 draws visualize_volatility's) leaves it
@@ -20,6 +23,7 @@ os.environ["MPLBACKEND"] = "Agg"
 import pytest  # noqa: E402
 
 import report_paths  # noqa: E402
+import serp_provider  # noqa: E402
 import yaml  # noqa: E402
 
 _REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
@@ -48,6 +52,36 @@ def _listing() -> set[str]:
 
 def pytest_sessionstart(session):
     session.config._output_before = _listing()
+
+
+PAID_HOSTS = ("dataforseo.com", "serpapi.com", "moz.com", "anthropic.com",
+              "openai.com", "perplexity.ai", "googleapis.com")
+_real_getaddrinfo = socket.getaddrinfo
+
+
+def _no_paid_hosts(host, *args, **kwargs):
+    """Every external call in the suite is mocked. One that is not would spend
+    money: changing the default provider sent a real search on 2026-12-26.
+    Not an OSError, which the retry code would take for a network fault."""
+    name = host.decode() if isinstance(host, bytes) else str(host or "")
+    if any(name == paid or name.endswith("." + paid) for paid in PAID_HOSTS):
+        raise RuntimeError(f"A test tried to reach {name}; mock the call.")
+    return _real_getaddrinfo(host, *args, **kwargs)
+
+
+# Set at import, so it also covers calls made while tests are collected.
+socket.getaddrinfo = _no_paid_hosts
+
+
+@pytest.fixture(autouse=True)
+def _provider_not_from_config():
+    """Importing `serp_audit` applies the owner's config.yml, so which provider
+    a test exercised depended on a setting. Each starts on SerpAPI; a test of
+    DataForSEO selects it."""
+    before = serp_provider._provider, serp_provider._settings, serp_provider._timeout
+    serp_provider.apply(None)
+    yield
+    serp_provider._provider, serp_provider._settings, serp_provider._timeout = before
 
 
 def skip_ceiling_breach(skipped: int, ceiling: str | None) -> str | None:

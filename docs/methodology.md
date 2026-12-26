@@ -294,7 +294,8 @@ Both `serp_audit.py` (stop words, client DA/domain/location, omitted-domains pat
 ### Section 1 — Content plan ordering
 
 `generate_insight_report.py` renders **1. What To Write** as one numbered option
-per analysed keyword. Order comes from `_content_plan_order()`, which calls the
+per topic (`page_plan.topics_in_order`, grouped by shared top-10 pages with the rules in
+`page_plan_rules.yml`), led by its highest-ranked keyword. Order comes from `_content_plan_order()`, which calls the
 same `_rank_keywords()` helper the Executive Summary uses and then pins the
 Executive Summary's chosen keyword to the front.
 

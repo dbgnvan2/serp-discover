@@ -203,12 +203,18 @@ class TestCD1ContentPlan:
         pos_overview = real_report.index("## 1b. Market Overview")
         assert pos_exec < pos_plan < pos_overview
 
-    def test_cd1_2_exact_one_option_per_keyword(self, real_data, real_report):
-        """CD.1.2 — exactly one option per keyword. Exact count, not a floor (P29)."""
-        expected = len(real_data["keyword_profiles"])
-        headings = re.findall(r"^### Option \d+ — ", real_report, re.MULTILINE)
-        assert len(headings) == expected, (
-            f"expected exactly {expected} options, found {len(headings)}")
+    def test_cd1_2_exact_one_option_per_topic(self, real_data, real_report):
+        """CD.1.2 — exactly one option per topic, and every keyword appears once.
+
+        One option per keyword until page_plan_spec_v1.md#PP.12: this run's two
+        keywords share results, so one page answers both.
+        """
+        plan = _section(real_report, "## 1. What To Write")
+        mains = re.findall(r"^### Option \d+ — (.+)$", plan, re.MULTILINE)
+        covered = [k for line in re.findall(r"\*\*Also covers:\*\* (.+)$", plan, re.MULTILINE)
+                   for k in re.findall(r"`([^`]+)`", line)]
+        assert len(mains) == 1, f"expected exactly 1 topic, found {mains}"
+        assert sorted(mains + covered) == sorted(real_data["keyword_profiles"])
 
     def test_cd1_2b_option_numbers_are_sequential(self, real_report):
         """CD.1.2 — numbering runs 1..N with no gaps or repeats."""
