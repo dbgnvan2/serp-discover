@@ -83,6 +83,14 @@ site_cache_days: 7
 # At most this many of the client's pages are read; the report says when it bites.
 max_site_pages: 400
 
+# "More depth" from SerpAPI, for main phrases only, when asked for.
+depth:
+  # Result pages per phrase; one more search reads the AI Overview.
+  pages: 3
+  # The most searches one pass may use, whatever is left on the account.
+  max_searches: 40
+  max_listed: 15
+
 page_types:
   service: "a service page"
   article: "an article that leads to your counselling page"
@@ -121,3 +129,17 @@ lines:
   change_none: "No difference was found by the checks this report makes."
   compared: "Compared with {read} of {total} ranking pages; the rest could not be read."
   dropped: "Left out: {excluded} searches on your exclusion list, {brand} naming you, {numbers} that are only numbers."
+  depth_title: "## More detail from SerpAPI"
+  depth_intro: "Used {used} searches; {left} were left before this pass. These come from a different provider and day than the plan above, and no position is taken from them."
+  depth_left_unknown: "an unknown number"
+  depth_date: "SerpAPI, {date}"
+  depth_reused: "SerpAPI, {date}, kept from an earlier pass"
+  depth_not_run: "Not fetched: {reason}."
+  depth_partial: "Only part arrived: {reason}."
+  depth_no_new: "none that the first run did not already show"
+  depth_no_overview: "Google showed no AI Overview."
+  depth_overview_empty: "Google showed an AI Overview, but its text did not arrive."
+  depth_cited: "Your site is cited."
+  depth_not_cited: "Your site is not cited."
+  depth_estimate: "More detail for {count} phrases would use at most {at_most} searches (limit {limit}). {left} are left on the account. {kept} phrases are already kept and cost nothing."
+  depth_confirm: "Nothing was spent. Run again with --yes to fetch it."

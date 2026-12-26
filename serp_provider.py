@@ -9,6 +9,7 @@ Tests: tests/test_dataforseo_serp.py
 """
 from __future__ import annotations
 
+import contextlib
 import os
 
 import timeouts
@@ -53,6 +54,18 @@ def apply(cfg) -> None:
     _timeout = timeouts.seconds_from_config(
         section.get("timeout_seconds"), DEFAULT_TIMEOUT_SECONDS,
         "dataforseo_serp.timeout_seconds")
+
+
+@contextlib.contextmanager
+def using(provider: str):
+    """Answer the calls inside the block from *provider*, then restore the
+    configured one (page_plan_spec_v1.md PP.9)."""
+    global _provider
+    before, _provider = _provider, provider
+    try:
+        yield
+    finally:
+        _provider = before
 
 
 def name() -> str:

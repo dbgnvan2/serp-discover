@@ -2162,6 +2162,21 @@ if that page does cover the topic, the tool matched words and missed it. If
 your sitemap cannot be read, nothing is listed as "write", because a page may
 exist. The report holds your Search Console figures, so keep it private.
 
+**More detail from SerpAPI (optional).** DataForSEO supplies the plan. SerpAPI
+can add related searches, more questions, and the AI Overview with the sites it
+cites. SerpAPI searches are limited, so it is asked only about one main phrase
+per topic, and only when you say so:
+
+```
+python run_page_plan.py --depth          # shows the cost, spends nothing
+python run_page_plan.py --depth --yes    # fetches it
+```
+
+Each phrase uses at most 4 searches, and one pass never uses more than 40. Add
+`--phrase "premarital counselling"` to ask about one phrase only. The report
+lists only what the first run did not already show. It takes no position from
+SerpAPI, because two providers' results are not one measurement.
+
 **Changing its judgement.** Edit `page_plan_rules.yml`: the grouping number,
 places you serve, words that mean the same, general pages, searches to leave
 out, and questions it should put to you.

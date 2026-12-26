@@ -2,11 +2,13 @@
 
 Reads the latest saved run, the client's own site and Search Console, and
 writes ``page_plan_<topic>_<timestamp>.md`` and ``.json`` to the reports
-folder. Makes no paid call.
+folder. Makes no paid call unless ``--depth --yes`` asks SerpAPI for more
+detail on the main phrases; ``--depth`` alone only says what that would use.
 
     python run_page_plan.py [--json RUN.json] [--out REPORT.md]
+                            [--depth [--phrase "couples counselling"] [--yes]]
 
-Spec: page_plan_spec_v1.md (PP.6-PP.8, PP.13, PP.16)
+Spec: page_plan_spec_v1.md (PP.6-PP.10, PP.13, PP.16)
 Tests: tests/test_page_plan.py
 """
 from __future__ import annotations
@@ -25,6 +27,7 @@ import page_plan
 import profile_questions
 import report_paths
 import run_gsc_analysis
+import serp_depth
 import serp_provider
 import site_pages
 from url_enricher import UrlEnricher
@@ -209,12 +212,96 @@ def render(result: dict, rules: dict) -> str:
     return "\n".join(out).rstrip() + "\n"
 
 
+def _depth_phrase(item: dict, result: dict, data: dict, rules: dict,
+                  domain: str) -> list[str]:
+    """One phrase of the SerpAPI section: only what the first run lacked."""
+    lines, most = rules["lines"], rules["depth"]["max_listed"]
+    out = [f"### {item['phrase']}", ""]
+    if item["status"] in (serp_depth.STATUS_NOT_RUN, serp_depth.STATUS_FAILED):
+        return [*out, "- " + lines["depth_not_run"].format(reason=item["reason"]), ""]
+    out.append("- " + lines["depth_reused" if item["reused"] else "depth_date"].format(
+        date=item["fetched_at"][:10]))
+    if item["status"] == serp_depth.STATUS_PARTIAL:
+        out.append("- " + lines["depth_partial"].format(reason=item["reason"]))
+    known = {str(r.get("Term") or "").lower() for r in data.get("related_searches") or []}
+    known |= {str(r.get("Question") or "").lower() for r in data.get("paa_questions") or []}
+    for label, key in (("Related searches", "related_searches"), ("Questions", "questions")):
+        new = [v for v in item[key] if v.lower() not in known]
+        count = f" ({min(len(new), most)} of {len(new)})" if len(new) > most else ""
+        out.append(f"- **{label} not in the first run{count}:** "
+                   + ("; ".join(new[:most]) or lines["depth_no_new"]))
+    overview = item["ai_overview"]
+    if not overview["shown"]:
+        return [*out, "- " + lines["depth_no_overview"], ""]
+    if not overview["text"] and not overview["sources"]:
+        return [*out, "- " + lines["depth_overview_empty"], ""]
+    sites = list(dict.fromkeys(page_plan.normal_url(s["link"]).split("/")[0]
+                               for s in overview["sources"]))
+    cited = domain.lower().removeprefix("www.") in sites
+    out.append("- **AI Overview cites:** " + (", ".join(sites) or "no site")
+               + ". " + lines["depth_cited" if cited else "depth_not_cited"])
+    if overview["text"]:
+        # SerpAPI marks the words Google highlights; the marks are not text.
+        text = re.sub(r"\s*\[Highlight (?:start|end)\]\s*", " ", overview["text"])
+        out.append(f"- **AI Overview text:** {text.strip()}")
+    return [*out, ""]
+
+
+def render_depth(result: dict, data: dict, rules: dict, domain: str) -> str:
+    depth, lines = result["depth"], rules["lines"]
+    left = depth["searches_left_before"]
+    out = ["", lines["depth_title"], "", lines["depth_intro"].format(
+        used=depth["searches_used"],
+        left=lines["depth_left_unknown"] if left is None else left), ""]
+    for item in depth["phrases"]:
+        out += _depth_phrase(item, result, data, rules, domain)
+    return "\n".join(out).rstrip() + "\n"
+
+
+def depth_phrases(result: dict, chosen: list | None) -> list[str]:
+    """The main phrases to look at more closely: those asked for, or all but
+    the topics not worth a page."""
+    mains = [t["main_phrase"] for t in [*result["write"], *result["decide"]]]
+    mains += [i["topic"] for i in result["improve"] if i["topic"]]
+    if not chosen:
+        return mains
+    unknown = [p for p in chosen if p not in mains]
+    if unknown:
+        raise ValueError(f"not a main phrase of this plan: {', '.join(unknown)}. "
+                         f"Main phrases: {', '.join(mains)}")
+    return chosen
+
+
+def add_depth(result, args, config, rules, db_path) -> bool:
+    """Ask SerpAPI, or say what asking would use. True when it was asked."""
+    result["depth"] = None
+    if not args.depth:
+        return False
+    plan = serp_depth.estimate(depth_phrases(result, args.phrase), config, rules, db_path)
+    left = plan["searches_left"]
+    print(rules["lines"]["depth_estimate"].format(
+        count=len(plan["fetch"]), at_most=plan["at_most"], limit=plan["limit"],
+        left=rules["lines"]["depth_left_unknown"] if left is None else left,
+        kept=len(plan["kept"])))
+    if not args.yes:
+        print(rules["lines"]["depth_confirm"])
+        return False
+    result["depth"] = serp_depth.run(plan, config, rules, db_path)
+    return True
+
+
 def main(argv: list[str] | None = None) -> int:
     run_gsc_analysis._load_env()
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--json", help="market_analysis_*.json (default: latest)")
     parser.add_argument("--out", help="output .md path (the .json sits beside it)")
     parser.add_argument("--config", help="config path")
+    parser.add_argument("--depth", action="store_true",
+                        help="more detail from SerpAPI for the main phrases")
+    parser.add_argument("--phrase", action="append",
+                        help="with --depth: only this main phrase (repeatable)")
+    parser.add_argument("--yes", action="store_true",
+                        help="with --depth: spend the searches")
     args = parser.parse_args(argv)
     config = run_gsc_analysis._load_config(args.config)
     report_paths.apply_reports_dir(config)
@@ -236,13 +323,20 @@ def main(argv: list[str] | None = None) -> int:
         max_age_days=rules["site_cache_days"], max_pages=rules["max_site_pages"],
         enricher=UrlEnricher(enrichment.get("user_agent", "MarketIntelligenceBot/1.0")))
     result = build(data, config, rules, console, site, source)
+    report = render(result, rules)
+    try:
+        if add_depth(result, args, config, rules, db_path):
+            report += render_depth(result, data, rules, domain)
+    except ValueError as exc:
+        logger.error("%s", exc)
+        return 1
     base = (args.out or "").removesuffix(".md") or (
         run_gsc_analysis._derive_output_base(source).replace(
             "gsc_analysis_", "page_plan_"))
     with open(f"{base}.json", "w", encoding="utf-8") as f:
         json.dump(result, f, indent=2, ensure_ascii=False)
     with open(f"{base}.md", "w", encoding="utf-8") as f:
-        f.write(render(result, rules))
+        f.write(report)
     logger.info("%d to improve, %d to write, %d for you to decide.",
                 len(result["improve"]), len(result["write"]),
                 len(result["decide"]) + len(result["decide_searches"]))

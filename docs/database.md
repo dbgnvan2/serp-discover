@@ -27,6 +27,7 @@ Every table the code creates (`tests/test_finish_chunk5.py` fails when one is mi
 | `moz_intent_cache` | Moz search-intent scores per keyword, same key and same rules — one implementation serves both (review chunk Y14) |
 | `gsc_cache` | Search Console query stats (7-day TTL; `found = 0` records a measured absence; keyed by query + window + `filters`, so one country/device pull never overwrites another) |
 | `site_pages` | The client's own pages as last read (`url`, `fetched_at`, `data` JSON), reused for `site_cache_days` from `page_plan_rules.yml`. A page that could not be read is not stored |
+| `serp_depth` | SerpAPI detail per phrase and location (`fetched_at`, `data` JSON), reused for `serpapi.resume_max_age_hours`. Only a completely fetched phrase is stored |
 | `gsc_demand_run` / `gsc_demand_score` | Branded vs non-branded Search Console demand per run, and its branded click share (`gsc_demand.py`) |
 | `ai_visibility_probes` | Each AI-engine answer to each probe question, per run and engine (`probe_ai_visibility.py`) |
 | `ai_citations` | The sources each engine answer cited, with their category (`citation_table.py`) |
